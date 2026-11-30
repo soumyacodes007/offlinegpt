@@ -11,7 +11,7 @@ const models: ModelConfig[] = [
 ];
 
 let database: DatabaseHandle;
-let upstreamCalls: Array<{ url: string; body: Record<string, unknown> }>;
+let upstreamCalls: Array<{ url: string; body: Record<string, unknown>; sessionId: string | null }>;
 let upstreamDown = false;
 let limit: number | null = null;
 
@@ -23,7 +23,7 @@ async function upstream(input: string | URL | Request, init?: RequestInit): Prom
   if (upstreamDown) throw new TypeError("fetch failed");
   const url = input instanceof Request ? input.url : input.toString();
   const body: Record<string, unknown> = JSON.parse(typeof init?.body === "string" ? init.body : "{}");
-  upstreamCalls.push({ url, body });
+  upstreamCalls.push({ url, body, sessionId: new Headers(init?.headers).get("x-session-id") });
   if (body.stream === true) {
     // Split across chunk boundaries the way a real server can.
     const text = sse([{ choices: [{ delta: { content: "OFF" } }] }, { choices: [{ delta: { content: "LINE" } }] }, { choices: [], usage: { prompt_tokens: 12, completion_tokens: 2 } }]);
@@ -74,6 +74,17 @@ test("a completion is forwarded with the upstream model name and its usage is re
   expect((await response.json()).choices[0].message.content).toBe("OFFLINE");
   expect(upstreamCalls[0]).toMatchObject({ url: "http://vllm.internal:8000/v1/chat/completions", body: { model: "Qwen/Qwen2.5-7B-Instruct" } });
   expect(await database.db.select().from(usageRecords)).toEqual([expect.objectContaining({ memberId: "bob", model: "main", promptTokens: 10, completionTokens: 1, status: "completed" })]);
+});
+
+test("a well-formed session id reaches the upstream and a malformed one does not", async () => {
+  const send = (sessionId: string) => gateway().request("/v1/chat/completions", {
+    method: "POST",
+    headers: { authorization: "Bearer key-bob", "content-type": "application/json", "x-session-id": sessionId },
+    body: JSON.stringify({ model: "main", messages: [{ role: "user", content: "hi" }] }),
+  });
+  await send("ses_agent-1");
+  await send("bad id\twith spaces");
+  expect(upstreamCalls.map((upstreamCall) => upstreamCall.sessionId)).toEqual(["ses_agent-1", null]);
 });
 
 test("streaming passes through unchanged and records the final usage chunk", async () => {
