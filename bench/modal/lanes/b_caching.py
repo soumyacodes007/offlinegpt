@@ -1,0 +1,147 @@
+"""Lane B (1x H100, main model): agents resend their prompt, so caching decides latency.
+
+#5  prefix cache on vs off, replaying real agent traces (hero chart)
+#7  tool pauses: is the session's KV still there when the tool returns?
+    dropped vs LMCache in CPU RAM vs vLLM's own CPU offload
+#14 start-up from cold vs waking from sleep level 1 and 2
+S3  the KV survives putting the model to sleep, with LMCache
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import time
+from pathlib import Path
+
+import httpx
+
+from config import Lab
+from lab import agent_client, aiperf_run
+from lab.recorders import GpuSampler, MetricsScraper, metric_sum, read_metrics
+from lab.results import LaneResults
+from lab.vllm_proc import VllmServer
+
+LMCACHE = ["--kv-transfer-config", json.dumps({"kv_connector": "LMCacheConnectorV1", "kv_role": "kv_both"})]
+LMCACHE_ENV = {"LMCACHE_LOCAL_CPU": "True", "LMCACHE_MAX_LOCAL_CPU_SIZE": "60", "LMCACHE_CHUNK_SIZE": "256"}
+# vLLM's built-in CPU offload (OffloadingConnector); check the name and options in the dry run.
+NATIVE_OFFLOAD = ["--kv-transfer-config", json.dumps({"kv_connector": "OffloadingConnector", "kv_role": "kv_both",
+                                                       "kv_connector_extra_config": {"num_cpu_blocks": 40000}})]
+
+
+def run(lab: Lab, results: LaneResults, traces: dict[str, Path]) -> None:
+    model = lab.models.main
+    base = ["--max-model-len", str(lab.max_model_len), "--gpu-memory-utilization", "0.9"]
+    with GpuSampler(results.raw / "gpu.csv"):
+        _prefix_cache(lab, results, traces, model, base)
+        _tool_pauses(lab, results, model, base)
+        _wake_times(lab, results, model, base)
+        _kv_survives_sleep(lab, results, model, base)
+
+
+def _prefix_cache(lab: Lab, results: LaneResults, traces: dict[str, Path], model: str, base: list[str]) -> None:
+    if not traces:
+        results.skip("e05_prefix_cache", "No traces on the volume; run `record-trace` and upload it (README).")
+        return
+    rows = []
+    for setting, args in (("on", base), ("off", [*base, "--no-enable-prefix-caching"])):
+        with VllmServer(model, args=args, log_dir=results.raw, name=f"vllm-prefix-{setting}") as server, \
+                MetricsScraper({"vllm": server.url}, results.raw / f"metrics-prefix-{setting}.jsonl"):
+            for name, path in traces.items():
+                before = read_metrics(server.url)
+                result = aiperf_run.run(f"{name}-cache-{setting}", url=server.url, model=model, out_dir=results.raw / "e5",
+                                        args=aiperf_run.trace(str(path), concurrency=8 if not lab.dry else 2))
+                after = read_metrics(server.url)
+                hits = metric_sum(after, "vllm:prefix_cache_hits_total") - metric_sum(before, "vllm:prefix_cache_hits_total")
+                queries = metric_sum(after, "vllm:prefix_cache_queries_total") - metric_sum(before, "vllm:prefix_cache_queries_total")
+                rows.append({"trace": name, "prefix_cache": setting, "cache_hit_rate": hits / queries if queries else None,
+                             **aiperf_run.headline(result)})
+    results.save("e05_prefix_cache", "Agent trace replay with the prefix cache on and off", rows, model=model,
+                 per_step="raw/e5/*/ per-request records give time to first token per step")
+
+
+def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str]) -> None:
+    """One agent pauses for a tool while other traffic fills the GPU's KV memory; how slow is its next turn?"""
+    rows = []
+    setups = (("dropped", base, {}), ("lmcache_cpu", [*base, *LMCACHE], LMCACHE_ENV), ("native_offload", [*base, *NATIVE_OFFLOAD], {}))
+    context = min(20000, lab.max_model_len // 2)
+    for setup, args, env in setups:
+        try:
+            server = VllmServer(model, args=args, env=env, log_dir=results.raw, name=f"vllm-pause-{setup}").start()
+        except (RuntimeError, TimeoutError) as error:
+            results.note(f"#7 {setup} could not start: {str(error).splitlines()[0]}")
+            continue
+        try:
+            for pause in lab.pauses_seconds:
+                rows.append({"setup": setup, "pause_s": pause, **asyncio.run(_pause_once(server.url, model, context, pause, lab))})
+        finally:
+            server.stop()
+    results.save("e07_tool_pause", "Time to first token after a tool pause, by where the KV waited", rows, model=model,
+                 context_tokens=context)
+
+
+async def _pause_once(url: str, model: str, context: int, pause: int, lab: Lab) -> dict[str, float | None]:
+    send = agent_client.to_url(url)
+    history = [{"role": "user", "content": agent_client.filler(context, pause)}]
+    first = agent_client.Record(session="agent", turn=0, started=0)
+    async with httpx.AsyncClient() as client:
+        answer = await send(client, {"model": model, "messages": history, "max_tokens": 32}, {}, first)
+        history += [{"role": "assistant", "content": answer or "ok"}, {"role": "user", "content": "The tool finished. Continue."}]
+        # Other users' long prompts push the agent's KV out of GPU memory during the pause.
+        noise = [{"model": model, "max_tokens": 1, "messages": [{"role": "user", "content": agent_client.filler(context, 10_000 + index)}]}
+                 for index in range(8 if not lab.dry else 2)]
+        filler_task = asyncio.create_task(agent_client.run_flat(send, noise, concurrency=4))
+        await asyncio.sleep(pause)
+        await filler_task
+        second = agent_client.Record(session="agent", turn=1, started=0)
+        await send(client, {"model": model, "messages": history, "max_tokens": 32}, {}, second)
+    return {"first_turn_ttft_s": first.ttft, "after_pause_ttft_s": second.ttft}
+
+
+def _wake_times(lab: Lab, results: LaneResults, model: str, base: list[str]) -> None:
+    rows = []
+    server = VllmServer(model, args=[*base, "--enable-sleep-mode"], log_dir=results.raw, name="vllm-sleep").start()
+    try:
+        rows.append({"start": "cold (process start to healthy)", "seconds": server.startup_seconds})
+        for level in (1, 2):
+            server.sleep(level)
+            began = time.monotonic()
+            server.wake()
+            if level == 2:
+                # Level 2 dropped the weights; they must be loaded again before serving.
+                _reload_weights(server)
+            record = asyncio.run(agent_client.run_flat(agent_client.to_url(server.url),
+                                                       [{"model": model, "max_tokens": 8, "messages": [{"role": "user", "content": "hi"}]}], concurrency=1))[0]
+            rows.append({"start": f"wake from sleep level {level} to first token", "seconds": time.monotonic() - began,
+                         "first_request_ttft_s": record.ttft, "status": record.status})
+    finally:
+        server.stop()
+    results.save("e14_wake_times", "Cold start vs waking from sleep", rows, model=model)
+
+
+def _reload_weights(server: VllmServer) -> None:
+    response = httpx.post(f"{server.url}/collective_rpc", json={"method": "reload_weights"}, timeout=1800)
+    if response.status_code >= 400:
+        print(f"reload_weights answered {response.status_code}; level-2 wake may fail (check the vLLM version)", flush=True)
+
+
+def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[str]) -> None:
+    rows = []
+    context = min(16000, lab.max_model_len // 2)
+    for setup, args, env in (("no_lmcache", base, {}), ("lmcache", [*base, *LMCACHE], LMCACHE_ENV)):
+        try:
+            server = VllmServer(model, args=[*args, "--enable-sleep-mode"], env=env, log_dir=results.raw, name=f"vllm-s3-{setup}").start()
+        except (RuntimeError, TimeoutError) as error:
+            results.note(f"S3 {setup} could not start: {str(error).splitlines()[0]}")
+            continue
+        try:
+            body = {"model": model, "max_tokens": 16, "messages": [{"role": "user", "content": agent_client.filler(context, 7)}]}
+            send = agent_client.to_url(server.url)
+            before = asyncio.run(agent_client.run_flat(send, [body], concurrency=1))[0]
+            server.sleep(1)
+            server.wake()
+            after = asyncio.run(agent_client.run_flat(send, [body], concurrency=1))[0]
+            rows.append({"setup": setup, "ttft_before_sleep_s": before.ttft, "ttft_after_wake_s": after.ttft})
+        finally:
+            server.stop()
+    results.save("s03_kv_survives_sleep", "Same prompt before and after a sleep/wake cycle", rows, model=model, context_tokens=context)
