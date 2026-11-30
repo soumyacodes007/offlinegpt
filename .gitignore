@@ -69,3 +69,6 @@ evals/results/
 
 # Warden local run logs
 .warden/logs/
+bench/traces/*.jsonl
+lab-results/
+__pycache__/
