@@ -28,6 +28,8 @@ const chatSchema = z.looseObject({
   stream_options: z.looseObject({}).optional(),
 });
 
+const SESSION_ID = /^[A-Za-z0-9._:-]{1,200}$/;
+
 function startOfUtcDay(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
@@ -122,11 +124,14 @@ export function createGateway(deps: GatewayDeps): Hono {
 
     const streaming = body.stream === true;
     const upstreamBody = { ...body, model: model.upstreamModel, ...(streaming ? { stream_options: { ...body.stream_options, include_usage: true } } : {}) };
+    // Lets a session-aware router keep an agent on the replica that already caches its prompt.
+    const sessionId = c.req.header("x-session-id");
+    const forwardSession = sessionId && SESSION_ID.test(sessionId) ? { "x-session-id": sessionId } : {};
     let upstream: Response;
     try {
       upstream = await deps.fetch(`${model.upstreamUrl.replace(/\/+$/, "")}/chat/completions`, {
         method: "POST",
-        headers: { "content-type": "application/json", ...(model.upstreamApiKey ? { authorization: `Bearer ${model.upstreamApiKey}` } : {}) },
+        headers: { "content-type": "application/json", ...forwardSession, ...(model.upstreamApiKey ? { authorization: `Bearer ${model.upstreamApiKey}` } : {}) },
         body: JSON.stringify(upstreamBody),
         signal: c.req.raw.signal,
       });
