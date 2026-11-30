@@ -1,8 +1,12 @@
 # Self-hosted inference lab: architecture, models, benchmarks, and a $30 Modal run
 
-Status: research plan, 2026-11-23. Nothing here is built yet. Claims marked
-**(verify)** came from secondary sources or memory and must be checked against
-the pinned version before a paid run.
+Status: plan written 2026-11-23. Code written 2026-12-01 and not yet run on
+Modal: lanes A–H in `bench/modal/` (see its README for what is and isn't
+built), the GPU manager in `platform/apps/gpu-manager`, the trace recorder in
+`bench/traces/record.ts`, and `x-session-id` forwarding in the model gateway.
+The Den gateway this plan mentions (`ee/apps/inference`) was deleted; its
+role is now `platform/apps/model-gateway`. Claims marked **(verify)** came
+from secondary sources or memory and must be checked in the dry run.
 
 ## 0. TL;DR
 
@@ -99,7 +103,7 @@ the pinned version before a paid run.
 ## 3. Target architecture
 
 ```
- Desktop app / web ──► Den inference gateway (ee/apps/inference, extended)
+ Desktop app / web ──► model gateway (platform/apps/model-gateway)
                           • auth (inference key / SSO), team → allowed roles
                           • usage limits, audit log (routing decision included)
                           • forwards x-session-id (OpenCode session id)
@@ -182,7 +186,8 @@ the pinned version before a paid run.
 - **API:** `GET /state`, `POST /acquire {role, session}` which returns a replica
   pool, `POST /release`, and Prometheus metrics: swap count, wake latency, and
   seconds spent in each state.
-- **Implementation:** TypeScript (Hono), so it matches `ee/apps/inference`.
+- **Implementation:** TypeScript (Hono on Bun), like the model gateway
+  (`platform/apps/gpu-manager`).
   Ship it inside the lab image so the code we benchmark is the code we ship.
 - **Security:** vLLM `/sleep` and `/wake_up` require `VLLM_SERVER_DEV_MODE=1`.
   Bind them to a private network so that only the GPU manager can reach them.
@@ -454,7 +459,7 @@ bench/modal/
         e_router.py   f_pd.py       g_docs.py   h_cpu.py
   charts/make_charts.py  # reads results volume → PNG/HTML, stamped with manifest
 bench/traces/record.ts   # OpenCode DB → Mooncake JSONL (pnpm, no prompt text)
-ee/apps/gpu-manager/     # (or a module in ee/apps/inference) TS GPU manager
+platform/apps/gpu-manager/  # TS GPU manager (built)
 ```
 
 ### Modal patterns
@@ -765,10 +770,10 @@ their access ends.
    `scenarios/`.
 7. **Knowledge base:** Postgres schema, connector for file shares, ACL sync from the directory, `search_knowledge` MCP capability, red-team (#26, #30).
 8. **Product integration:**
-   - add a self-hosted upstream to `ee/apps/inference`;
+   - the model gateway (`platform/apps/model-gateway`) already takes any
+     OpenAI-compatible upstream and forwards `x-session-id`;
    - add roles to the model catalog;
-   - forward `x-session-id`;
-   - add per-team allowed roles in Den;
+   - add per-team allowed roles (the platform's access rules);
    - add a Helm chart for the inference stack;
    - add a journey spec in `evals/specs/**` that drives a real request through
      gateway → router → vLLM (with a tiny model) and checks the audit row and
