@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull, lte } from "drizzle-orm";
 import { inferenceKeys, members, sessions } from "@offlinegpt-platform/db";
 import { randomToken, sha256 } from "./crypto";
 import type { Deps } from "./deps";
@@ -8,6 +8,8 @@ export type Member = typeof members.$inferSelect;
 export async function createSession(deps: Deps, memberId: string): Promise<{ token: string; expiresAt: Date }> {
   const token = randomToken();
   const expiresAt = new Date(deps.now().getTime() + deps.config.sessionMs);
+  // Expired sessions never resolve; drop the member's old ones so the table doesn't grow forever.
+  await deps.db.delete(sessions).where(and(eq(sessions.memberId, memberId), lte(sessions.expiresAt, deps.now())));
   await deps.db.insert(sessions).values({ tokenHash: sha256(token), memberId, createdAt: deps.now(), expiresAt });
   return { token, expiresAt };
 }
