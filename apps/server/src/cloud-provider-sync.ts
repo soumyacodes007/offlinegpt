@@ -903,7 +903,9 @@ export class CloudProviderSync {
     if (!this.engineBusy) return false;
     try {
       return await this.engineBusy();
-    } catch {
+    } catch (error) {
+      // Still not blocking, but say so: a reload may now interrupt a running session.
+      this.logger?.warn("cloud provider sync could not read engine activity", { message: error instanceof Error ? error.message : String(error) });
       return false;
     }
   }
