@@ -87,6 +87,18 @@ test("a section deny hides it from everyone it names", async () => {
   expect((await search(ada, "parental")).length).toBe(1);
 });
 
+test("sections a member can't read never crowd out the ones they can", async () => {
+  // 250 better-ranked matches in a document only HR may read, then one plain match everyone may read.
+  const secret = Array.from({ length: 250 }, (_, index) => `# Budget ${index}\nbudget budget budget forecast ${index}`).join("\n\n");
+  await h.call("POST", "/v1/knowledge/documents", { token: owner, body: { path: "finance/budget", title: "Budget", content: secret, audience: [{ type: "team", id: legal }] } });
+  await h.call("POST", "/v1/knowledge/documents", { token: owner, body: { path: "public/notes", title: "Notes", content: "# Notes\nThe budget meeting is on Friday.", audience: [{ type: "role", id: "member" }] } });
+  expect((await search(bob, "budget")).map((hit) => hit.section)).toEqual(["public/notes#1"]);
+  // HR still sees its own sections first, up to the limit.
+  const hr = await search(ada, "budget");
+  expect(hr).toHaveLength(10);
+  expect(hr.every((hit) => hit.section.startsWith("finance/budget#"))).toBe(true);
+});
+
 test("re-uploading a path replaces its sections; members cannot upload", async () => {
   await upload();
   await upload({ content: "# Leave policy\nEveryone gets 30 days." });
