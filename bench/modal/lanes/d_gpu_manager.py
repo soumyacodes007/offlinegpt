@@ -21,6 +21,7 @@ import json
 import os
 import random
 import re
+import secrets
 import subprocess
 import time
 from pathlib import Path
@@ -35,6 +36,9 @@ from lab.vllm_proc import VllmServer
 
 MANAGER_PORT = 8795
 MANAGER = f"http://127.0.0.1:{MANAGER_PORT}"
+# The manager refuses callers without its service token, as it does in a deployment.
+MANAGER_TOKEN = secrets.token_urlsafe(32)
+AUTH = {"authorization": f"Bearer {MANAGER_TOKEN}"}
 GPU_MANAGER_DIR = Path("/lab/gpu-manager")
 
 
@@ -55,7 +59,7 @@ def run(lab: Lab, results: LaneResults) -> None:
                 day_manager = asyncio.run(_day(lab, mode="manager", targets={role: MANAGER for role in models}, models=None))
                 results.save("e13_day_manager", "Compressed day through the GPU manager", day_manager, minutes=lab.day_minutes)
                 results.save("e14_wake_latency", "Wake latency per role (GPU manager)", _wake_rows())
-                decisions = httpx.get(f"{MANAGER}/decisions", timeout=10).json()["decisions"]
+                decisions = httpx.get(f"{MANAGER}/decisions", headers=AUTH, timeout=10).json()["decisions"]
                 results.save("s09_decisions", "Every GPU manager decision during the lane", decisions)
         finally:
             manager.terminate()
@@ -109,7 +113,7 @@ def _start_manager(servers: dict[str, VllmServer], models: dict[str, str], share
         ],
     }
     (results.raw / "gpu-manager-config.json").write_text(json.dumps(config, indent=2))
-    env = {**os.environ, "PORT": str(MANAGER_PORT), "GPU_MANAGER_CONFIG": json.dumps(config)}
+    env = {**os.environ, "PORT": str(MANAGER_PORT), "GPU_MANAGER_CONFIG": json.dumps(config), "GPU_MANAGER_TOKEN": MANAGER_TOKEN}
     process = subprocess.Popen(["bun", "src/main.ts"], cwd=GPU_MANAGER_DIR, env=env,
                                stdout=(results.raw / "gpu-manager.log").open("wb"), stderr=subprocess.STDOUT)
     for _ in range(60):
@@ -124,7 +128,7 @@ def _start_manager(servers: dict[str, VllmServer], models: dict[str, str], share
 
 def _ask(role: str, prompt: str, session: str | None = None, max_tokens: int = 64, extra: dict[str, object] | None = None) -> dict[str, object]:
     began = time.monotonic()
-    response = httpx.post(f"{MANAGER}/v1/chat/completions", timeout=600, headers={"x-session-id": session} if session else {},
+    response = httpx.post(f"{MANAGER}/v1/chat/completions", timeout=600, headers={**AUTH, **({"x-session-id": session} if session else {})},
                           json={"model": role, "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}], **(extra or {})})
     return {"requested": role, "status": response.status_code, "served": response.headers.get("x-gpu-manager-role"),
             "woke": response.headers.get("x-gpu-manager-woke") == "true", "manager_wait_ms": float(response.headers.get("x-gpu-manager-waited-ms") or 0),
@@ -143,7 +147,7 @@ def _s1_s2(lab: Lab, results: LaneResults) -> None:
     rows = [{"step": "coder session mid-run", **_strip(_ask("coder", "Start refactoring the parser.", session="s2"))}]
     rows.append({"step": "image request while the coder session holds its lease", **_strip(_ask("vision", "Describe a blue circle."))})
     results.save("s02_lease_protects", "An active coder session is never interrupted; vision falls back", rows)
-    httpx.post(f"{MANAGER}/release", json={"session": "s2"}, timeout=10)
+    httpx.post(f"{MANAGER}/release", json={"session": "s2"}, headers=AUTH, timeout=10)
 
 
 def _strip(row: dict[str, object]) -> dict[str, object]:
@@ -187,7 +191,7 @@ def _effort(lab: Lab, results: LaneResults) -> None:
             seconds += float(reply["seconds"])
             tokens += int(body.get("usage", {}).get("completion_tokens", 0))
         rows.append({"policy": policy, "accuracy": correct / len(questions), "gpu_seconds": seconds, "completion_tokens": tokens, "questions": len(questions)})
-    httpx.post(f"{MANAGER}/release", json={"session": "effort"}, timeout=10)
+    httpx.post(f"{MANAGER}/release", json={"session": "effort"}, headers=AUTH, timeout=10)
     results.save("e16_effort_routing", "Task success vs GPU time for reasoning-effort policies (stand-in router)", rows,
                  dataset="gsm8k test", model_role="coder")
 
@@ -238,7 +242,7 @@ async def _day(lab: Lab, *, mode: str, targets: dict[str, str], models: dict[str
         record = agent_client.Record(session=role, turn=0, started=time.monotonic() - began, extra={"role": role, "hour": round(hour, 2), "mode": mode})
         model = models[role] if models else role
         body = {"model": model, "max_tokens": 64, "messages": [{"role": "user", "content": agent_client.filler(300 if role != "coder" else 1500, rng.randint(0, 10**6))}]}
-        await agent_client.stream_chat(client, targets[role], body, {}, record)
+        await agent_client.stream_chat(client, targets[role], body, AUTH if mode == "manager" else {}, record)
         records.append(record)
 
     async with httpx.AsyncClient(limits=httpx.Limits(max_connections=500)) as client:
