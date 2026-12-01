@@ -1,6 +1,8 @@
-import { beforeEach, expect, test } from "bun:test";
+import { beforeEach, expect, spyOn, test } from "bun:test";
 import { createApp } from "../src/app";
-import { managerConfigSchema } from "../src/config";
+import { managerConfigSchema, type ServiceOptions } from "../src/config";
+
+const OPTIONS: ServiceOptions = { token: "test-token-0123456789abcdef0123456789", maxRequestBytes: 16 * 1024 };
 import { createManager, NoCapacityError, type VllmControl } from "../src/manager";
 
 // One 48 GB GPU: a small always-on model plus two 30 GB models that can't both be awake.
@@ -112,10 +114,10 @@ test("the chat proxy wakes the role, forwards with the served model name and ses
     forwarded.push({ url: String(input), model: body.model, session: new Headers(init?.headers).get("x-session-id") });
     return Response.json({ choices: [{ message: { role: "assistant", content: "ok" } }] });
   };
-  const app = createApp(manager, upstream);
+  const app = createApp(manager, upstream, OPTIONS);
   const response = await app.request("/v1/chat/completions", {
     method: "POST",
-    headers: { "content-type": "application/json", "x-session-id": "agent-7" },
+    headers: { "content-type": "application/json", "x-session-id": "agent-7", authorization: `Bearer ${OPTIONS.token}` },
     body: JSON.stringify({ model: "coder", messages: [{ role: "user", content: "hi" }] }),
   });
   expect(response.status).toBe(200);
@@ -123,6 +125,53 @@ test("the chat proxy wakes the role, forwards with the served model name and ses
   expect(response.headers.get("x-gpu-manager-woke")).toBe("true");
   expect(forwarded).toEqual([{ url: "http://coder/v1/chat/completions", model: "Qwen/Qwen3-8B-FP8", session: "agent-7" }]);
   expect(manager.state().leases).toEqual([{ session: "agent-7", role: "coder", expiresInSeconds: 60 }]);
+});
+
+test("only callers with the service token reach the manager; health and metrics stay open", async () => {
+  const manager = await started();
+  const reached: string[] = [];
+  const app = createApp(manager, async (input) => {
+    reached.push(String(input));
+    return Response.json({});
+  }, OPTIONS);
+  const chat = (authorization?: string) => app.request("/v1/chat/completions", {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(authorization ? { authorization } : {}) },
+    body: JSON.stringify({ model: "coder", messages: [] }),
+  });
+  expect((await chat()).status).toBe(401);
+  expect((await chat("Bearer wrong-token")).status).toBe(401);
+  expect((await app.request("/release", { method: "POST", body: JSON.stringify({ session: "s" }) })).status).toBe(401);
+  expect((await app.request("/state")).status).toBe(401);
+  expect(reached).toEqual([]);
+  expect(calls).toEqual([]);
+  expect((await app.request("/health")).status).toBe(200);
+  expect((await app.request("/metrics")).status).toBe(200);
+  const tooBig = await app.request("/v1/chat/completions", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${OPTIONS.token}` },
+    body: JSON.stringify({ model: "coder", messages: [{ role: "user", content: "x".repeat(OPTIONS.maxRequestBytes) }] }),
+  });
+  expect(tooBig.status).toBe(413);
+});
+
+test("an unreachable model answers 502 and gives a one-off lease back at once", async () => {
+  const manager = await started();
+  const app = createApp(manager, async () => {
+    throw new TypeError("fetch failed");
+  }, OPTIONS);
+  const logged = spyOn(console, "error").mockImplementation(() => undefined);
+  try {
+    const response = await app.request("/v1/chat/completions", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${OPTIONS.token}` },
+      body: JSON.stringify({ model: "coder", messages: [] }),
+    });
+    expect(response.status).toBe(502);
+  } finally {
+    logged.mockRestore();
+  }
+  expect(manager.state().leases).toEqual([]);
 });
 
 test("configuration that can't work is rejected up front", () => {
