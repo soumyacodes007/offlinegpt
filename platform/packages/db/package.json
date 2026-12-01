@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.17",
+    "@electric-sql/pglite-pgvector": "0.0.18",
     "drizzle-orm": "0.45.2",
     "postgres": "3.4.9"
   },
