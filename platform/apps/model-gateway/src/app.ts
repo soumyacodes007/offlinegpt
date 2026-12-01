@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { and, eq, gte, isNull, sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { KIND_BASELINES, loadRules, subjectOf } from "@offlinegpt-platform/access";
 import { inferenceKeys, members, usageRecords, type Database } from "@offlinegpt-platform/db";
 import { decide, decideMany, type Subject } from "@offlinegpt-platform/policy";
@@ -12,13 +13,15 @@ export type GatewayDeps = {
   db: Database;
   models: ModelConfig[];
   dailyTokenLimit: number | null;
+  maxRequestBytes: number;
+  upstreamTimeoutMs: number;
   now: () => Date;
   fetch: (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 };
 
 type Caller = { memberId: string; subject: Subject };
 
-function openAiError(c: Context, status: 400 | 401 | 403 | 404 | 429 | 502, code: string, message: string) {
+function openAiError(c: Context, status: 400 | 401 | 403 | 404 | 413 | 429 | 502 | 504, code: string, message: string) {
   return c.json({ error: { message, type: code, code } }, status);
 }
 
@@ -28,7 +31,13 @@ const chatSchema = z.looseObject({
   stream_options: z.looseObject({}).optional(),
 });
 
-const SESSION_ID = /^[A-Za-z0-9._:-]{1,200}$/;
+/** Short enough that the member prefix below still fits the GPU manager's 200-character limit. */
+const SESSION_ID = /^[A-Za-z0-9._:-]{1,180}$/;
+
+/** A stable, non-reversible tag for a member, so session ids and cache salts of two members never meet. */
+function memberTag(memberId: string): string {
+  return createHash("sha256").update(`offlinegpt-member:${memberId}`).digest("hex").slice(0, 16);
+}
 
 function startOfUtcDay(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
@@ -107,7 +116,12 @@ export function createGateway(deps: GatewayDeps): Hono {
     return c.json({ object: "list", data });
   });
 
-  app.post("/v1/chat/completions", async (c) => {
+  const limitBody = bodyLimit({
+    maxSize: deps.maxRequestBytes,
+    onError: (c) => openAiError(c, 413, "request_too_large", `The request is larger than ${Math.round(deps.maxRequestBytes / 1024 / 1024)} MB.`),
+  });
+
+  app.post("/v1/chat/completions", limitBody, async (c) => {
     const who = await caller(c);
     if (!who) return openAiError(c, 401, "invalid_api_key", "This key is not valid. Get a new one from your workspace settings.");
     const parsed = chatSchema.safeParse(await c.req.json().catch(() => null));
@@ -123,21 +137,38 @@ export function createGateway(deps: GatewayDeps): Hono {
     }
 
     const streaming = body.stream === true;
-    const upstreamBody = { ...body, model: model.upstreamModel, ...(streaming ? { stream_options: { ...body.stream_options, include_usage: true } } : {}) };
+    const tag = memberTag(who.memberId);
+    // The client never picks the cache salt: it is the member's own, or none when the model shares its cache.
+    const { cache_salt: _clientSalt, ...requested } = body;
+    const upstreamBody = {
+      ...requested,
+      model: model.upstreamModel,
+      ...(model.promptCache === "member" ? { cache_salt: tag } : {}),
+      ...(streaming ? { stream_options: { ...body.stream_options, include_usage: true } } : {}),
+    };
     // Lets a session-aware router keep an agent on the replica that already caches its prompt.
+    // Scoped to the member, so nobody can steer or hold another member's session.
     const sessionId = c.req.header("x-session-id");
-    const forwardSession = sessionId && SESSION_ID.test(sessionId) ? { "x-session-id": sessionId } : {};
+    const forwardSession = sessionId && SESSION_ID.test(sessionId) ? { "x-session-id": `m${tag}:${sessionId}` } : {};
+    // Give up if the upstream hasn't started answering in time; a started stream may run as long as it needs.
+    const abort = new AbortController();
+    const cancel = () => abort.abort();
+    c.req.raw.signal.addEventListener("abort", cancel);
+    const timer = setTimeout(() => abort.abort(new Error("upstream timeout")), deps.upstreamTimeoutMs);
     let upstream: Response;
     try {
       upstream = await deps.fetch(`${model.upstreamUrl.replace(/\/+$/, "")}/chat/completions`, {
         method: "POST",
         headers: { "content-type": "application/json", ...forwardSession, ...(model.upstreamApiKey ? { authorization: `Bearer ${model.upstreamApiKey}` } : {}) },
         body: JSON.stringify(upstreamBody),
-        signal: c.req.raw.signal,
+        signal: abort.signal,
       });
     } catch {
       await record(who.memberId, model.alias, NO_USAGE, "failed");
+      if (abort.signal.aborted && !c.req.raw.signal.aborted) return openAiError(c, 504, "upstream_timeout", `${model.displayName} took too long to answer. Try again shortly.`);
       return openAiError(c, 502, "upstream_unreachable", `${model.displayName} isn't reachable right now. Try again shortly.`);
+    } finally {
+      clearTimeout(timer);
     }
 
     const headers = new Headers({ "content-type": upstream.headers.get("content-type") ?? "application/json" });
