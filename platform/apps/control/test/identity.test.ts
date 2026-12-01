@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
+import { auditEvents, sessions } from "@offlinegpt-platform/db";
 import { ACCESS_TAG } from "../src/http";
 import { createHarness, json, OWNER_EMAIL, SETUP_CODE, sessionFrom, type Harness } from "./harness";
 
@@ -59,10 +61,32 @@ describe("first owner", () => {
     expect((await h.call("GET", "/v1/me", { token: signedIn.token })).status).toBe(401);
   });
 
-  test("sessions expire", async () => {
+  test("sessions expire, and expired ones are removed at the next sign-in", async () => {
     const owner = await h.setupOwner();
     h.advance(12 * 60 * 60 * 1000 + 1);
     expect((await h.call("GET", "/v1/me", { token: owner })).status).toBe(401);
+    await h.call("POST", "/auth/local", { body: { email: OWNER_EMAIL, password: "correct horse battery" } });
+    expect(await h.db.select().from(sessions)).toHaveLength(1);
+  });
+
+  test("password guessing is locked out for 15 minutes, across restarts, without locking other people", async () => {
+    await h.setupOwner();
+    const attempt = (password: string) => h.call("POST", "/auth/local", { body: { email: OWNER_EMAIL, password } });
+    for (let index = 0; index < 10; index += 1) expect((await attempt(`wrong password ${index}`)).status).toBe(401);
+    // Even the right password is refused while locked: the guesser can't learn it.
+    expect((await attempt("correct horse battery")).status).toBe(429);
+    expect((await h.call("POST", "/auth/local", { body: { email: "other@example.test", password: "whatever" } })).status).toBe(401);
+    h.advance(15 * 60 * 1000 + 1);
+    expect((await attempt("correct horse battery")).status).toBe(200);
+  });
+
+  test("setup-code guessing is locked out too", async () => {
+    for (let index = 0; index < 10; index += 1) {
+      expect((await h.call("POST", "/setup", { body: { email: OWNER_EMAIL, name: "O", password: "correct horse battery", code: `guess-${index}` } })).status).toBe(403);
+    }
+    expect((await h.call("POST", "/setup", { body: { email: OWNER_EMAIL, name: "O", password: "correct horse battery", code: SETUP_CODE } })).status).toBe(429);
+    h.advance(15 * 60 * 1000 + 1);
+    expect((await h.call("POST", "/setup", { body: { email: OWNER_EMAIL, name: "O", password: "correct horse battery", code: SETUP_CODE } })).status).toBe(201);
   });
 });
 
@@ -129,6 +153,27 @@ describe("SCIM and OIDC", () => {
 
     const removed = await h.call("PATCH", `/scim/v2/Groups/${groupId}`, { scim, body: { Operations: [{ op: "remove", path: `members[value eq "${ada}"]` }] } });
     expect(await json(removed)).toMatchObject({ members: [] });
+    const [updated] = (await h.db.select().from(auditEvents).where(eq(auditEvents.action, "team.updated")));
+    expect(updated?.details).toEqual({ teamId: groupId, added: [], removed: [ada] });
+
+    await h.call("PATCH", `/scim/v2/Users/${ada}`, { scim, body: { Operations: [{ op: "replace", path: "displayName", value: "Ada L." }] } });
+    expect((await h.db.select().from(auditEvents).where(eq(auditEvents.action, "member.updated"))).map((event) => event.details)).toEqual([{ memberId: ada, name: "Ada L." }]);
+  });
+
+  test("SCIM lists page with startIndex and count", async () => {
+    const owner = await h.setupOwner();
+    const scim = await scimToken(owner);
+    for (const name of ["a", "b", "c", "d"]) await scimUser(scim, `${name}@example.test`);
+    const seen: string[] = [];
+    for (const startIndex of [1, 3, 5]) {
+      const page = await json(await h.call("GET", `/scim/v2/Users?startIndex=${startIndex}&count=2`, { scim }));
+      expect(page).toMatchObject({ totalResults: 5, startIndex, itemsPerPage: startIndex === 5 ? 1 : 2 });
+      seen.push(...(page.Resources as Array<{ userName: string }>).map((user) => user.userName));
+    }
+    expect(seen.sort()).toEqual(["a@example.test", "b@example.test", "c@example.test", "d@example.test", OWNER_EMAIL]);
+    for (const name of ["G1", "G2", "G3"]) await h.call("POST", "/scim/v2/Groups", { scim, body: { displayName: name } });
+    const groups = await json(await h.call("GET", "/scim/v2/Groups?count=2", { scim }));
+    expect(groups).toMatchObject({ totalResults: 3, startIndex: 1, itemsPerPage: 2 });
   });
 
   test("the last active owner cannot be deactivated through SCIM", async () => {
