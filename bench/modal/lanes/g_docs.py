@@ -1,8 +1,8 @@
 """Lane G (1x L4): documents. OCR quality, search quality and the permission filter's cost.
 
 #21 OCR accuracy by scan quality (synthetic scans of known text, so the truth is exact)
-#23 search: keyword (Postgres full text) / vector (pgvector) / hybrid (RRF) / hybrid + rerank
-#31 filtered retrieval: latency and recall as the share of documents a user may see falls
+#23 search: keyword / vector / hybrid as shipped (the platform's search over pgvector), plus a lab-only rerank
+#31 filtered retrieval through the shipped permission filter: latency and recall as access narrows
 #32 cross-permission cache: does a cached prompt speed up a user in another `cache_salt`?
 #39 ingestion throughput (OCR and embedding), #40 embedding batch size, #44 rerank depth
 #22 (drawings) is not built: it needs real DXF files.
@@ -13,10 +13,12 @@ from __future__ import annotations
 import asyncio
 import base64
 import io
+import json
 import random
 import re
 import subprocess
 import time
+from pathlib import Path
 
 import httpx
 import numpy as np
@@ -27,7 +29,7 @@ from lab.recorders import GpuSampler
 from lab.results import LaneResults
 from lab.vllm_proc import VllmServer
 
-PG = "host=127.0.0.1 user=postgres password=lab dbname=postgres"
+PG_URL = "postgres://postgres:lab@127.0.0.1:5432/postgres"
 RRF_K = 60
 
 
@@ -140,19 +142,41 @@ def _cache_salt(lab: Lab, results: LaneResults, server: VllmServer) -> None:
 
 
 # ---------- search ----------
+#
+# #23 and #31 run the platform's shipped search (platform/apps/control/scripts/knowledge-lab.ts):
+# its migrations and schema, the pgvector HNSW index, its permission filter, keyword ranking
+# ('simple' full text, websearch syntax) and hybrid fusion. Only embedding and reranking happen here.
 
-def _postgres() -> object:
-    import psycopg
+PLATFORM_DIR = Path("/lab/platform/apps/control")
+SHARES = (100, 50, 10, 1)
+# Same threshold as the shipped search (MIN_SIMILARITY in search.ts), so "exact" is a fair reference.
+MIN_SIMILARITY = 0.2
 
-    subprocess.run(["pg_ctlcluster", "16", "main", "start"], check=False)
+
+def _postgres() -> str:
+    """Postgres 17 with pgvector, as in the deployment's compose file; returns its URL."""
+    subprocess.run(["pg_ctlcluster", "17", "main", "start"], check=False)
     subprocess.run(["su", "postgres", "-c", "psql -c \"ALTER USER postgres PASSWORD 'lab'\""], check=True, capture_output=True)
-    connection = psycopg.connect(PG, autocommit=True)
-    connection.execute("CREATE EXTENSION IF NOT EXISTS vector")
-    return connection
+    return PG_URL
+
+
+def _shipped_search(results: LaneResults, ids: list[str], texts: list[str], groups: list[int], vectors: np.ndarray,
+                    query_ids: list[str], queries: dict[str, str], query_vectors: np.ndarray) -> dict:
+    work = results.raw / "knowledge-lab"
+    work.mkdir(parents=True, exist_ok=True)
+    with (work / "corpus.jsonl").open("w") as corpus_file:
+        for doc_id, text, group, vector in zip(ids, texts, groups, vectors):
+            corpus_file.write(json.dumps({"id": doc_id, "text": text, "group": group, "embedding": [float(x) for x in vector]}) + "\n")
+    with (work / "queries.jsonl").open("w") as query_file:
+        for qid, vector in zip(query_ids, query_vectors):
+            query_file.write(json.dumps({"id": qid, "text": queries[qid], "embedding": [float(x) for x in vector]}) + "\n")
+    with (results.raw / "knowledge-lab.log").open("wb") as log:
+        subprocess.run(["bun", "scripts/knowledge-lab.ts", _postgres(), str(work / "corpus.jsonl"), str(work / "queries.jsonl"), str(work / "out.json")],
+                       cwd=PLATFORM_DIR, stdout=log, stderr=subprocess.STDOUT, check=True)
+    return json.loads((work / "out.json").read_text())
 
 
 def _search(lab: Lab, results: LaneResults, corpus: dict[str, str], queries: dict[str, str], qrels: dict[str, set[str]]) -> None:
-    from pgvector.psycopg import register_vector
     from sentence_transformers import CrossEncoder, SentenceTransformer
 
     embedder = SentenceTransformer(lab.models.embedding, device="cuda")
@@ -171,59 +195,19 @@ def _search(lab: Lab, results: LaneResults, corpus: dict[str, str], queries: dic
     vectors = embedder.encode(texts, batch_size=int(best), normalize_embeddings=True)
     query_ids = list(queries)
     query_vectors = embedder.encode([queries[qid] for qid in query_ids], prompt_name="query", normalize_embeddings=True)
-
-    connection = _postgres()
-    register_vector(connection)
     rng = random.Random(7)
-    connection.execute("DROP TABLE IF EXISTS chunk")
-    connection.execute(f"CREATE TABLE chunk (id text primary key, dept int not null, body text not null, "
-                       f"tsv tsvector generated always as (to_tsvector('english', body)) stored, embedding vector({vectors.shape[1]}) not null)")
-    with connection.cursor() as cursor:
-        with cursor.copy("COPY chunk (id, dept, body, embedding) FROM STDIN WITH (FORMAT BINARY)") as copy:
-            copy.set_types(["text", "int4", "text", "vector"])
-            for doc_id, text, vector in zip(ids, texts, vectors):
-                copy.write_row((doc_id, rng.randrange(100), text, vector))
-    began = time.monotonic()
-    connection.execute("CREATE INDEX ON chunk USING hnsw (embedding vector_cosine_ops)")
-    connection.execute("CREATE INDEX ON chunk USING gin (tsv)")
-    connection.execute("CREATE INDEX ON chunk (dept)")
-    index_seconds = time.monotonic() - began
+    groups = [rng.randrange(100) for _ in ids]
 
-    def keyword(text: str, limit: int) -> list[str]:
-        words = re.findall(r"[A-Za-z0-9]+", text)
-        if not words:
-            return []
-        query = " | ".join(words)
-        return [row[0] for row in connection.execute(
-            "SELECT id FROM chunk WHERE tsv @@ to_tsquery('english', %s) ORDER BY ts_rank_cd(tsv, to_tsquery('english', %s)) DESC LIMIT %s",
-            (query, query, limit))]
-
-    def vector(embedding: np.ndarray, limit: int, depts: list[int] | None = None) -> list[str]:
-        if depts is None:
-            return [row[0] for row in connection.execute("SELECT id FROM chunk ORDER BY embedding <=> %s LIMIT %s", (embedding, limit))]
-        return [row[0] for row in connection.execute(
-            "SELECT id FROM chunk WHERE dept = ANY(%s) ORDER BY embedding <=> %s LIMIT %s", (depts, embedding, limit))]
-
-    def fuse(*rankings: list[str]) -> list[str]:
-        scores: dict[str, float] = {}
-        for ranking in rankings:
-            for rank, doc_id in enumerate(ranking):
-                scores[doc_id] = scores.get(doc_id, 0.0) + 1 / (RRF_K + rank + 1)
-        return sorted(scores, key=scores.__getitem__, reverse=True)
+    shipped = _shipped_search(results, ids, texts, groups, vectors, query_ids, queries, query_vectors)
+    methods = ("keyword", "vector", "hybrid")
+    found: dict[str, list[list[str]]] = {name: [shipped["methods"][name][qid]["ids"] for qid in query_ids] for name in methods}
+    ms = {name: float(np.mean([shipped["methods"][name][qid]["ms"] for qid in query_ids])) for name in methods}
 
     reranker = CrossEncoder(lab.models.reranker, device="cuda")
     ks = (1, 5, 10, 20, 50, 100)
-    found: dict[str, list[list[str]]] = {name: [] for name in ("keyword", "vector", "hybrid", "hybrid_rerank")}
-    depth_rows = []
-    for depth in (20, 50, 100):
-        depth_rows.append({"depth": depth, "seconds": 0.0, "hits_at_10": 0.0})
-    for qid, embedding in zip(query_ids, query_vectors):
-        by_keyword = keyword(queries[qid], 100)
-        by_vector = vector(embedding, 100)
-        hybrid = fuse(by_keyword, by_vector)[:100]
-        found["keyword"].append(by_keyword)
-        found["vector"].append(by_vector)
-        found["hybrid"].append(hybrid)
+    depth_rows = [{"depth": depth, "seconds": 0.0, "hits_at_10": 0.0} for depth in (20, 50, 100)]
+    found["hybrid_rerank"] = []
+    for qid, hybrid in zip(query_ids, found["hybrid"]):
         for row in depth_rows:
             candidates = hybrid[: row["depth"]]
             began = time.monotonic()
@@ -238,25 +222,30 @@ def _search(lab: Lab, results: LaneResults, corpus: dict[str, str], queries: dic
         for k in ks:
             recall = float(np.mean([len(set(ranking[:k]) & qrels[qid]) / len(qrels[qid]) for qid, ranking in zip(query_ids, rankings)]))
             recall_rows.append({"method": method, "k": k, "recall": recall})
-    results.save("e23_search", "Recall@k: keyword vs vector vs hybrid vs hybrid + rerank", recall_rows, data="BEIR SciFact test",
-                 documents=len(ids), queries=len(query_ids), index_build_seconds=index_seconds, embedding=lab.models.embedding, reranker=lab.models.reranker)
+    results.save("e23_search", "Recall@k of the shipped search: keyword vs vector vs hybrid (+ lab rerank)", recall_rows, data="BEIR SciFact test",
+                 documents=len(ids), queries=len(query_ids), load_seconds=shipped["loadSeconds"], ms_per_query=ms,
+                 embedding=lab.models.embedding, reranker=lab.models.reranker,
+                 code="platform/apps/control/src/knowledge/search.ts via scripts/knowledge-lab.ts; reranking is not shipped")
     results.save("e44_rerank_depth", "Rerank depth: quality gained vs time spent",
                  [{"depth": row["depth"], "recall_at_10": row["hits_at_10"] / len(query_ids), "ms_per_query": row["seconds"] / len(query_ids) * 1000}
                   for row in depth_rows], reranker=lab.models.reranker)
 
-    # #31: the permission filter runs inside the query; does it stay fast and complete as access narrows?
-    connection.execute("SET hnsw.iterative_scan = relaxed_order")
+    # #31: the shipped permission filter runs inside the HNSW scan; does it stay fast and complete as access narrows?
+    group_array = np.array(groups)
     filter_rows = []
-    for share in (100, 50, 10, 1):
-        depts = list(range(share))
+    for share in SHARES:
+        measured = shipped["filtered"][str(share)]
+        allowed = np.flatnonzero(group_array < share)
         latencies, recalls = [], []
-        for embedding in query_vectors[: min(100, len(query_vectors))]:
-            began = time.monotonic()
-            got = vector(embedding, 10, depts)
-            latencies.append(time.monotonic() - began)
-            exact = [row[0] for row in connection.execute(
-                "SELECT id FROM chunk WHERE dept = ANY(%s) ORDER BY (embedding <=> %s) + 0 LIMIT 10", (depts, embedding))]
-            recalls.append(len(set(got) & set(exact)) / max(1, len(exact)))
-        filter_rows.append({"allowed_share_percent": share, "p50_ms": float(np.percentile(latencies, 50)) * 1000,
-                            "p95_ms": float(np.percentile(latencies, 95)) * 1000, "recall_vs_exact": float(np.mean(recalls))})
-    results.save("e31_filtered_retrieval", "Vector search inside the permission filter as access narrows", filter_rows, documents=len(ids))
+        for qid, query_vector in zip(query_ids, query_vectors):
+            if qid not in measured:
+                continue
+            similarity = vectors[allowed] @ query_vector
+            order = np.argsort(-similarity)[:10]
+            exact = [ids[allowed[index]] for index in order if similarity[index] >= MIN_SIMILARITY]
+            latencies.append(measured[qid]["ms"])
+            recalls.append(len(set(measured[qid]["ids"]) & set(exact)) / max(1, len(exact)))
+        filter_rows.append({"allowed_share_percent": share, "p50_ms": float(np.percentile(latencies, 50)), "p95_ms": float(np.percentile(latencies, 95)),
+                            "recall_vs_exact": float(np.mean(recalls))})
+    results.save("e31_filtered_retrieval", "Shipped vector search inside the permission filter as access narrows", filter_rows, documents=len(ids),
+                 code="semanticCandidates in platform/apps/control/src/knowledge/search.ts (HNSW, iterative scan)")
