@@ -22,13 +22,19 @@ Phase 0 behaviour spec for sign-in, sessions and directory sync in the
   owner email. After the first member exists, `/setup` answers 409 forever.
 - This local password is the break-glass account. Everyone else signs in
   through the IdP.
+- Guessing is limited: after 10 refused passwords for one email within 15
+  minutes, `/auth/local` answers 429 for that email (even with the right
+  password) until the window passes; after 10 refused setup attempts, `/setup`
+  does the same. Refusals are counted from the audit log, so the limit holds
+  across restarts and several control instances.
 
 ## Sessions
 
 - Signing in returns an opaque bearer token and sets the same token as an
   HTTP-only, `SameSite=Lax` cookie (`Secure` when the public URL is HTTPS).
 - Only a hash of the token is stored. Sessions last 12 hours (configurable),
-  and `POST /auth/logout` ends the current one.
+  and `POST /auth/logout` ends the current one. A member's expired sessions
+  are deleted when they next sign in.
 - A request is authenticated by `Authorization: Bearer <token>` or the cookie.
 
 ## OIDC sign-in
@@ -52,13 +58,22 @@ Phase 0 behaviour spec for sign-in, sessions and directory sync in the
   the member, end their sessions and keep their record for audit.
 - Groups: create, get, list with `filter=displayName eq "..."`, patch members
   (add, remove, replace), delete. Groups are teams.
+- Lists page with `startIndex` (1-based) and `count` (default 100, at most
+  1000); `totalResults` is the full count.
 - Errors use the SCIM error format with the right status (400, 404, 409).
+
+## Admin lists
+
+`GET /v1/members`, `/v1/rules`, `/v1/requests` and `/v1/knowledge/documents`
+return one page (`?limit=`, default 500, at most 1000) and a `next` value;
+pass it as `?after=` for the following page. `next` is null on the last page.
 
 ## Audit
 
 Every sign-in, sign-out, setup, SCIM change, role change and rule change
 writes an audit event with the actor (member id, `scim` or `system`), the
-action and its details.
+action and its details. A SCIM group change names the members added and
+removed.
 
 ## Journey proof
 
