@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import { inferenceKeys, workspaces as workspaceRows } from "@offlinegpt-platform/db";
 import { createDocker, type DockerTransport } from "../src/workspaces/docker";
 import { createWorkspaceService } from "../src/workspaces/service";
@@ -235,6 +235,19 @@ test("the admin's workspace policy reaches running workspaces at once and every 
 
   expect((await h.call("PUT", "/v1/settings/workspace-policy", { token: owner, body: { ...policy, browserOrigins: ["https://intranet.example.gov/path"] } })).status).toBe(400);
   expect((await json(await h.call("GET", "/v1/settings/workspace-policy", { token: owner }))).policy).toEqual({ ...policy, browserOrigins: ["https://intranet.example.gov"] });
+});
+
+test("a failed checkpoint names whose files went unprotected and why", async () => {
+  await h.call("POST", "/v1/me/workspace", { token: owner });
+  const [row] = await h.db.select().from(workspaceRows);
+  const failing = { ...createDocker(fakeDocker), runTask: async () => { throw new Error("no space left on device"); } };
+  const logged = spyOn(console, "error").mockImplementation(() => undefined);
+  try {
+    expect(await createWorkspaceService(h.db, failing, settings, () => new Date(), deliverFetch, 0).checkpointAll(2)).toBe(1);
+    expect(logged.mock.calls.map((call) => JSON.parse(String(call[0])))).toEqual([expect.objectContaining({ message: "workspace checkpoint failed", memberId: row?.memberId, error: "no space left on device" })]);
+  } finally {
+    logged.mockRestore();
+  }
 });
 
 test("checkpoints keep the newest few, and an admin restores the latest", async () => {
