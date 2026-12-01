@@ -191,6 +191,12 @@ from secondary sources or memory and must be checked in the dry run.
   Ship it inside the lab image so the code we benchmark is the code we ship.
 - **Security:** vLLM `/sleep` and `/wake_up` require `VLLM_SERVER_DEV_MODE=1`.
   Bind them to a private network so that only the GPU manager can reach them.
+  The GPU manager itself requires a bearer token (`GPU_MANAGER_TOKEN`, set as
+  the model gateway's `upstreamApiKey`) on everything except `/health` and
+  `/metrics`, because employee workspaces share the internal network.
+- **State:** leases and the decision log live in memory. Run one GPU manager
+  per GPU host; after a restart it reads each server's real sleep state, and
+  leases (minutes long) start empty.
 
 ---
 
@@ -698,8 +704,16 @@ with allowed as (
   `current_setting('app.principals')`, which is set per transaction. A bug in
   the application query then still can't leak data.
 - **Filtered HNSW:** with selective filters, HNSW can return fewer than k
-  results. Enable pgvector's iterative index scan (0.8+, **verify**), or fall
-  back to an exact scan for small allowed sets.
+  results. The shipped search (`platform/apps/control/src/knowledge/search.ts`)
+  turns on pgvector's iterative index scan (`relaxed_order`, pgvector 0.8+;
+  checked against pgvector 0.8.1 on Postgres 17 and pgvector 0.8.7 in PGlite)
+  and applies the permission rules inside the query.
+- **Shipped today vs. this schema:** the platform stores sections in
+  `knowledge_sections` (pgvector `vector`, HNSW per vector size, `simple`
+  full text) with the policy engine's rules pushed into SQL. Per-chunk ACL
+  arrays, clearance labels and row-level security (the second layer above) are
+  not built yet; the shipped second check re-runs the policy engine on the
+  results in the application.
 
 ### 9.6 Answering and audit
 
@@ -747,8 +761,11 @@ with allowed as (
 | 31 | Filtered retrieval cost: latency and recall as the allowed share falls (100% → 1%) | Line chart | Filtering inside the query stays fast and complete |
 | 32 | Cross-permission cache test: whether time to first token differs for a user without access | Two latency distributions | `cache_salt` closes the timing side channel |
 
-Lane G runs #23, #31 and #32. #26 and #30 run locally against Postgres; no GPU
-is needed.
+Lane G runs #23, #31 and #32. #23 and #31 run the platform's shipped search
+(`platform/apps/control/scripts/knowledge-lab.ts`: its migrations, schema,
+HNSW index, permission filter and hybrid fusion) on Postgres 17 with pgvector;
+only embedding and the reranker (not shipped) run in Python. #26 and #30 run
+locally against Postgres; no GPU is needed.
 
 Proof per AGENTS.md: a journey spec in `evals/specs/**` that provisions two
 employees in different departments through SCIM. It checks that each one gets
