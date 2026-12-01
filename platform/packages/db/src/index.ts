@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
+import { vector } from "@electric-sql/pglite-pgvector";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
@@ -34,10 +35,10 @@ export function connectPostgres(url: string): DatabaseHandle {
 
 /**
  * An in-process Postgres (PGlite). `dataDir` keeps data on disk; omit it for a
- * throwaway in-memory database, as tests do.
+ * throwaway in-memory database, as tests do. Loads pgvector, like the server image.
  */
 export function openEmbeddedPostgres(dataDir?: string): DatabaseHandle {
-  const client = new PGlite(dataDir);
+  const client = new PGlite({ ...(dataDir ? { dataDir } : {}), extensions: { vector } });
   const db = drizzlePglite(client, { schema });
   return {
     db,
