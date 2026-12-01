@@ -29,6 +29,9 @@
 - `POST /v1/knowledge/search` with a query returns the best matching sections
   the member may read (Postgres full-text ranking), at most 20, each with its
   document path, title, heading, text and sensitivity.
+- The member's rules are applied **inside** the search query, before any
+  limit, so sections they can't read never push readable ones out of the
+  results. The same decision is made again on the results as a second check.
 - Every search that returns a sensitive or restricted section writes a
   `knowledge.sensitive_read` audit event naming the sections.
 
@@ -41,16 +44,21 @@
 
 ## Meaning-based search (optional)
 
-- With `EMBEDDINGS_URL` and `EMBEDDINGS_MODEL` set (any OpenAI-compatible
-  embeddings endpoint inside the network), every section also gets a vector,
-  and search merges keyword and meaning-based rankings (reciprocal rank
-  fusion). Sections below 0.2 cosine similarity don't count as matches.
+- With `EMBEDDINGS_URL`, `EMBEDDINGS_MODEL` and `EMBEDDINGS_DIMENSIONS` set
+  (any OpenAI-compatible embeddings endpoint inside the network, and its
+  vector size), every section also gets a vector, and search merges keyword
+  and meaning-based rankings (reciprocal rank fusion). Sections below 0.2
+  cosine similarity don't count as matches. Without them, search is
+  keyword-only.
+- Vectors are stored with `pgvector` (the deployment's Postgres image includes
+  it) and searched through an HNSW index for the configured size (inner
+  product on unit vectors), created when the control service starts. A model
+  that returns vectors of another size is refused, not stored.
 - Permission and sensitivity filtering apply to every result exactly as for
-  keyword search.
+  keyword search, inside the index scan: pgvector's iterative index scan keeps
+  reading the index until enough readable sections are found, so a member who
+  may read little still gets complete results.
 - If the embeddings model is down, uploads still succeed (`embedded: false`)
-  and search falls back to keywords. `POST /v1/knowledge/reindex` embeds
-  missing sections; `{ "all": true }` redoes all of them after a model change.
-- Vectors are stored as plain `real[]` with the similarity computed in SQL, not
-  with `pgvector`: it needs no database extension or different Postgres image
-  in an air-gapped install, and is fast enough for tens of thousands of
-  sections. Switch to `pgvector` if a deployment outgrows that.
+  and search falls back to keywords; both are logged for the admin (never the
+  query or text). `POST /v1/knowledge/reindex` embeds missing sections a page
+  at a time; `{ "all": true }` redoes all of them after a model change.
