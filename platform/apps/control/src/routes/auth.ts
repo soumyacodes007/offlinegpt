@@ -1,7 +1,7 @@
-import { count, eq } from "drizzle-orm";
+import { and, count, eq, gt, sql } from "drizzle-orm";
 import type { Context, Hono } from "hono";
 import { deleteCookie, setCookie } from "hono/cookie";
-import { members, teamMembers, teams } from "@offlinegpt-platform/db";
+import { auditEvents, members, teamMembers, teams } from "@offlinegpt-platform/db";
 import { z } from "zod";
 import { audit } from "../audit";
 import { hashPassword, newId, randomToken, safeEqual, sha256, verifyPassword } from "../crypto";
@@ -19,6 +19,22 @@ const setupSchema = z.object({
 });
 
 const loginSchema = z.object({ email: z.email(), password: z.string().min(1).max(512) });
+
+/** Password and setup-code guessing: this many refusals inside the window lock further attempts until it passes. */
+export const LOCKOUT_FAILURES = 10;
+export const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
+
+/**
+ * Refusals are counted from the audit log, so the limit holds across restarts
+ * and across several control instances sharing one database.
+ */
+async function refusedRecently(deps: Deps, action: string, email?: string): Promise<number> {
+  const [row] = await deps.db
+    .select({ value: count() })
+    .from(auditEvents)
+    .where(and(eq(auditEvents.action, action), gt(auditEvents.at, new Date(deps.now().getTime() - LOCKOUT_WINDOW_MS)), ...(email ? [sql`${auditEvents.details}->>'email' = ${email}`] : [])));
+  return row?.value ?? 0;
+}
 
 /** Issue a session as both a bearer token and a cookie. Exported for the OIDC callback. */
 export async function signIn(deps: Deps, c: Context, memberId: string) {
@@ -38,6 +54,7 @@ export function registerAuthRoutes(app: Hono<AppEnv>, deps: Deps) {
     const body = await readJson(c, setupSchema);
     const [existing] = await deps.db.select({ value: count() }).from(members);
     if ((existing?.value ?? 0) > 0) fail(409, "already_set_up", "This deployment already has an owner.");
+    if ((await refusedRecently(deps, "setup.refused")) >= LOCKOUT_FAILURES) fail(429, "too_many_attempts", "Too many wrong attempts. Wait 15 minutes and try again.");
     const email = body.email.toLowerCase();
     if (!safeEqual(body.code, deps.config.setupCode) || email !== deps.config.ownerEmail) {
       await audit(deps, "system", "setup.refused", { email });
@@ -53,6 +70,10 @@ export function registerAuthRoutes(app: Hono<AppEnv>, deps: Deps) {
   app.post("/auth/local", access(deps, "public"), async (c) => {
     const body = await readJson(c, loginSchema);
     const email = body.email.toLowerCase();
+    if ((await refusedRecently(deps, "auth.local.refused", email)) >= LOCKOUT_FAILURES) {
+      await audit(deps, "system", "auth.local.locked", { email });
+      fail(429, "too_many_attempts", "Too many wrong passwords. Wait 15 minutes and try again.");
+    }
     const [member] = await deps.db.select().from(members).where(eq(members.email, email)).limit(1);
     const valid = member?.active === true && member.passwordHash !== null && (await verifyPassword(body.password, member.passwordHash));
     if (!member || !valid) {
