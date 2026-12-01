@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { decide, decideMany, parseTarget, type Principal, type Rule, type Subject, type Target } from "../src";
+import { decide, decideMany, kindTargets, parseTarget, targetMatches, type Principal, type Rule, type Subject, type Target } from "../src";
 
 const now = new Date("2026-12-01T12:00:00Z");
 const alice: Subject = { memberId: "m-alice", teamIds: new Set(["t-legal"]), roles: new Set(["member"]) };
@@ -105,5 +105,28 @@ describe("decideMany", () => {
     const many = decideMany({ subject: alice, kind: "model", ids, rules, baseline: "open", now });
     expect([...many].map(([id, decision]) => [id, decision.allowed])).toEqual([["public", true], ["private/a", true], ["private/secret", false]]);
     for (const id of ids) expect(many.get(id)).toEqual(decide({ subject: alice, resource: model(id), rules, baseline: "open", now }));
+  });
+});
+
+describe("kindTargets", () => {
+  test("restates decide as target lists for every subject, id and baseline", () => {
+    const rules = [
+      rule("allow", "private/*", { type: "team", teamId: "t-legal" }),
+      rule("deny", "private/secret", { type: "member", memberId: "m-alice" }),
+      rule("allow", "shared", { type: "member", memberId: "m-bob" }),
+      rule("allow", "old", { type: "everyone" }, { expiresAt: new Date("2026-01-01T00:00:00Z") }),
+      { ...rule("allow", "other-kind", { type: "everyone" }), kind: "skill" },
+    ];
+    const ids = ["public", "private/a", "private/secret", "shared", "old", "other-kind"];
+    const matches = (targets: Target[], id: string) => targets.some((candidate) => targetMatches(candidate, id));
+    for (const subject of [alice, bob]) {
+      const targets = kindTargets({ subject, kind: "model", rules, now });
+      for (const baseline of ["open", "closed"] as const) {
+        for (const id of ids) {
+          const viaTargets = !matches(targets.deny, id) && (matches(targets.allow, id) || (baseline === "open" && !matches(targets.restricting, id)));
+          expect([subject.memberId, baseline, id, viaTargets]).toEqual([subject.memberId, baseline, id, decide({ subject, resource: model(id), rules, baseline, now }).allowed]);
+        }
+      }
+    }
   });
 });
