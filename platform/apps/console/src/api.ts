@@ -25,6 +25,19 @@ export async function api<S extends z.ZodType>(schema: S, path: string, init: { 
   return schema.parse(data);
 }
 
+/** Every page of a paged list endpoint (`?after=` the previous page's `next`), joined in order. */
+export async function apiAll<S extends z.ZodType<{ next: string | null }>, T>(schema: S, path: string, items: (page: z.infer<S>) => T[]): Promise<T[]> {
+  const all: T[] = [];
+  let next: string | null = null;
+  do {
+    const separator = path.includes("?") ? "&" : "?";
+    const page: z.infer<S> = await api(schema, next === null ? path : `${path}${separator}after=${encodeURIComponent(next)}`);
+    all.push(...items(page));
+    next = page.next;
+  } while (next !== null);
+  return all;
+}
+
 export const empty = z.unknown();
 
 export const meSchema = z.object({
