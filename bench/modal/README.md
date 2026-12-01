@@ -71,7 +71,7 @@ If money runs short, drop lane F first, then the quality half of lane C.
 | D | L40S | GPU manager with 3 sleepable models: S1, S2, #16/S5 effort routing, S4/S11 routing per team, #13 compressed day (manager vs fixed placement), #14 wake latency, S9 decision log | #18, #19 (need a graded coding set and the journey specs pointed at the lab) |
 | E | 3× L4 | #6 five balancing policies, S6 per-replica heatmap, #8 scale-out 1→3, #15/S7 kill a replica | S8 burst scale-up (needs the manager to drive the router) |
 | F | 2× H100 | #12/S12 prefill/decode split over NIXL vs two replicas | — |
-| G | L4 | #21 OCR by scan quality, #23 keyword/vector/hybrid/rerank on BEIR SciFact with pgvector, #31 filtered retrieval, #32 `cache_salt` timing, #39 OCR throughput, #40 embedding batch, #44 rerank depth | #22 drawings (needs real DXF files) |
+| G | L4 | #21 OCR by scan quality, #23 keyword/vector/hybrid of the **shipped** knowledge search (plus a lab-only rerank) on BEIR SciFact, #31 filtered retrieval through the shipped permission filter, #32 `cache_salt` timing, #39 OCR throughput, #40 embedding batch, #44 rerank depth | #22 drawings (needs real DXF files) |
 | H | CPU | #17 router accuracy, #24 Presidio with Indian ID recognisers, #25 Prompt Guard 2 injection detection | — |
 
 **Not in this code:**
@@ -109,4 +109,9 @@ bench/modal/
   charts/make_charts.py
 bench/traces/record.ts         OpenCode sessions -> Mooncake JSONL (numbers only)
 platform/apps/gpu-manager/     the GPU manager lane D runs and we ship
+platform/apps/control/scripts/knowledge-lab.ts   the shipped knowledge search, driven by lane G
 ```
+
+Lane G's search runs were smoke-tested locally against `pgvector/pgvector:0.8.1-pg17`
+with a small synthetic corpus; the SciFact numbers (recall, latency at 5k documents,
+the GPU embedding and rerank steps) need the Modal run.
