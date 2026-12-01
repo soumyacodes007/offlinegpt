@@ -83,3 +83,30 @@ test("deleting a rule restores the baseline and is audited", async () => {
   expect(await check(ids.bob ?? "", "plugin", "excel")).toEqual({ allowed: false, cause: { type: "baseline", baseline: "closed" } });
   expect((await h.call("DELETE", `/v1/rules/${ruleId}`, { token: owner })).status).toBe(404);
 });
+
+test("admin lists come in pages that, followed to the end, hold every row once", async () => {
+  for (let index = 0; index < 5; index += 1) {
+    await rule({ kind: "model", target: `model-${index}`, effect: "deny", principal: { type: "everyone" } });
+    h.advance(index % 2 ? 0 : 1000);
+  }
+  const rules: string[] = [];
+  let next: unknown = null;
+  do {
+    const page = await json(await h.call("GET", `/v1/rules?limit=2${typeof next === "string" ? `&after=${next}` : ""}`, { token: owner }));
+    rules.push(...(page.rules as Array<{ target: string }>).map((row) => row.target));
+    next = page.next;
+  } while (typeof next === "string");
+  expect(rules).toHaveLength(5);
+  expect(new Set(rules).size).toBe(5);
+  expect(rules.slice(0, 1)).toEqual(["model-4"]);
+  expect((await h.call("GET", "/v1/rules?after=not-a-cursor", { token: owner })).status).toBe(400);
+
+  const members: string[] = [];
+  next = null;
+  do {
+    const page = await json(await h.call("GET", `/v1/members?limit=1${typeof next === "string" ? `&after=${encodeURIComponent(next)}` : ""}`, { token: owner }));
+    members.push(...(page.members as Array<{ email: string }>).map((row) => row.email));
+    next = page.next;
+  } while (typeof next === "string");
+  expect(members).toEqual(["ada@example.test", "bob@example.test", "owner@example.test"]);
+});
