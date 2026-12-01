@@ -249,8 +249,11 @@ export function createWorkspaceService(db: Database, docker: Docker, settings: W
       let failed = 0;
       for (const row of await db.select().from(workspaces)) {
         const file = `${row.containerName}-${now().toISOString().replace(/[:.]/g, "-")}.tgz`;
-        const code = await runFileTask(`checkpoint-${row.containerName}`, row.containerName, `tar czf /checkpoints/${file} -C /data .`).catch(() => -1);
-        if (code !== 0) {
+        const outcome = await runFileTask(`checkpoint-${row.containerName}`, row.containerName, `tar czf /checkpoints/${file} -C /data .`)
+          .then((code) => (code === 0 ? null : `exit ${code}`), (error: unknown) => (error instanceof Error ? error.message : String(error)));
+        if (outcome !== null) {
+          // Say whose files went unprotected and why, not just how many.
+          console.error(JSON.stringify({ level: "error", service: "control", message: "workspace checkpoint failed", memberId: row.memberId, container: row.containerName, error: outcome }));
           failed += 1;
           continue;
         }
