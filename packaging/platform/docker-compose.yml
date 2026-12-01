@@ -14,7 +14,10 @@ x-model-list: &models '[{"alias":"${MODEL_ALIAS:-main}","displayName":"${MODEL_D
 
 services:
   postgres:
-    image: postgres:17-alpine
+    # Postgres 17 with pgvector (knowledge search's HNSW index). Upgrading a data
+    # volume made by postgres:17-alpine: the text sort order changes from musl to
+    # glibc, so run `REINDEX DATABASE offlinegpt;` once after the switch.
+    image: pgvector/pgvector:0.8.1-pg17
     restart: unless-stopped
     environment:
       POSTGRES_USER: offlinegpt
@@ -90,6 +93,7 @@ services:
       WORKSPACE_CHECKPOINTS_KEPT: ${WORKSPACE_CHECKPOINTS_KEPT:-7}
       EMBEDDINGS_URL: ${EMBEDDINGS_URL:-}
       EMBEDDINGS_MODEL: ${EMBEDDINGS_MODEL:-}
+      EMBEDDINGS_DIMENSIONS: ${EMBEDDINGS_DIMENSIONS:-}
       OIDC_ISSUER: ${OIDC_ISSUER:-}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
