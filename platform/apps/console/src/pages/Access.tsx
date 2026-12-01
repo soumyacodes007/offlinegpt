@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
-import { api, decisionSchema, describeCause, KINDS, memberSchema, requestSchema, ruleSchema, teamSchema, type AccessRule, type Me } from "../api";
+import { api, apiAll, decisionSchema, describeCause, KINDS, memberSchema, requestSchema, ruleSchema, teamSchema, type AccessRule, type Me } from "../api";
 import { Badge, Button, Card, Empty, ErrorText, Field, formatDate, inputClass } from "../ui";
 
-const membersQuery = { queryKey: ["members"], queryFn: () => api(z.object({ members: z.array(memberSchema) }), "/v1/members") };
+const membersQuery = { queryKey: ["members"], queryFn: async () => ({ members: await apiAll(z.object({ members: z.array(memberSchema), next: z.string().nullable() }), "/v1/members", (page) => page.members) }) };
 const teamsQuery = { queryKey: ["teams"], queryFn: () => api(z.object({ teams: z.array(teamSchema) }), "/v1/teams") };
 
 function usePeopleNames() {
@@ -18,7 +18,7 @@ function usePeopleNames() {
 function PendingRequests() {
   const queryClient = useQueryClient();
   const { memberName } = usePeopleNames();
-  const requests = useQuery({ queryKey: ["requests", "pending"], queryFn: () => api(z.object({ requests: z.array(requestSchema) }), "/v1/requests?all=1&status=pending") });
+  const requests = useQuery({ queryKey: ["requests", "pending"], queryFn: async () => ({ requests: await apiAll(z.object({ requests: z.array(requestSchema), next: z.string().nullable() }), "/v1/requests?all=1&status=pending", (page) => page.requests) }) });
   const decide = useMutation({
     mutationFn: ({ id, action, note }: { id: string; action: "approve" | "decline"; note?: string }) => api(z.unknown(), `/v1/requests/${id}/${action}`, { method: "POST", body: note ? { note } : {} }),
     onSuccess: async () => {
@@ -94,7 +94,7 @@ function NewRule() {
 function RuleList() {
   const queryClient = useQueryClient();
   const { memberName, teamName } = usePeopleNames();
-  const rules = useQuery({ queryKey: ["rules"], queryFn: () => api(z.object({ rules: z.array(ruleSchema) }), "/v1/rules") });
+  const rules = useQuery({ queryKey: ["rules"], queryFn: async () => ({ rules: await apiAll(z.object({ rules: z.array(ruleSchema), next: z.string().nullable() }), "/v1/rules", (page) => page.rules) }) });
   const remove = useMutation({
     mutationFn: (id: string) => api(z.unknown(), `/v1/rules/${id}`, { method: "DELETE" }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["rules"] }),
