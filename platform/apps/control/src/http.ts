@@ -34,7 +34,7 @@ export function sessionToken(c: Context): string | null {
   return bearerToken(c) ?? getCookie(c, SESSION_COOKIE) ?? null;
 }
 
-export function fail(status: 400 | 401 | 403 | 404 | 409, code: string, message: string): never {
+export function fail(status: 400 | 401 | 403 | 404 | 409 | 413 | 429, code: string, message: string): never {
   throw new HTTPException(status, { res: Response.json({ error: code, message }, { status }) });
 }
 
