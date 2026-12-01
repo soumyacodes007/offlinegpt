@@ -1,5 +1,5 @@
 import { targetMatches, targetSpecificity } from "./target";
-import type { Baseline, Decision, Principal, Resource, Rule, Subject } from "./types";
+import type { Baseline, Decision, Principal, Resource, Rule, Subject, Target } from "./types";
 
 export type DecideInput = {
   subject: Subject;
@@ -77,4 +77,29 @@ export function decideMany({ kind, ids, rules, ...rest }: DecideManyInput): Map<
   const decisions = new Map<string, Decision>();
   for (const id of ids) decisions.set(id, decide({ ...rest, resource: { kind, id }, rules: kindRules }));
   return decisions;
+}
+
+/** The targets that decide a kind for one subject, so a database query can apply the same rules. */
+export type KindTargets = {
+  /** Active allow rules that apply to the subject. */
+  allow: Target[];
+  /** Active deny rules that apply to the subject. */
+  deny: Target[];
+  /** Every active allow rule, whoever it names: an id one of these matches is restricted to its allow rules. */
+  restricting: Target[];
+};
+
+/**
+ * `decide` restated as target lists: an id is allowed exactly when no `deny`
+ * target matches it and either an `allow` target matches it or, for an open
+ * baseline, no `restricting` target does.
+ */
+export function kindTargets({ subject, kind, rules, now }: { subject: Subject; kind: string; rules: readonly Rule[]; now: Date }): KindTargets {
+  const active = rules.filter((rule) => rule.kind === kind && isActive(rule, now));
+  const applying = active.filter((rule) => principalApplies(rule.principal, subject));
+  return {
+    allow: applying.filter((rule) => rule.effect === "allow").map((rule) => rule.target),
+    deny: applying.filter((rule) => rule.effect === "deny").map((rule) => rule.target),
+    restricting: active.filter((rule) => rule.effect === "allow").map((rule) => rule.target),
+  };
 }
