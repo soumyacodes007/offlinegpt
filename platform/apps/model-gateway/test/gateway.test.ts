@@ -6,13 +6,16 @@ import { createGateway } from "../src/app";
 import type { ModelConfig } from "../src/config";
 
 const models: ModelConfig[] = [
-  { alias: "main", displayName: "Qwen 7B", upstreamUrl: "http://vllm.internal:8000/v1", upstreamModel: "Qwen/Qwen2.5-7B-Instruct", contextLength: 16384 },
-  { alias: "large", displayName: "Qwen 32B", upstreamUrl: "http://vllm-large.internal:8000/v1", upstreamModel: "Qwen/Qwen2.5-32B-Instruct", contextLength: 32768 },
+  { alias: "main", displayName: "Qwen 7B", upstreamUrl: "http://vllm.internal:8000/v1", upstreamModel: "Qwen/Qwen2.5-7B-Instruct", contextLength: 16384, promptCache: "member" },
+  { alias: "large", displayName: "Qwen 32B", upstreamUrl: "http://vllm-large.internal:8000/v1", upstreamModel: "Qwen/Qwen2.5-32B-Instruct", contextLength: 32768, promptCache: "shared" },
 ];
 
 let database: DatabaseHandle;
 let upstreamCalls: Array<{ url: string; body: Record<string, unknown>; sessionId: string | null }>;
 let upstreamDown = false;
+/** When set, the upstream waits this long before answering, honouring the abort signal. */
+let upstreamDelayMs = 0;
+let upstreamTimeoutMs = 5_000;
 let limit: number | null = null;
 
 function sse(events: unknown[]): string {
@@ -21,6 +24,15 @@ function sse(events: unknown[]): string {
 
 async function upstream(input: string | URL | Request, init?: RequestInit): Promise<Response> {
   if (upstreamDown) throw new TypeError("fetch failed");
+  if (upstreamDelayMs) {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(resolve, upstreamDelayMs);
+      init?.signal?.addEventListener("abort", () => {
+        clearTimeout(timer);
+        reject(new DOMException("aborted", "AbortError"));
+      });
+    });
+  }
   const url = input instanceof Request ? input.url : input.toString();
   const body: Record<string, unknown> = JSON.parse(typeof init?.body === "string" ? init.body : "{}");
   upstreamCalls.push({ url, body, sessionId: new Headers(init?.headers).get("x-session-id") });
@@ -34,7 +46,7 @@ async function upstream(input: string | URL | Request, init?: RequestInit): Prom
 }
 
 function gateway() {
-  return createGateway({ db: database.db, models, dailyTokenLimit: limit, now: () => new Date(), fetch: upstream });
+  return createGateway({ db: database.db, models, dailyTokenLimit: limit, maxRequestBytes: 64 * 1024, upstreamTimeoutMs, now: () => new Date(), fetch: upstream });
 }
 
 async function memberWithKey(id: string, key: string, active = true) {
@@ -50,6 +62,8 @@ beforeEach(async () => {
   await database.migrate();
   upstreamCalls = [];
   upstreamDown = false;
+  upstreamDelayMs = 0;
+  upstreamTimeoutMs = 5_000;
   limit = null;
   await memberWithKey("ada", "key-ada");
   await memberWithKey("bob", "key-bob");
@@ -76,15 +90,47 @@ test("a completion is forwarded with the upstream model name and its usage is re
   expect(await database.db.select().from(usageRecords)).toEqual([expect.objectContaining({ memberId: "bob", model: "main", promptTokens: 10, completionTokens: 1, status: "completed" })]);
 });
 
-test("a well-formed session id reaches the upstream and a malformed one does not", async () => {
-  const send = (sessionId: string) => gateway().request("/v1/chat/completions", {
+test("a well-formed session id reaches the upstream scoped to its member, and a malformed one does not", async () => {
+  const send = (key: string, sessionId: string) => gateway().request("/v1/chat/completions", {
     method: "POST",
-    headers: { authorization: "Bearer key-bob", "content-type": "application/json", "x-session-id": sessionId },
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "x-session-id": sessionId },
     body: JSON.stringify({ model: "main", messages: [{ role: "user", content: "hi" }] }),
   });
-  await send("ses_agent-1");
-  await send("bad id\twith spaces");
-  expect(upstreamCalls.map((upstreamCall) => upstreamCall.sessionId)).toEqual(["ses_agent-1", null]);
+  await send("key-bob", "ses_agent-1");
+  await send("key-bob", "bad id\twith spaces");
+  await send("key-ada", "ses_agent-1");
+  const [bob, malformed, ada] = upstreamCalls.map((upstreamCall) => upstreamCall.sessionId);
+  expect(bob).toMatch(/^m[0-9a-f]{16}:ses_agent-1$/);
+  expect(malformed).toBeNull();
+  // The same id from another member is a different session upstream.
+  expect(ada).toMatch(/^m[0-9a-f]{16}:ses_agent-1$/);
+  expect(ada).not.toBe(bob);
+});
+
+test("each member gets their own prompt-cache salt unless the model shares its cache; clients can't pick one", async () => {
+  await call("key-bob", "/v1/chat/completions", { model: "main", messages: [], cache_salt: "someone-elses-salt" });
+  await call("key-bob", "/v1/chat/completions", { model: "main", messages: [] });
+  await call("key-ada", "/v1/chat/completions", { model: "main", messages: [] });
+  await call("key-ada", "/v1/chat/completions", { model: "large", messages: [], cache_salt: "x" });
+  const [bobFirst, bobSecond, ada, shared] = upstreamCalls.map((upstreamCall) => upstreamCall.body.cache_salt);
+  expect(bobFirst).toMatch(/^[0-9a-f]{16}$/);
+  expect(bobSecond).toBe(bobFirst);
+  expect(ada).not.toBe(bobFirst);
+  expect(shared).toBeUndefined();
+});
+
+test("oversized requests are refused before reaching the upstream", async () => {
+  const response = await call("key-bob", "/v1/chat/completions", { model: "main", messages: [{ role: "user", content: "x".repeat(70 * 1024) }] });
+  expect(response.status).toBe(413);
+  expect(upstreamCalls).toEqual([]);
+});
+
+test("an upstream that doesn't start answering in time is a 504, recorded as failed", async () => {
+  upstreamDelayMs = 2_000;
+  upstreamTimeoutMs = 50;
+  const response = await call("key-bob", "/v1/chat/completions", { model: "main", messages: [] });
+  expect(response.status).toBe(504);
+  expect(await database.db.select({ status: usageRecords.status }).from(usageRecords)).toEqual([{ status: "failed" }]);
 });
 
 test("streaming passes through unchanged and records the final usage chunk", async () => {
