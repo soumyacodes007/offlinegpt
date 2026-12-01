@@ -65,20 +65,36 @@ function userResource(deps: Deps, member: Member) {
   };
 }
 
-async function groupResource(deps: Deps, team: Team) {
-  const rows = await deps.db.select({ value: teamMembers.memberId }).from(teamMembers).where(eq(teamMembers.teamId, team.id));
+function groupView(deps: Deps, team: Team, memberIds: string[]) {
   return {
     schemas: [GROUP_SCHEMA],
     id: team.id,
     ...(team.externalId ? { externalId: team.externalId } : {}),
     displayName: team.name,
-    members: rows,
+    members: memberIds.map((value) => ({ value })),
     meta: { resourceType: "Group", location: new URL(`/scim/v2/Groups/${team.id}`, deps.config.publicUrl).toString() },
   };
 }
 
-function listResponse(resources: unknown[]) {
-  return { schemas: [LIST_SCHEMA], totalResults: resources.length, startIndex: 1, itemsPerPage: resources.length, Resources: resources };
+async function groupResource(deps: Deps, team: Team) {
+  return groupView(deps, team, [...(await memberIdsOf(deps, team.id))]);
+}
+
+/** Groups with their members, read in one query however many groups there are. */
+async function groupResources(deps: Deps, list: Team[]) {
+  const rows = list.length ? await deps.db.select().from(teamMembers).where(inArray(teamMembers.teamId, list.map((team) => team.id))) : [];
+  return list.map((team) => groupView(deps, team, rows.filter((row) => row.teamId === team.id).map((row) => row.memberId)));
+}
+
+async function memberIdsOf(deps: Deps, teamId: string): Promise<Set<string>> {
+  return new Set((await deps.db.select({ id: teamMembers.memberId }).from(teamMembers).where(eq(teamMembers.teamId, teamId))).map((row) => row.id));
+}
+
+/** RFC 7644 §3.4.2.4 paging: 1-based `startIndex`, at most `count` per page. */
+const pageSchema = z.object({ startIndex: z.coerce.number().int().min(1).catch(1), count: z.coerce.number().int().min(0).catch(100).transform((count) => Math.min(count, 1000)) });
+
+function listResponse(resources: unknown[], totalResults: number, startIndex: number) {
+  return { schemas: [LIST_SCHEMA], totalResults, startIndex, itemsPerPage: resources.length, Resources: resources };
 }
 
 /** Supports the one filter IdPs use for lookups: `<attribute> eq "<value>"`. */
@@ -138,10 +154,11 @@ export function registerScimRoutes(app: Hono<AppEnv>, deps: Deps) {
   app.get("/scim/v2/Users", scim, async (c) => {
     const userName = parseEqFilter(c.req.query("filter"), "userName");
     if (userName === null) return scimError(c, 400, "Only `userName eq \"...\"` filters are supported.", "invalidFilter");
-    const rows = userName === undefined
-      ? await deps.db.select().from(members).orderBy(members.createdAt)
-      : await deps.db.select().from(members).where(eq(members.email, userName.toLowerCase()));
-    return c.json(listResponse(rows.map((member) => userResource(deps, member))));
+    const page = pageSchema.parse(c.req.query());
+    const where = userName === undefined ? undefined : eq(members.email, userName.toLowerCase());
+    const [total] = await deps.db.select({ value: count() }).from(members).where(where);
+    const rows = await deps.db.select().from(members).where(where).orderBy(members.createdAt, members.id).offset(page.startIndex - 1).limit(page.count);
+    return c.json(listResponse(rows.map((member) => userResource(deps, member)), total?.value ?? 0, page.startIndex));
   });
 
   app.post("/scim/v2/Users", scim, async (c) => {
@@ -200,7 +217,10 @@ export function registerScimRoutes(app: Hono<AppEnv>, deps: Deps) {
       }
     }
     if (!active && (await isLastActiveOwner(deps, member))) return scimError(c, 409, "The last active owner cannot be deactivated.", "mutability");
-    if (name !== member.name) await deps.db.update(members).set({ name }).where(eq(members.id, member.id));
+    if (name !== member.name) {
+      await deps.db.update(members).set({ name }).where(eq(members.id, member.id));
+      await audit(deps, "scim", "member.updated", { memberId: member.id, name });
+    }
     await setActive(deps, member, active);
     const updated = await findMember(deps, member.id);
     return updated ? c.json(userResource(deps, updated)) : scimError(c, 404, "User not found.");
@@ -218,9 +238,11 @@ export function registerScimRoutes(app: Hono<AppEnv>, deps: Deps) {
   app.get("/scim/v2/Groups", scim, async (c) => {
     const displayName = parseEqFilter(c.req.query("filter"), "displayName");
     if (displayName === null) return scimError(c, 400, "Only `displayName eq \"...\"` filters are supported.", "invalidFilter");
-    const directory = eq(teams.source, "directory");
-    const rows = displayName === undefined ? await deps.db.select().from(teams).where(directory).orderBy(teams.createdAt) : await deps.db.select().from(teams).where(and(directory, eq(teams.name, displayName)));
-    return c.json(listResponse(await Promise.all(rows.map((team) => groupResource(deps, team)))));
+    const page = pageSchema.parse(c.req.query());
+    const where = and(eq(teams.source, "directory"), ...(displayName === undefined ? [] : [eq(teams.name, displayName)]));
+    const [total] = await deps.db.select({ value: count() }).from(teams).where(where);
+    const rows = await deps.db.select().from(teams).where(where).orderBy(teams.createdAt, teams.id).offset(page.startIndex - 1).limit(page.count);
+    return c.json(listResponse(await groupResources(deps, rows), total?.value ?? 0, page.startIndex));
   });
 
   app.post("/scim/v2/Groups", scim, async (c) => {
@@ -246,6 +268,7 @@ export function registerScimRoutes(app: Hono<AppEnv>, deps: Deps) {
     if (!team) return scimError(c, 404, "Group not found.");
     const parsed = patchSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return scimError(c, 400, "Invalid PATCH request.", "invalidSyntax");
+    const before = await memberIdsOf(deps, team.id);
     for (const operation of parsed.data.Operations) {
       const path = operation.path?.trim() ?? "";
       const pathMember = memberFromPath(path);
@@ -266,7 +289,9 @@ export function registerScimRoutes(app: Hono<AppEnv>, deps: Deps) {
         if (displayName.success) await deps.db.update(teams).set({ name: displayName.data }).where(eq(teams.id, team.id));
       }
     }
-    await audit(deps, "scim", "team.updated", { teamId: team.id });
+    // Team membership decides access, so the audit names exactly who joined and who left.
+    const after = await memberIdsOf(deps, team.id);
+    await audit(deps, "scim", "team.updated", { teamId: team.id, added: [...after].filter((id) => !before.has(id)), removed: [...before].filter((id) => !after.has(id)) });
     const updated = await findTeam(deps, team.id);
     return updated ? c.json(await groupResource(deps, updated)) : scimError(c, 404, "Group not found.");
   });
