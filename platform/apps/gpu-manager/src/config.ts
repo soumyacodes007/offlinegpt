@@ -49,10 +49,23 @@ export const managerConfigSchema = z.object({
 });
 export type ManagerConfig = z.infer<typeof managerConfigSchema>;
 
-export function parseEnv(env: Record<string, string | undefined>): { port: number; config: ManagerConfig } {
+export type ServiceOptions = {
+  /** Callers (the model gateway, an admin) present this as a bearer token; anything else on the network is refused. */
+  token: string;
+  /** Largest chat request accepted, in bytes. */
+  maxRequestBytes: number;
+};
+
+export function parseEnv(env: Record<string, string | undefined>): { port: number; config: ManagerConfig; options: ServiceOptions } {
   const parsed = z.object({
     PORT: z.coerce.number().int().min(1).max(65535).default(8795),
     GPU_MANAGER_CONFIG: z.string().min(2, "GPU_MANAGER_CONFIG must be the JSON configuration"),
+    GPU_MANAGER_TOKEN: z.string().min(32, "GPU_MANAGER_TOKEN must be at least 32 characters"),
+    MAX_REQUEST_MB: z.coerce.number().positive().max(512).default(32),
   }).parse(env);
-  return { port: parsed.PORT, config: managerConfigSchema.parse(JSON.parse(parsed.GPU_MANAGER_CONFIG)) };
+  return {
+    port: parsed.PORT,
+    config: managerConfigSchema.parse(JSON.parse(parsed.GPU_MANAGER_CONFIG)),
+    options: { token: parsed.GPU_MANAGER_TOKEN, maxRequestBytes: Math.floor(parsed.MAX_REQUEST_MB * 1024 * 1024) },
+  };
 }
