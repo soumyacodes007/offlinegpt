@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
-import { api, auditSchema, documentSchema, memberSchema, sectionSchema, teamSchema, usageSchema, type Me, type MemberRow } from "../api";
+import { api, apiAll, auditSchema, documentSchema, memberSchema, sectionSchema, teamSchema, usageSchema, type Me, type MemberRow } from "../api";
 import { Badge, Button, Card, Empty, ErrorText, Field, formatDate, inputClass } from "../ui";
 
 export function People({ me }: { me: Me }) {
   const queryClient = useQueryClient();
-  const members = useQuery({ queryKey: ["members"], queryFn: () => api(z.object({ members: z.array(memberSchema) }), "/v1/members") });
+  const members = useQuery({ queryKey: ["members"], queryFn: async () => ({ members: await apiAll(z.object({ members: z.array(memberSchema), next: z.string().nullable() }), "/v1/members", (page) => page.members) }) });
   const teams = useQuery({ queryKey: ["teams"], queryFn: () => api(z.object({ teams: z.array(teamSchema) }), "/v1/teams") });
   const setRole = useMutation({
     mutationFn: ({ id, role }: { id: string; role: string }) => api(z.unknown(), `/v1/members/${id}/role`, { method: "PATCH", body: { role } }),
@@ -94,7 +94,7 @@ export function Knowledge() {
   const [form, setForm] = useState({ path: "", title: "", content: "", everyone: true });
   const [file, setFile] = useState<{ name: string; format: "pdf" | "docx"; base64: string } | null>(null);
   const reindex = useMutation({ mutationFn: () => api(z.object({ embedded: z.number() }), "/v1/knowledge/reindex", { method: "POST", body: {} }) });
-  const documents = useQuery({ queryKey: ["documents"], queryFn: () => api(z.object({ documents: z.array(documentSchema) }), "/v1/knowledge/documents") });
+  const documents = useQuery({ queryKey: ["documents"], queryFn: async () => ({ documents: await apiAll(z.object({ documents: z.array(documentSchema), next: z.string().nullable() }), "/v1/knowledge/documents", (page) => page.documents) }) });
   const upload = useMutation({
     mutationFn: () => api(z.unknown(), "/v1/knowledge/documents", { method: "POST", body: { path: form.path, title: form.title, ...(file ? { file: { format: file.format, base64: file.base64 } } : { content: form.content }), audience: form.everyone ? [{ type: "role", id: "member" }, { type: "role", id: "admin" }, { type: "role", id: "owner" }] : [] } }),
     onSuccess: async () => {
