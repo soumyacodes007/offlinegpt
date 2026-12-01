@@ -29,7 +29,16 @@ speaks the OpenAI chat API, so OpenCode and other clients work unchanged.
 - For streaming requests the gateway asks the upstream to include usage in the
   final chunk.
 - Upstream errors are passed through with their status. An unreachable
-  upstream answers 502.
+  upstream answers 502, and one that hasn't started answering within
+  `UPSTREAM_TIMEOUT_SECONDS` (default 600) answers 504. Request bodies larger
+  than `MAX_REQUEST_MB` (default 32) answer 413.
+- An `x-session-id` header (letters, digits, `._:-`, at most 180) is forwarded
+  prefixed with a tag of the member, so a member can never steer or hold
+  another member's session on a session-aware router or the GPU manager.
+- Each model's `promptCache` decides prompt-cache sharing. `member` (default)
+  sends vLLM a per-member `cache_salt`, so response timing can't reveal what
+  another member asked; `shared` lets members reuse each other's cached
+  prefixes. Clients can't set `cache_salt` themselves.
 
 ## Usage and quotas
 
@@ -37,5 +46,7 @@ speaks the OpenAI chat API, so OpenCode and other clients work unchanged.
   completion tokens (when the upstream reports them), status and time.
   Prompts and responses are never stored or logged.
 - An optional daily token limit per member (UTC day) refuses new requests
-  with 429 once the member's recorded tokens for the day reach it.
+  with 429 once the member's recorded tokens for the day reach it. It is a
+  soft limit: requests already running when it is reached still finish and
+  count.
 - Admins see usage per member and model in the control service.
