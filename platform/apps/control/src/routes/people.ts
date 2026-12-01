@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray, ne } from "drizzle-orm";
 import type { Hono } from "hono";
 import { customRoles, members, teamMembers, teams } from "@offlinegpt-platform/db";
 import { z } from "zod";
@@ -6,6 +6,7 @@ import { audit } from "../audit";
 import { newId } from "../crypto";
 import type { Deps } from "../deps";
 import { access, fail, readJson, type AppEnv } from "../http";
+import { readPage } from "../paging";
 import { PERMISSIONS } from "../permissions";
 
 const roleSchema = z.object({ role: z.enum(["owner", "admin", "member"]) });
@@ -23,15 +24,23 @@ async function manualTeam(deps: Deps, id: string) {
 }
 
 export function registerPeopleRoutes(app: Hono<AppEnv>, deps: Deps) {
+  /** A page of members in email order; `next` is the last email when more follow. */
   app.get("/v1/members", access(deps, { permission: "people" }), async (c) => {
+    const page = readPage(c);
     const rows = await deps.db
       .select({ id: members.id, email: members.email, name: members.name, role: members.role, customRoleId: members.customRoleId, active: members.active, fromDirectory: members.externalId, createdAt: members.createdAt })
       .from(members)
-      .orderBy(asc(members.email));
-    const memberships = await deps.db.select().from(teamMembers);
+      .where(page.after === undefined ? undefined : gt(members.email, page.after))
+      .orderBy(asc(members.email))
+      .limit(page.limit);
+    const memberships = rows.length ? await deps.db.select().from(teamMembers).where(inArray(teamMembers.memberId, rows.map((row) => row.id))) : [];
     const teamsByMember = new Map<string, string[]>();
     for (const row of memberships) teamsByMember.set(row.memberId, [...(teamsByMember.get(row.memberId) ?? []), row.teamId]);
-    return c.json({ members: rows.map((row) => ({ ...row, fromDirectory: row.fromDirectory !== null, teamIds: teamsByMember.get(row.id) ?? [] })) });
+    const last = rows.at(-1);
+    return c.json({
+      members: rows.map((row) => ({ ...row, fromDirectory: row.fromDirectory !== null, teamIds: teamsByMember.get(row.id) ?? [] })),
+      next: rows.length === page.limit && last ? last.email : null,
+    });
   });
 
   app.get("/v1/teams", access(deps, { permission: "people" }), async (c) => {
