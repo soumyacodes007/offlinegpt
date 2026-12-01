@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigserial, boolean, customType, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp } from "drizzle-orm/pg-core";
+import { bigserial, boolean, customType, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
@@ -72,7 +72,12 @@ export const auditEvents = pgTable("audit_events", {
   actor: text("actor").notNull(),
   action: text("action").notNull(),
   details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
-}, (table) => [index("audit_events_at_idx").on(table.at)]);
+}, (table) => [
+  index("audit_events_at_idx").on(table.at),
+  // The audit page filters by actor, or by an action or action prefix (`rule.`), newest first.
+  index("audit_events_actor_idx").on(table.actor, table.id),
+  index("audit_events_action_idx").on(table.action.op("text_pattern_ops"), table.id),
+]);
 
 export const accessRequests = pgTable("access_requests", {
   id: text("id").primaryKey(),
@@ -137,6 +142,22 @@ export const workspaces = pgTable("workspaces", {
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 
+/**
+ * pgvector `vector` without a fixed size, so the deployment picks its embeddings
+ * model. Search uses an HNSW index on `embedding::vector(<size>)` for the
+ * configured size (see ensureEmbeddingIndex in the control service).
+ */
+const vector = customType<{ data: number[]; driverData: string }>({
+  dataType: () => "vector",
+  toDriver: (value) => JSON.stringify(value),
+  fromDriver: (value) => {
+    const parsed: unknown = JSON.parse(value);
+    const numbers = Array.isArray(parsed) ? parsed.filter((entry): entry is number => typeof entry === "number") : [];
+    if (!Array.isArray(parsed) || numbers.length !== parsed.length) throw new Error("The database returned a malformed vector.");
+    return numbers;
+  },
+});
+
 export const knowledgeDocuments = pgTable("knowledge_documents", {
   id: text("id").primaryKey(),
   /** The policy resource id, e.g. `policies/hr/leave`. */
@@ -156,7 +177,7 @@ export const knowledgeSections = pgTable("knowledge_sections", {
   sensitivity: text("sensitivity", { enum: ["ordinary", "sensitive", "restricted"] }).notNull().default("ordinary"),
   search: tsvector("search").notNull().generatedAlwaysAs(sql`to_tsvector('simple', heading || ' ' || body)`),
   /** Unit-length embedding of heading and body, when the deployment has an embeddings model. */
-  embedding: real("embedding").array(),
+  embedding: vector("embedding"),
 }, (table) => [
   index("knowledge_sections_document_idx").on(table.documentId),
   index("knowledge_sections_search_idx").using("gin", table.search),
