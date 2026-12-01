@@ -1,6 +1,8 @@
-import { randomUUID } from "node:crypto";
-import { Hono } from "hono";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
+import { Hono, type MiddlewareHandler } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
+import type { ServiceOptions } from "./config";
 import { NoCapacityError, type Manager } from "./manager";
 
 const SESSION_ID = /^[A-Za-z0-9._:-]{1,200}$/;
@@ -10,19 +12,37 @@ const chatSchema = z.looseObject({ model: z.string().min(1) });
 
 export type Fetcher = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
+function digest(value: string): Buffer {
+  return createHash("sha256").update(value).digest();
+}
+
+/** Bearer-token check in constant time. Workspaces share the internal network, so the network alone proves nothing. */
+function requireToken(token: string): MiddlewareHandler {
+  const expected = digest(token);
+  return async (c, next) => {
+    const header = c.req.header("authorization") ?? "";
+    const presented = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
+    if (!presented || !timingSafeEqual(digest(presented), expected)) return c.json({ error: { message: "A valid GPU manager token is required.", type: "unauthorized" } }, 401);
+    return next();
+  };
+}
+
 /**
  * The HTTP face of the GPU manager. Besides the control API it proxies OpenAI chat
  * calls: `model` names a role, `x-session-id` holds the model awake for that agent.
+ * Everything except /health and /metrics needs the service token.
  */
-export function createApp(manager: Manager, fetcher: Fetcher): Hono {
+export function createApp(manager: Manager, fetcher: Fetcher, options: ServiceOptions): Hono {
   const app = new Hono();
+  const auth = requireToken(options.token);
+  const limitBody = bodyLimit({ maxSize: options.maxRequestBytes, onError: (c) => c.json({ error: { message: "The request is too large.", type: "request_too_large" } }, 413) });
 
   app.get("/health", (c) => c.json({ ok: true }));
-  app.get("/state", (c) => c.json(manager.state()));
-  app.get("/decisions", (c) => c.json({ decisions: manager.decisions() }));
   app.get("/metrics", (c) => c.text(manager.metrics(), 200, { "content-type": "text/plain; version=0.0.4" }));
+  app.get("/state", auth, (c) => c.json(manager.state()));
+  app.get("/decisions", auth, (c) => c.json({ decisions: manager.decisions() }));
 
-  app.post("/acquire", async (c) => {
+  app.post("/acquire", auth, limitBody, async (c) => {
     const parsed = acquireSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: "Send a role and a session id." }, 400);
     try {
@@ -34,14 +54,14 @@ export function createApp(manager: Manager, fetcher: Fetcher): Hono {
     }
   });
 
-  app.post("/release", async (c) => {
+  app.post("/release", auth, limitBody, async (c) => {
     const parsed = releaseSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: "Send a session id." }, 400);
     manager.release(parsed.data.session);
     return c.json({ ok: true });
   });
 
-  app.post("/v1/chat/completions", async (c) => {
+  app.post("/v1/chat/completions", auth, limitBody, async (c) => {
     const parsed = chatSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: { message: "Send a chat completion request with a model.", type: "invalid_request" } }, 400);
     const header = c.req.header("x-session-id");
@@ -54,12 +74,20 @@ export function createApp(manager: Manager, fetcher: Fetcher): Hono {
       if (error instanceof NoCapacityError) return c.json({ error: { message: error.message, type: "no_capacity" } }, 503);
       throw error;
     }
-    const upstream = await fetcher(`${grant.role.url}/v1/chat/completions`, {
-      method: "POST",
-      headers: { "content-type": "application/json", ...(session ? { "x-session-id": session } : {}) },
-      body: JSON.stringify({ ...parsed.data, model: grant.role.model }),
-      signal: c.req.raw.signal,
-    });
+    let upstream: Response;
+    try {
+      upstream = await fetcher(`${grant.role.url}/v1/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...(session ? { "x-session-id": session } : {}) },
+        body: JSON.stringify({ ...parsed.data, model: grant.role.model }),
+        signal: c.req.raw.signal,
+      });
+    } catch (error) {
+      // Give a one-off lease back at once, or the model is held awake for nothing until it expires.
+      if (!session) manager.release(lease);
+      console.error(JSON.stringify({ level: "error", service: "gpu-manager", message: "upstream unreachable", role: grant.role.role, error: error instanceof Error ? error.message : String(error) }));
+      return c.json({ error: { message: `The ${grant.role.role} model isn't reachable right now.`, type: "upstream_unreachable" } }, 502);
+    }
     const headers = new Headers({
       "content-type": upstream.headers.get("content-type") ?? "application/json",
       "x-gpu-manager-role": grant.role.role,
