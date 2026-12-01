@@ -22,7 +22,8 @@ import modal
 from config import DRY_GPU, LAB_PIP, LANE_GPU, LANE_MINUTES, VLLM_VERSION
 
 HERE = Path(__file__).parent
-GPU_MANAGER = HERE.parent.parent / "platform" / "apps" / "gpu-manager"
+PLATFORM = HERE.parent.parent / "platform"
+GPU_MANAGER = PLATFORM / "apps" / "gpu-manager"
 
 app = modal.App("offlinegpt-inference-lab")
 
@@ -63,8 +64,17 @@ docs_image = _with_source(
         "install -d /usr/share/postgresql-common/pgdg",
         "curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc",
         "echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt jammy-pgdg main' > /etc/apt/sources.list.d/pgdg.list",
-        "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-16 postgresql-16-pgvector",
-    ).uv_pip_install("sentence-transformers", "pgvector", "psycopg[binary]", "rapidfuzz", "pillow")
+        # The deployment's Postgres major version, with pgvector 0.8+ (iterative index scans).
+        "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-17 postgresql-17-pgvector",
+        "curl -fsSL https://bun.sh/install | bash", "ln -sf /root/.bun/bin/bun /usr/local/bin/bun",
+    ).uv_pip_install("sentence-transformers", "rapidfuzz", "pillow")
+    # Lane G runs the platform's own knowledge search (control service + db/policy/access packages).
+    .add_local_dir(PLATFORM, "/lab/platform", copy=True,
+                   ignore=["**/node_modules", "**/test", "apps/console", "apps/model-gateway", "apps/gpu-manager"])
+    .run_commands(
+        """echo '{"name":"lab-platform","private":true,"workspaces":["packages/*","apps/control"]}' > /lab/platform/package.json""",
+        "cd /lab/platform && bun install --production",
+    )
 )
 cpu_image = _with_source(
     modal.Image.debian_slim(python_version="3.12")
