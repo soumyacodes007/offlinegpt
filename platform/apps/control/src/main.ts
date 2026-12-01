@@ -3,6 +3,7 @@ import { createApp } from "./app";
 import { createWorkspaceOrigin } from "./routes/workspaces";
 import { parseConfig } from "./config";
 import { audit } from "./audit";
+import { ensureEmbeddingIndex } from "./knowledge/embed";
 import { createSyslogSender, parseSyslogTarget } from "./syslog";
 import { createDocker, dockerTransport } from "./workspaces/docker";
 import { createWorkspaceService } from "./workspaces/service";
@@ -10,6 +11,7 @@ import { createWorkspaceService } from "./workspaces/service";
 const config = parseConfig(process.env);
 const database = openDatabase(config.databaseUrl);
 await database.migrate();
+if (config.embeddings) await ensureEmbeddingIndex(database.db, config.embeddings.dimensions);
 
 const now = () => new Date();
 const workspaces = config.workspaces ? createWorkspaceService(database.db, createDocker(dockerTransport(config.workspaces.dockerUrl)), config.workspaces, now, fetch) : null;
