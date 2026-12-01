@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
+import { sql } from "drizzle-orm";
 import { createHarness, json, sessionFrom, type Harness } from "./harness";
 
 const EMBEDDINGS = "http://embedder.internal.test/v1";
@@ -59,6 +60,35 @@ test("permissions still apply to meaning-based results", async () => {
   const salary = (detail.sections as Array<{ id: string; heading: string }>).find((section) => section.heading === "Salary bands");
   await h.call("PATCH", `/v1/knowledge/sections/${salary?.id ?? ""}`, { token: owner, body: { sensitivity: "restricted" } });
   expect(await search(ada, "what is my pay")).not.toContain("Salary bands");
+});
+
+test("meaning-based search filters permissions inside the index scan, so hidden sections can't crowd out readable ones", async () => {
+  const { owner, ada } = await setup();
+  // 250 sections nearer in meaning than anything Ada may read, in a document only the owner may read.
+  const hidden = Array.from({ length: 250 }, (_, index) => `# Payroll ${index}\nsalary pay wage compensation ${index}`).join("\n\n");
+  await h.call("POST", "/v1/knowledge/documents", { token: owner, body: { path: "finance/payroll", title: "Payroll", content: hidden, audience: [{ type: "role", id: "owner" }] } });
+  await upload(owner);
+  // "remuneration" shares no word with any section, so only the vector search can find it.
+  expect((await search(ada, "what is my pay remuneration"))[0]).toBe("Salary bands");
+
+  // The search runs through the HNSW index for this vector size, not a scan of every vector.
+  const plan = await h.db.transaction(async (tx) => {
+    await tx.execute(sql`set local enable_seqscan = off`);
+    await tx.execute(sql`set local hnsw.iterative_scan = relaxed_order`);
+    return tx.execute(sql`explain select id from knowledge_sections where embedding is not null and vector_dims(embedding) = 4 order by (embedding::vector(4) <#> '[0,1,0,0]'::vector(4)) limit 5`);
+  });
+  expect(JSON.stringify(plan)).toContain("knowledge_sections_embedding_4_idx");
+});
+
+test("vectors of the wrong size are refused rather than stored", async () => {
+  // A model that answers 2-long vectors while the deployment says 4.
+  h = await createHarness({ embeddingsUrl: EMBEDDINGS, route: async (input) => ((input instanceof Request ? input.url : input.toString()) === `${EMBEDDINGS}/embeddings` ? Response.json({ data: [{ index: 0, embedding: [1, 0] }] }) : null) });
+  const owner = await h.setupOwner();
+  const uploaded = await h.call("POST", "/v1/knowledge/documents", { token: owner, body: { path: "a", title: "A", content: "# A\nsalary", audience: [] } });
+  expect(((await json(uploaded)).document as { embedded: boolean }).embedded).toBe(false);
+  const reindex = await h.call("POST", "/v1/knowledge/reindex", { token: owner, body: {} });
+  expect(reindex.status).toBe(409);
+  expect(String((await json(reindex)).message)).toContain("EMBEDDINGS_DIMENSIONS");
 });
 
 test("when the embeddings model is down, upload and search still work by keyword, and a re-index catches up", async () => {
