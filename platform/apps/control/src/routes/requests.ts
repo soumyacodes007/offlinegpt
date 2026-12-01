@@ -9,6 +9,7 @@ import { newId } from "../crypto";
 import type { Deps } from "../deps";
 import { permissionsOf } from "../permissions";
 import { access, fail, readJson, type AppEnv } from "../http";
+import { newestFirstAfter, newestFirstNext, readPage } from "../paging";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PENDING_LIMIT = 20;
@@ -62,9 +63,14 @@ export function registerRequestRoutes(app: Hono<AppEnv>, deps: Deps) {
       ...(everyone ? [] : [eq(accessRequests.memberId, member.id)]),
       ...(query.data.status ? [eq(accessRequests.status, query.data.status)] : []),
     ];
-    const rows = await deps.db.select().from(accessRequests).where(and(...filters)).orderBy(desc(accessRequests.createdAt)).limit(500);
+    // Paged rather than cut off at a fixed count, so no request silently goes missing from the list.
+    const page = readPage(c);
+    const rows = await deps.db.select().from(accessRequests)
+      .where(and(...filters, newestFirstAfter(accessRequests.createdAt, accessRequests.id, page.after)))
+      .orderBy(desc(accessRequests.createdAt), desc(accessRequests.id))
+      .limit(page.limit);
     const now = deps.now();
-    return c.json({ requests: rows.map((row) => view(row, now)) });
+    return c.json({ requests: rows.map((row) => view(row, now)), next: newestFirstNext(rows, page) });
   });
 
   app.post("/v1/requests/:id/approve", access(deps, { permission: "requests" }), async (c) => {
