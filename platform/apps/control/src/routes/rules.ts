@@ -8,6 +8,7 @@ import { audit } from "../audit";
 import { newId } from "../crypto";
 import type { Deps } from "../deps";
 import { access, fail, readJson, type AppEnv } from "../http";
+import { newestFirstAfter, newestFirstNext, readPage } from "../paging";
 
 const principalSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("everyone") }),
@@ -43,8 +44,12 @@ function explain(decision: Decision) {
 
 export function registerRuleRoutes(app: Hono<AppEnv>, deps: Deps) {
   app.get("/v1/rules", access(deps, { permission: "access" }), async (c) => {
-    const rows = await deps.db.select().from(accessRules).orderBy(desc(accessRules.createdAt));
-    return c.json({ rules: rows });
+    const page = readPage(c);
+    const rows = await deps.db.select().from(accessRules)
+      .where(newestFirstAfter(accessRules.createdAt, accessRules.id, page.after))
+      .orderBy(desc(accessRules.createdAt), desc(accessRules.id))
+      .limit(page.limit);
+    return c.json({ rules: rows, next: newestFirstNext(rows, page) });
   });
 
   app.post("/v1/rules", access(deps, { permission: "access" }), async (c) => {
