@@ -6,6 +6,7 @@ import { audit } from "../audit";
 import { newId } from "../crypto";
 import type { Deps } from "../deps";
 import { access, fail, readJson, type AppEnv } from "../http";
+import { newestFirstAfter, newestFirstNext, readPage } from "../paging";
 import { splitIntoSections } from "../knowledge/chunk";
 import { extractUploadText } from "../knowledge/extract";
 import { MAX_RESULTS, searchKnowledge, type SearchHit } from "../knowledge/search";
@@ -31,10 +32,20 @@ const reindexSchema = z.object({ all: z.boolean().default(false) });
 const sensitivitySchema = z.object({ sensitivity: z.enum(["ordinary", "sensitive", "restricted"]) });
 const searchSchema = z.object({ query: z.string().trim().min(1).max(500), limit: z.number().int().min(1).max(MAX_RESULTS).default(10) });
 
+/** Admins need to know when meaning-based search is silently degraded; never logs the query or the text. */
+function logEmbeddingsFailure(message: string, error: unknown): void {
+  console.warn(JSON.stringify({ level: "warn", service: "control", message: `embeddings model unavailable: ${message}`, error: error instanceof Error ? error.message : String(error) }));
+}
+
 /** Search as a member and audit any sensitive or restricted text it returns. Shared with the MCP tool. */
 export async function searchAsMember(deps: Deps, member: Member, query: string, limit: number): Promise<SearchHit[]> {
-  // Meaning-based search when an embeddings model is set up; keyword search alone if it's unavailable.
-  const queryVector = deps.config.embeddings ? (await embedTexts(deps, [query]).catch(() => []))[0] : undefined;
+  // Meaning-based search when an embeddings model is set up; keyword search alone (logged) if it's unavailable.
+  const queryVector = deps.config.embeddings
+    ? (await embedTexts(deps, [query]).catch((error: unknown) => {
+        logEmbeddingsFailure("search fell back to keywords", error);
+        return [];
+      }))[0]
+    : undefined;
   const hits = await searchKnowledge(deps.db, member, query, deps.now(), limit, queryVector);
   const sensitive = hits.filter((hit) => hit.sensitivity !== "ordinary").map((hit) => hit.section);
   if (sensitive.length) await audit(deps, member.id, "knowledge.sensitive_read", { query, sections: sensitive });
@@ -75,7 +86,12 @@ export function registerKnowledgeRoutes(app: Hono<AppEnv>, deps: Deps) {
       }
     });
     // The document is searchable by keyword at once; a failed embedding only delays meaning-based search until a re-index.
-    const embedded = deps.config.embeddings ? await embedMissingSections(deps, id).then(() => true, () => false) : null;
+    const embedded = deps.config.embeddings
+      ? await embedMissingSections(deps, id).then(() => true, (error: unknown) => {
+          logEmbeddingsFailure(`document ${id} is keyword-only until a re-index`, error);
+          return false;
+        })
+      : null;
     await audit(deps, actor, "knowledge.document.uploaded", { documentId: id, path: body.path, sections: sections.length });
     return c.json({ document: { id, path: body.path, title: body.title, sections: sections.length, embedded } }, 201);
   });
@@ -96,13 +112,16 @@ export function registerKnowledgeRoutes(app: Hono<AppEnv>, deps: Deps) {
   });
 
   app.get("/v1/knowledge/documents", access(deps, { permission: "knowledge" }), async (c) => {
+    const page = readPage(c);
     const rows = await deps.db
       .select({ id: knowledgeDocuments.id, path: knowledgeDocuments.path, title: knowledgeDocuments.title, createdAt: knowledgeDocuments.createdAt, sections: count(knowledgeSections.id) })
       .from(knowledgeDocuments)
       .leftJoin(knowledgeSections, eq(knowledgeSections.documentId, knowledgeDocuments.id))
+      .where(newestFirstAfter(knowledgeDocuments.createdAt, knowledgeDocuments.id, page.after))
       .groupBy(knowledgeDocuments.id)
-      .orderBy(desc(knowledgeDocuments.createdAt));
-    return c.json({ documents: rows });
+      .orderBy(desc(knowledgeDocuments.createdAt), desc(knowledgeDocuments.id))
+      .limit(page.limit);
+    return c.json({ documents: rows, next: newestFirstNext(rows, page) });
   });
 
   app.get("/v1/knowledge/documents/:id", access(deps, { permission: "knowledge" }), async (c) => {
