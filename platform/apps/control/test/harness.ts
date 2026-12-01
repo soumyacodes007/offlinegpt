@@ -4,6 +4,7 @@ import type { WorkspaceService } from "../src/workspaces/service";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { createApp } from "../src/app";
 import { parseConfig } from "../src/config";
+import { ensureEmbeddingIndex } from "../src/knowledge/embed";
 
 export const OWNER_EMAIL = "owner@example.test";
 export const SETUP_CODE = "setup-code-0123456789";
@@ -88,9 +89,10 @@ export async function createHarness(options: HarnessOptions = {}) {
     OIDC_CLIENT_SECRET: "control-secret",
     OIDC_JIT: options.oidcJit ? "1" : "0",
     SECRETS_KEY: options.secretsKey,
-    ...(options.embeddingsUrl ? { EMBEDDINGS_URL: options.embeddingsUrl, EMBEDDINGS_MODEL: "test-embedder" } : {}),
+    ...(options.embeddingsUrl ? { EMBEDDINGS_URL: options.embeddingsUrl, EMBEDDINGS_MODEL: "test-embedder", EMBEDDINGS_DIMENSIONS: "4" } : {}),
     ...(options.saml ? { SAML_ENTRY_POINT: "http://idp.example.test/sso", SAML_IDP_CERT: options.saml.idpCert, SAML_JIT: options.saml.jit ? "1" : "0" } : {}),
   });
+  if (config.embeddings) await ensureEmbeddingIndex(database.db, config.embeddings.dimensions);
   const app = createApp({ db: database.db, config, now: () => now, fetch: async (input, init) => (await options.route?.(input, init)) ?? idp.fetch(input, init), workspaces: options.workspaces?.(database.db, () => now) ?? null, ...(options.auditSink ? { auditSink: options.auditSink } : {}) });
 
   const call = async (method: string, path: string, init: { token?: string; scim?: string; body?: unknown; cookie?: string } = {}): Promise<Response> =>
