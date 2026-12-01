@@ -32,6 +32,11 @@ function upstreamOf(deps: Deps, row: ConnectionRow): Upstream {
   return { url: row.url, headers: { [row.headerName]: decryptSecret(deps.config.secretsKey, row.headerValueSealed) } };
 }
 
+/** A connection left out of an agent's tools is logged, never silently dropped. Never logs the credential. */
+function logConnectionFailure(slug: string, reason: string, error: unknown): void {
+  console.warn(JSON.stringify({ level: "warn", service: "control", message: `connection ${slug} skipped: ${reason}`, error: error instanceof Error ? error.message : String(error) }));
+}
+
 /** Connections this member may use, ready to call. */
 export async function connectionsFor(deps: Deps, member: Member): Promise<AllowedConnection[]> {
   const rows = await deps.db.select().from(mcpConnections).orderBy(asc(mcpConnections.slug));
@@ -44,7 +49,9 @@ export async function connectionsFor(deps: Deps, member: Member): Promise<Allowe
     if (!(row.pluginSlug === null ? decisions.get(row.slug)?.allowed : plugins.has(row.pluginSlug))) return [];
     try {
       return [{ slug: row.slug, title: row.title, upstream: upstreamOf(deps, row) }];
-    } catch {
+    } catch (error) {
+      // Hidden from the member, but the admin must learn the stored credential is unusable (e.g. SECRETS_KEY changed).
+      logConnectionFailure(row.slug, "its stored credential can't be read", error);
       return [];
     }
   });
@@ -56,7 +63,8 @@ export async function connectionTools(deps: Deps, connections: AllowedConnection
     let tools: UpstreamTool[];
     try {
       tools = await listUpstreamTools(deps, connection.upstream);
-    } catch {
+    } catch (error) {
+      logConnectionFailure(connection.slug, "its tool server didn't list its tools", error);
       return [];
     }
     return tools.map((tool) => ({
