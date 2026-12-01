@@ -39,6 +39,8 @@ const envSchema = z.object({
   /** An OpenAI-compatible embeddings endpoint (e.g. a second vLLM model) for meaning-based knowledge search. */
   EMBEDDINGS_URL: z.url().optional(),
   EMBEDDINGS_MODEL: optional,
+  /** The model's vector size, e.g. 1024 for Qwen3-Embedding-0.6B. pgvector's HNSW index takes up to 2000. */
+  EMBEDDINGS_DIMENSIONS: z.coerce.number().int().min(1).max(2000).optional(),
   /** Encrypts stored secrets such as connection credentials. At least 32 characters. */
   /** Forward every audit event to syslog: udp://host:514 or tcp://host:514. */
   AUDIT_SYSLOG: z.string().regex(/^(udp|tcp):\/\/[^/]+$/, "AUDIT_SYSLOG must look like udp://host:514 or tcp://host:514").optional(),
@@ -72,7 +74,7 @@ export type Config = {
   secretsKey: string | null;
   auditSyslog: string | null;
   /** Null when knowledge search is keyword-only. */
-  embeddings: { url: string; model: string } | null;
+  embeddings: { url: string; model: string; dimensions: number } | null;
 };
 
 /** Compose and many service managers pass unset settings as empty strings; treat them as unset. */
@@ -108,8 +110,11 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
 }
 
 function parseEmbeddings(parsed: z.infer<typeof envSchema>): Config["embeddings"] {
-  if (Boolean(parsed.EMBEDDINGS_URL) !== Boolean(parsed.EMBEDDINGS_MODEL)) throw new Error("Set both EMBEDDINGS_URL and EMBEDDINGS_MODEL, or neither.");
-  return parsed.EMBEDDINGS_URL && parsed.EMBEDDINGS_MODEL ? { url: parsed.EMBEDDINGS_URL.replace(/\/+$/, ""), model: parsed.EMBEDDINGS_MODEL } : null;
+  const parts = [parsed.EMBEDDINGS_URL, parsed.EMBEDDINGS_MODEL, parsed.EMBEDDINGS_DIMENSIONS];
+  if (parts.some(Boolean) && !parts.every(Boolean)) throw new Error("Set all of EMBEDDINGS_URL, EMBEDDINGS_MODEL and EMBEDDINGS_DIMENSIONS, or none of them.");
+  return parsed.EMBEDDINGS_URL && parsed.EMBEDDINGS_MODEL && parsed.EMBEDDINGS_DIMENSIONS
+    ? { url: parsed.EMBEDDINGS_URL.replace(/\/+$/, ""), model: parsed.EMBEDDINGS_MODEL, dimensions: parsed.EMBEDDINGS_DIMENSIONS }
+    : null;
 }
 
 function parseSaml(parsed: z.infer<typeof envSchema>): SamlConfig | null {
