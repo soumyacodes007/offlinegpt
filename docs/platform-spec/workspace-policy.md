@@ -14,6 +14,25 @@ controls a Den organization sets for desktops.
 
 Nothing is restricted until an admin saves rules.
 
+## Team rules
+
+Admins can give a team extra rules on top of the organization's
+(`PUT /v1/settings/workspace-policy/teams/:teamId`, `DELETE` to remove them,
+`GET /v1/settings/workspace-policy/teams` to list them). A member gets the
+organization's rules combined with those of every team they belong to, and the
+strictest of each setting wins:
+
+- commands are off if any of them turns commands off;
+- blocked command patterns add up;
+- if more than one sets allowed sites, only sites on every list are allowed;
+- uploads are blocked if any of them blocks uploads.
+
+Changing a team's rules re-delivers rules only to that team's running
+workspaces. When someone joins or leaves a team (in the console or by SCIM),
+their running workspace gets their new rules at once. Deleting a team removes
+its rules. Every change is audited (`workspace.team_policy_changed`,
+`workspace.team_policy_removed`).
+
 ## Delivery and trust
 
 - Saving pushes the rules to every running workspace at once; any that don't
