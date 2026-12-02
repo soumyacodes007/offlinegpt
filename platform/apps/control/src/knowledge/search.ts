@@ -10,6 +10,10 @@ export type SearchHit = {
   heading: string;
   text: string;
   sensitivity: "ordinary" | "sensitive" | "restricted";
+  /** Page, slide or sheet the text is on, for citations; null when the document has no pages. */
+  page: number | null;
+  /** Path of the document that replaces this one; null when it is current. */
+  supersededBy: string | null;
 };
 
 const CANDIDATES = 200;
@@ -30,8 +34,10 @@ const candidateColumns = {
   heading: knowledgeSections.heading,
   body: knowledgeSections.body,
   sensitivity: knowledgeSections.sensitivity,
+  page: knowledgeSections.page,
+  supersededBy: knowledgeDocuments.supersededBy,
 };
-export type Candidate = { path: string; title: string; position: number; heading: string; body: string; sensitivity: SearchHit["sensitivity"] };
+export type Candidate = { path: string; title: string; position: number; heading: string; body: string; sensitivity: SearchHit["sensitivity"]; page: number | null; supersededBy: string | null };
 
 /** The member's permission rules, loaded once per search. */
 export type Readers = { subject: Subject; documentRules: Rule[]; sectionRules: Rule[]; now: Date };
@@ -133,8 +139,10 @@ function fuse(lists: Candidate[][]): Candidate[] {
 export async function searchKnowledge(db: Database, member: { id: string; role: "owner" | "admin" | "member" }, query: string, now: Date, limit = MAX_RESULTS, queryVector?: number[]): Promise<SearchHit[]> {
   const readers = await readersFor(db, member, now);
   const keyword = await keywordCandidates(db, readers, query);
-  const candidates = queryVector ? fuse([keyword, await semanticCandidates(db, readers, queryVector)]) : keyword;
-  if (!candidates.length) return [];
+  const ranked = queryVector ? fuse([keyword, await semanticCandidates(db, readers, queryVector)]) : keyword;
+  if (!ranked.length) return [];
+  // Current documents first; replaced ones (an old circular) still show, after them and labelled.
+  const candidates = [...ranked.filter((row) => !row.supersededBy), ...ranked.filter((row) => row.supersededBy)];
 
   // The SQL filter already applied these rules; deciding again here means a bug in one can't leak text.
   const documents = decideMany({ subject: readers.subject, kind: "knowledge-document", ids: [...new Set(candidates.map((row) => row.path))], rules: readers.documentRules, baseline: KIND_BASELINES["knowledge-document"], now });
@@ -147,7 +155,7 @@ export async function searchKnowledge(db: Database, member: { id: string; role: 
     const section = sections.get(id);
     if (!section?.allowed) continue;
     if (row.sensitivity === "restricted" && section.cause.type !== "allow-rule") continue;
-    hits.push({ path: row.path, title: row.title, section: id, heading: row.heading, text: row.body, sensitivity: row.sensitivity });
+    hits.push({ path: row.path, title: row.title, section: id, heading: row.heading, text: row.body, sensitivity: row.sensitivity, page: row.page, supersededBy: row.supersededBy });
     if (hits.length >= limit) break;
   }
   return hits;
