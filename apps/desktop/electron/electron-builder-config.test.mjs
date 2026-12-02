@@ -50,7 +50,7 @@ describe("Electron distribution configs", () => {
     assert.equal(config.protocols[0].schemes[0], "offlinegpt");
     assert.equal(config.publish[0].provider, "github");
     assert.equal(config.publish[0].owner, "soumyacodes007");
-    assert.equal(config.publish[0].repo, "Offline-GPT");
+    assert.equal(config.publish[0].repo, "offlinegpt");
     assert.equal(config.publish[0].channel, "enterprise");
     assert.equal(
       config.artifactName,
