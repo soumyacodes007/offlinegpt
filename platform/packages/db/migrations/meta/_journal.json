@@ -99,6 +99,13 @@
       "when": 1796102325705,
       "tag": "0013_pgvector",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796242113567,
+      "tag": "0014_knowledge_pages",
+      "breakpoints": true
     }
   ]
 }
