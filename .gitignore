@@ -72,3 +72,6 @@ evals/results/
 bench/traces/*.jsonl
 lab-results/
 __pycache__/
+
+# Platform backups (personal data)
+packaging/platform/backups/
