@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { WorkspaceSettings } from "./workspaces/service";
+import type { OcrConfig } from "./knowledge/ocr";
 
 const optional = z.string().trim().min(1).optional();
 
@@ -44,9 +45,19 @@ const envSchema = z.object({
   EMBEDDINGS_MODEL: optional,
   /** The model's vector size, e.g. 1024 for Qwen3-Embedding-0.6B. pgvector's HNSW index takes up to 2000. */
   EMBEDDINGS_DIMENSIONS: z.coerce.number().int().min(1).max(2000).optional(),
-  /** Encrypts stored secrets such as connection credentials. At least 32 characters. */
   /** Forward every audit event to syslog: udp://host:514 or tcp://host:514. */
   AUDIT_SYSLOG: z.string().regex(/^(udp|tcp):\/\/[^/]+$/, "AUDIT_SYSLOG must look like udp://host:514 or tcp://host:514").optional(),
+  /** Reading scanned PDF pages: `tesseract` (needs poppler and Tesseract on the host), `vision` (a vision model), or `off`. */
+  OCR_ENGINE: z.enum(["off", "tesseract", "vision"]).default("off"),
+  /** Tesseract languages, e.g. `eng+hin`. */
+  OCR_LANGUAGES: z.string().regex(/^[A-Za-z_]+(\+[A-Za-z_]+)*$/, "OCR_LANGUAGES must look like eng+hin").default("eng+hin"),
+  /** Most scanned pages read per upload. */
+  OCR_MAX_PAGES: z.coerce.number().int().min(1).max(5000).default(300),
+  /** OpenAI-compatible endpoint and model that read page images, for OCR_ENGINE=vision. */
+  OCR_VISION_URL: z.url().optional(),
+  OCR_VISION_MODEL: optional,
+  OCR_VISION_API_KEY: optional,
+  /** Encrypts stored secrets such as connection credentials. At least 32 characters. */
   SECRETS_KEY: z.string().min(32, "SECRETS_KEY must be at least 32 characters").optional(),
 });
 
@@ -78,6 +89,8 @@ export type Config = {
   auditSyslog: string | null;
   /** Null when knowledge search is keyword-only. */
   embeddings: { url: string; model: string; dimensions: number } | null;
+  /** Null when scanned pages are not read. */
+  ocr: OcrConfig | null;
 };
 
 /** Compose and many service managers pass unset settings as empty strings; treat them as unset. */
@@ -109,7 +122,15 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     secretsKey: parsed.SECRETS_KEY ?? null,
     auditSyslog: parsed.AUDIT_SYSLOG ?? null,
     embeddings: parseEmbeddings(parsed),
+    ocr: parseOcr(parsed),
   };
+}
+
+function parseOcr(parsed: z.infer<typeof envSchema>): OcrConfig | null {
+  if (parsed.OCR_ENGINE === "off") return null;
+  if (parsed.OCR_ENGINE === "tesseract") return { engine: "tesseract", languages: parsed.OCR_LANGUAGES, maxPages: parsed.OCR_MAX_PAGES };
+  if (!parsed.OCR_VISION_URL || !parsed.OCR_VISION_MODEL) throw new Error("OCR_ENGINE=vision needs OCR_VISION_URL and OCR_VISION_MODEL.");
+  return { engine: "vision", url: parsed.OCR_VISION_URL, model: parsed.OCR_VISION_MODEL, apiKey: parsed.OCR_VISION_API_KEY ?? null, maxPages: parsed.OCR_MAX_PAGES };
 }
 
 function parseEmbeddings(parsed: z.infer<typeof envSchema>): Config["embeddings"] {
