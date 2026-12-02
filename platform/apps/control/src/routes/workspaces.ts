@@ -4,7 +4,9 @@ import type { Deps } from "../deps";
 import { getCookie } from "hono/cookie";
 import { access, fail, readJson, SESSION_COOKIE, type AppEnv } from "../http";
 import { resolveSession, type Member } from "../sessions";
-import { readWorkspacePolicy, workspacePolicySchema, writeWorkspacePolicy } from "../workspaces/policy";
+import { eq } from "drizzle-orm";
+import { teams } from "@offlinegpt-platform/db";
+import { membersOfTeams, readTeamPolicies, readWorkspacePolicy, workspacePolicySchema, writeTeamPolicy, writeWorkspacePolicy } from "../workspaces/policy";
 import { WORKSPACE_PORT, type WorkspaceService } from "../workspaces/service";
 
 /** Request headers the container must never see: the member's own credentials and hop-by-hop headers. */
@@ -56,6 +58,34 @@ export function registerWorkspaceRoutes(app: Hono<AppEnv>, deps: Deps) {
     // Running workspaces take it now; the rest get it when they next start.
     const missed = deps.workspaces ? await deps.workspaces.applyPolicy() : 0;
     return c.json({ policy, missed });
+  });
+
+  /** Teams with extra rules on top of the organization's; the strictest setting wins for each member. */
+  app.get("/v1/settings/workspace-policy/teams", access(deps, { permission: "access" }), async (c) => {
+    const [policies, rows] = await Promise.all([readTeamPolicies(deps.db), deps.db.select({ id: teams.id, name: teams.name }).from(teams)]);
+    return c.json({ teams: rows.flatMap((team) => {
+      const policy = policies.get(team.id);
+      return policy ? [{ teamId: team.id, name: team.name, policy }] : [];
+    }) });
+  });
+
+  app.put("/v1/settings/workspace-policy/teams/:teamId", access(deps, { permission: "access" }), async (c) => {
+    const teamId = c.req.param("teamId");
+    const [team] = await deps.db.select({ id: teams.id }).from(teams).where(eq(teams.id, teamId)).limit(1);
+    if (!team) fail(404, "team_not_found", "That team doesn't exist.");
+    const policy = await readJson(c, workspacePolicySchema);
+    await writeTeamPolicy(deps.db, teamId, policy);
+    await audit(deps, c.get("member").id, "workspace.team_policy_changed", { teamId, policy });
+    const missed = deps.workspaces ? await deps.workspaces.applyPolicy(await membersOfTeams(deps.db, [teamId])) : 0;
+    return c.json({ teamId, policy, missed });
+  });
+
+  app.delete("/v1/settings/workspace-policy/teams/:teamId", access(deps, { permission: "access" }), async (c) => {
+    const teamId = c.req.param("teamId");
+    await writeTeamPolicy(deps.db, teamId, null);
+    await audit(deps, c.get("member").id, "workspace.team_policy_removed", { teamId });
+    if (deps.workspaces) await deps.workspaces.applyPolicy(await membersOfTeams(deps.db, [teamId]));
+    return c.body(null, 204);
   });
 
   app.get("/v1/workspaces/:memberId/checkpoints", access(deps, { permission: "people" }), async (c) => {
