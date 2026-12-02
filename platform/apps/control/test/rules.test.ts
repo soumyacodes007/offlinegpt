@@ -98,7 +98,10 @@ test("admin lists come in pages that, followed to the end, hold every row once",
   } while (typeof next === "string");
   expect(rules).toHaveLength(5);
   expect(new Set(rules).size).toBe(5);
-  expect(rules.slice(0, 1)).toEqual(["model-4"]);
+  // Newest first. Rules made at the same moment (1 and 2, 3 and 4) may come in either order.
+  expect(new Set(rules.slice(0, 2))).toEqual(new Set(["model-3", "model-4"]));
+  expect(new Set(rules.slice(2, 4))).toEqual(new Set(["model-1", "model-2"]));
+  expect(rules[4]).toBe("model-0");
   expect((await h.call("GET", "/v1/rules?after=not-a-cursor", { token: owner })).status).toBe(400);
 
   const members: string[] = [];
