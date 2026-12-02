@@ -10,7 +10,7 @@ protocols:
 publish:
   - provider: github
     owner: soumyacodes007
-    repo: Offline-GPT
+    repo: offlinegpt
     releaseType: release
     channel: enterprise
 linux:
