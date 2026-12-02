@@ -120,6 +120,27 @@ services:
       postgres: { condition: service_healthy }
     networks: [internal, edge]
 
+  # Backs up the database every BACKUP_HOURS and mirrors the workspace
+  # checkpoints into BACKUP_DIR. Restore with ./restore.sh <file>.
+  backup:
+    image: pgvector/pgvector:0.8.1-pg17
+    restart: unless-stopped
+    entrypoint: ["sh", "/opt/backup.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: offlinegpt
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      PGDATABASE: offlinegpt
+      BACKUP_HOURS: ${BACKUP_HOURS:-24}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+    volumes:
+      - ./backup.sh:/opt/backup.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+      - offlinegpt-checkpoints:/checkpoints:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [internal]
+
   # Built once so control can start one container per employee from it.
   workspace-image:
     build:
@@ -140,3 +161,6 @@ networks:
 
 volumes:
   postgres-data: {}
+  # Control writes workspace checkpoints here (it creates the volume by this exact name).
+  offlinegpt-checkpoints:
+    name: offlinegpt-checkpoints
