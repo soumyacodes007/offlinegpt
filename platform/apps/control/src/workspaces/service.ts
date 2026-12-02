@@ -1,9 +1,9 @@
-import { and, desc, eq, isNull, lt } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt } from "drizzle-orm";
 import { inferenceKeys, members, workspaceCheckpoints, workspaces, type Database } from "@offlinegpt-platform/db";
 import { newId, randomToken, sha256 } from "../crypto";
 import { z } from "zod";
 import type { Docker } from "./docker";
-import { managedPolicyOf, readWorkspacePolicy } from "./policy";
+import { managedPolicyOf, memberWorkspacePolicy } from "./policy";
 
 export type WorkspaceModel = { alias: string; displayName: string; contextLength: number };
 
@@ -128,9 +128,9 @@ export function createWorkspaceService(db: Database, docker: Docker, settings: W
     }
   }
 
-  /** The admin's workspace policy, every time the workspace server starts (it keeps it, but a change may have been missed while stopped). */
-  async function deliverPolicy(containerName: string, token: string, attempts = 90): Promise<void> {
-    await deliver(containerName, token, "managed-policy", { policy: managedPolicyOf(await readWorkspacePolicy(db)) }, attempts);
+  /** The member's workspace rules, every time the workspace server starts (it keeps them, but a change may have been missed while stopped). */
+  async function deliverPolicy(memberId: string, containerName: string, token: string, attempts = 90): Promise<void> {
+    await deliver(containerName, token, "managed-policy", { policy: managedPolicyOf(await memberWorkspacePolicy(db, memberId)) }, attempts);
   }
 
   async function deliver(containerName: string, token: string, part: "providers" | "mcp" | "managed-policy", body: unknown, attempts = 90): Promise<void> {
@@ -208,17 +208,19 @@ export function createWorkspaceService(db: Database, docker: Docker, settings: W
       const newKey = state === "missing" ? await createContainer(memberId, containerName, token) : null;
       if (state !== "running") await docker.start(containerName);
       if (newKey) await deliverProvider(containerName, token, newKey);
-      if (state !== "running") await deliverPolicy(containerName, token);
+      if (state !== "running") await deliverPolicy(memberId, containerName, token);
       if (newKey) await warmEngine(containerName, token);
       await db.update(workspaces).set({ status: "running", lastActiveAt: now() }).where(eq(workspaces.memberId, memberId));
       return { memberId, containerName, token, status: "running" };
     },
 
-    /** Push the current policy to every running workspace. Returns how many didn't take it. */
-    async applyPolicy(): Promise<number> {
-      const running = await db.select().from(workspaces).where(eq(workspaces.status, "running"));
+    /** Push the current rules to every running workspace, or only these members'. Returns how many didn't take them. */
+    async applyPolicy(memberIds?: string[]): Promise<number> {
+      if (memberIds && !memberIds.length) return 0;
+      const running = await db.select().from(workspaces)
+        .where(memberIds ? and(eq(workspaces.status, "running"), inArray(workspaces.memberId, memberIds)) : eq(workspaces.status, "running"));
       // Running workspaces answer at once; don't wait long on one that died.
-      const results = await Promise.allSettled(running.map((row) => deliverPolicy(row.containerName, row.token, 3)));
+      const results = await Promise.allSettled(running.map((row) => deliverPolicy(row.memberId, row.containerName, row.token, 3)));
       return results.filter((result) => result.status === "rejected").length;
     },
 
