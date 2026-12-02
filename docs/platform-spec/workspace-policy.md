@@ -25,3 +25,25 @@ Nothing is restricted until an admin saves rules.
 - On a desktop, a Den-verified policy always wins: it replaces host rules, and
   the host can't remove it.
 - Every change is audited with the new rules.
+
+## Container isolation
+
+Every workspace container, whatever the rules above say:
+
+- runs as an unprivileged user with every kernel capability dropped and
+  `no-new-privileges`;
+- is limited in memory, CPUs and number of processes (`WORKSPACE_MEMORY_MB`,
+  `WORKSPACE_CPUS`, `WORKSPACE_PIDS`; defaults 4096, 2, 1024);
+- can run under a sandboxing runtime such as gVisor (`WORKSPACE_RUNTIME=runsc`,
+  installed on the Docker host);
+- reaches only the internal network: the model gateway and the control service.
+
+Backup and restore jobs run without a network, as root with only the
+file-ownership capabilities (`CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `FSETID`), and
+at most 64 processes.
+
+The workspace image includes the tools an agent needs to work on files offline:
+ripgrep, jq, Python 3 with pandas, openpyxl, python-docx and pypdf, poppler, Tesseract
+OCR (English and Hindi), headless LibreOffice and Devanagari fonts. It runs the
+OpenCode v2 engine, pinned by SHA-256; every platform-driven workspace feature
+(rules, providers and MCP set over the host-token API) is tested on it.
