@@ -26,6 +26,9 @@ const envSchema = z.object({
   DOCKER_URL: z.string().default("unix:///var/run/docker.sock"),
   WORKSPACE_MEMORY_MB: z.coerce.number().int().min(512).default(4096),
   WORKSPACE_CPUS: z.coerce.number().positive().max(64).default(2),
+  WORKSPACE_PIDS: z.coerce.number().int().min(64).max(65536).default(1024),
+  /** e.g. `runsc` to run every workspace under gVisor; the runtime must be installed on the Docker host. */
+  WORKSPACE_RUNTIME: optional,
   WORKSPACE_IDLE_MINUTES: z.coerce.number().int().min(5).default(60),
   /** Days a leaver's workspace files are kept after deactivation; 0 keeps them forever. */
   WORKSPACE_RETENTION_DAYS: z.coerce.number().int().min(0).max(3650).default(90),
@@ -143,6 +146,8 @@ function parseWorkspaces(parsed: z.infer<typeof envSchema>): WorkspaceConfig | n
     models: workspaceModelsSchema.parse(JSON.parse(parsed.MODELS)),
     memoryMb: parsed.WORKSPACE_MEMORY_MB,
     cpus: parsed.WORKSPACE_CPUS,
+    pids: parsed.WORKSPACE_PIDS,
+    runtime: parsed.WORKSPACE_RUNTIME ?? null,
     idleMs: parsed.WORKSPACE_IDLE_MINUTES * 60 * 1000,
     dockerUrl: parsed.DOCKER_URL,
     checkpointMs: parsed.WORKSPACE_CHECKPOINT_HOURS === 0 ? null : parsed.WORKSPACE_CHECKPOINT_HOURS * 60 * 60 * 1000,
