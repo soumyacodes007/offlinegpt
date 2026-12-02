@@ -51,3 +51,5 @@ export async function subjectOf(db: Database, member: Pick<Member, "id" | "role"
   const rows = await db.select({ teamId: teamMembers.teamId }).from(teamMembers).where(eq(teamMembers.memberId, member.id));
   return { memberId: member.id, teamIds: new Set(rows.map((row) => row.teamId)), roles: new Set([member.role]) };
 }
+
+export * from "./limits";
