@@ -1,13 +1,14 @@
 # OfflineGPT workspace image for the air-gapped edition: one container per
-# employee, started by Den's PROVISIONER_MODE=docker. It is built on a machine
+# employee, started by the platform's control service. It is built on a machine
 # with internet access, then mirrored into the customer's registry; at runtime
 # it downloads nothing.
 #
 #   docker build -f packaging/docker/Dockerfile.workspace-airgapped -t offlinegpt-workspace:airgapped .
 #
 # Everything the workspace needs is baked in and verified at build time:
-# offlinegpt-server, the web UI, the v1 and v2 OpenCode plugins, and the
-# pinned OpenCode v2 engine (SHA-256 from apps/server/src/opencode-v2-artifacts.json).
+# offlinegpt-server, the web UI, the v1 and v2 OpenCode plugins, the document and
+# OCR tools below, and the pinned OpenCode v2 engine (SHA-256 from
+# apps/server/src/opencode-v2-artifacts.json).
 FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS builder
 
 WORKDIR /src
@@ -44,8 +45,16 @@ RUN set -eux; \
 
 FROM node:22-bookworm-slim
 
+# Tools the agent needs to work on real files with no internet: search (OpenCode
+# downloads ripgrep when it's missing, which fails offline), Python with the
+# common document libraries, PDF text and page images, OCR in English and Hindi,
+# headless LibreOffice for Word/Excel/PowerPoint conversion, and Devanagari fonts.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates git tar \
+     ripgrep jq file zip unzip \
+     python3 python3-venv python3-pip python3-pandas python3-openpyxl python3-docx python3-pypdf \
+     poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin \
+     libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui fonts-noto-core \
   && rm -rf /var/lib/apt/lists/* \
   && useradd --create-home --uid 10001 offlinegpt
 
@@ -61,9 +70,16 @@ RUN ln -s /usr/local/bin/opencode2 /usr/local/bin/opencode \
   && test -f /opt/offlinegpt/opencode-plugins-v2/offlinegpt-schedule/server.js \
   && test -f /opt/offlinegpt/opencode-plugins-v2/managed-policy/server.js \
   && /usr/local/bin/opencode2 --version \
+  && rg --version && jq --version && pdftotext -v \
+  && python3 -c "import pandas, openpyxl, docx, pypdf" \
+  && tesseract --list-langs | grep -qx hin \
+  && soffice --version \
   && mkdir -p /workspace /persist/offlinegpt \
   && chown offlinegpt:offlinegpt /workspace /persist/offlinegpt
 
+# The workspace runs the OpenCode v2 engine (the only one in this image, pinned by
+# SHA-256). Every platform-driven workspace feature (rules, providers and MCP set
+# over the host-token API) is tested on it, so it is the supported engine here.
 ENV OFFLINEGPT_EDITION=airgapped \
     OFFLINEGPT_ENGINE_V2_PREVIEW=1 \
     OFFLINEGPT_OPENCODE2_BIN=/usr/local/bin/opencode2 \
