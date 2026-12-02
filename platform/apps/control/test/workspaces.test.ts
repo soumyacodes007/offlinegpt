@@ -54,7 +54,7 @@ const fakeDocker: DockerTransport = async (method, path, body) => {
   return { status: 500, body: { message: `unexpected ${method} ${path}` } };
 };
 
-const settings = { image: "offlinegpt-workspace:test", network: "ogp-internal", modelGatewayUrl: "http://model-gateway:8791/v1", controlUrl: "http://control:8790", models: [{ alias: "main", displayName: "Qwen 7B", contextLength: 16384 }], memoryMb: 4096, cpus: 2, idleMs: 60 * 60 * 1000 };
+const settings = { image: "offlinegpt-workspace:test", network: "ogp-internal", modelGatewayUrl: "http://model-gateway:8791/v1", controlUrl: "http://control:8790", models: [{ alias: "main", displayName: "Qwen 7B", contextLength: 16384 }], memoryMb: 4096, cpus: 2, pids: 1024, runtime: null, idleMs: 60 * 60 * 1000 };
 
 let h: Harness;
 let owner: string;
@@ -90,7 +90,8 @@ test("the first start creates the member's container with their own model key, a
   expect(await json(started)).toEqual({ workspace: { status: "running", url: "/w/" } });
   const [name] = [...containers.keys()];
   const spec = containers.get(name ?? "")?.body ?? {};
-  expect(spec).toMatchObject({ Image: "offlinegpt-workspace:test", HostConfig: { NetworkMode: "ogp-internal", Memory: 4096 * 1024 * 1024 } });
+  expect(spec).toMatchObject({ Image: "offlinegpt-workspace:test", HostConfig: { NetworkMode: "ogp-internal", Memory: 4096 * 1024 * 1024, PidsLimit: 1024, CapDrop: ["ALL"] } });
+  expect(spec.HostConfig).not.toHaveProperty("Runtime");
   const env = (spec.Env as string[]).join("\n");
   expect(env).toContain('"baseURL":"http://model-gateway:8791/v1"');
   expect(env).toMatch(/"apiKey":"ogk_[A-Za-z0-9_-]+"/);
@@ -277,4 +278,25 @@ test("checkpoints keep the newest few, and an admin restores the latest", async 
   expect(restore?.binds[0]).toBe(`${name}-data:/data`);
   expect([...containers.values()].find((container) => !container.body.Entrypoint)?.running).toBe(false);
   expect((await h.call("POST", "/v1/workspaces/mem_nobody/restore", { token: owner })).status).toBe(404);
+});
+
+test("an admin can run workspaces under a sandboxing runtime, and file jobs keep only the file-ownership capabilities", async () => {
+  const { parseConfig } = await import("../src/config");
+  const config = parseConfig({
+    DATABASE_URL: "pglite:memory", PUBLIC_URL: "http://x.test", OWNER_EMAIL: "o@x.test", SETUP_CODE: "setup-code-0123456789",
+    WORKSPACE_IMAGE: "ws:test", WORKSPACE_NETWORK: "net", MODEL_GATEWAY_URL: "http://gw:8791/v1", CONTROL_INTERNAL_URL: "http://control:8790",
+    MODELS: JSON.stringify([{ alias: "main", displayName: "Main", contextLength: 8192 }]), WORKSPACE_PIDS: "256", WORKSPACE_RUNTIME: "runsc",
+  });
+  expect(config.workspaces).toMatchObject({ pids: 256, runtime: "runsc" });
+
+  const bodies: unknown[] = [];
+  const docker = createDocker(async (method, path, body) => {
+    if (path.startsWith("/containers/create")) bodies.push(body);
+    if (path.endsWith("/wait")) return { status: 200, body: { StatusCode: 0 } };
+    return { status: method === "POST" && path.startsWith("/volumes") ? 201 : path.startsWith("/containers/create") ? 201 : 204, body: {} };
+  });
+  await docker.create({ name: "w", image: "ws:test", cmd: [], env: {}, labels: {}, volume: "w-data", mountPath: "/workspace", network: "net", memoryMb: 1024, cpus: 1, pids: 256, runtime: "runsc" });
+  await docker.runTask({ name: "t", image: "ws:test", script: "true", binds: [] });
+  expect(bodies[0]).toMatchObject({ HostConfig: { Runtime: "runsc", PidsLimit: 256, CapDrop: ["ALL"] } });
+  expect(bodies[1]).toMatchObject({ HostConfig: { NetworkMode: "none", CapDrop: ["ALL"], CapAdd: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID"], PidsLimit: 64 } });
 });
