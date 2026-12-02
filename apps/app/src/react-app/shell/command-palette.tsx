@@ -346,7 +346,7 @@ export function CommandPalette(props: CommandPaletteProps) {
       group: ACTIONS_GROUP,
       action: () => {
         props.onClose();
-        openUrl("https://offlinegpt.dev/docs");
+        openUrl("https://github.com/soumyacodes007/offlinegpt#readme");
       },
     },
     {
@@ -357,7 +357,7 @@ export function CommandPalette(props: CommandPaletteProps) {
       group: ACTIONS_GROUP,
       action: () => {
         props.onClose();
-        openUrl("https://offlinegpt.dev/feedback");
+        openUrl("https://github.com/soumyacodes007/offlinegpt/issues/new");
       },
     },
   ], [accessibleTargetCount, canMoveCurrentSessionToGroup, hasNestedModelPicker, props, sessionGroupCount, sessionNumberHelp]);
