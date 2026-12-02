@@ -104,7 +104,7 @@ function rejectedTokenMessage(target: RemoteWorkspaceConnectionTarget) {
 }
 
 function remoteSupportMessage(message: string) {
-  return `${message} Upgrade the OfflineGPT host and try again. If this continues, contact team@offlinegptlabs.com.`;
+  return `${message} Upgrade the OfflineGPT host and try again. If this continues, report it at https://github.com/soumyacodes007/offlinegpt/issues.`;
 }
 
 export function redactRemoteDiagnosticText(value: string): string {
