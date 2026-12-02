@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
+import { writeUsageLimits } from "@offlinegpt-platform/access";
 import { accessRules, inferenceKeys, members, openDatabase, teamMembers, teams, usageRecords, type DatabaseHandle } from "@offlinegpt-platform/db";
 import { createGateway } from "../src/app";
 import type { ModelConfig } from "../src/config";
@@ -181,4 +182,25 @@ test("the model catalog lists the configured models for OpenCode, without a key"
   const catalog = await response.json();
   expect(Object.keys(catalog.offlinegpt.models)).toEqual(["main", "large"]);
   expect(catalog.offlinegpt.models.main).toMatchObject({ name: "Qwen 7B", limit: { context: 16384 }, tool_call: true });
+});
+
+test("an admin's per-model and per-team daily limits refuse requests once used up, and name what ran out", async () => {
+  await database.db.insert(teamMembers).values({ teamId: "t-legal", memberId: "bob" });
+  await writeUsageLimits(database.db, { teams: {}, models: { main: { dailyTokensPerMember: 11 } } });
+  const ask = (key: string, model: string) => call(key, "/v1/chat/completions", { model, messages: [{ role: "user", content: "hi" }] });
+  expect((await ask("key-bob", "main")).status).toBe(200);
+  const modelSpent = await ask("key-bob", "main");
+  expect(modelSpent.status).toBe(429);
+  expect((await modelSpent.json()).error.message).toContain("allowance for main");
+  // Bob may still use another model, and Ada's allowance is her own.
+  expect((await ask("key-bob", "large")).status).toBe(200);
+  expect((await ask("key-ada", "main")).status).toBe(200);
+
+  // Legal (Ada and Bob) has now used 33 tokens today; a 30-token budget is spent for both.
+  await writeUsageLimits(database.db, { teams: { "t-legal": { dailyTokens: 30 } }, models: {} });
+  const teamSpent = await ask("key-ada", "large");
+  expect(teamSpent.status).toBe(429);
+  expect((await teamSpent.json()).error.message).toContain('team "Legal"');
+  expect((await ask("key-bob", "main")).status).toBe(429);
+  expect(upstreamCalls).toHaveLength(3);
 });
