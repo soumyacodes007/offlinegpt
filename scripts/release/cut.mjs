@@ -21,7 +21,7 @@ const watch = args.includes("--watch");
 const versionIndex = args.indexOf("--version");
 const explicitVersion = versionIndex >= 0 ? args[versionIndex + 1] : null;
 const bumpType = args.find((arg) => ["patch", "minor", "major"].includes(arg)) ?? "patch";
-const repo = "soumyacodes007/offline-gpt";
+const repo = "soumyacodes007/offlinegpt";
 const workflow = "Desktop Release";
 
 function run(command, commandArgs, options = {}) {
