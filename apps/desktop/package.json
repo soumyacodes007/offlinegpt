@@ -6,7 +6,7 @@
   "description": "OfflineGPT desktop shell",
   "author": {
     "name": "OfflineGPT",
-    "email": "support@offlinegptlabs.com"
+    "email": "offlinegpt@users.noreply.github.com"
   },
   "main": "electron/main.mjs",
   "type": "module",
