@@ -39,6 +39,12 @@ Then open `PUBLIC_URL`, choose **First-time setup**, and enter `OWNER_EMAIL`,
 3. **Knowledge** → add documents and choose who can read them.
 4. **Access** → add rules, and approve requests as they come in.
 
+## Backups
+
+The `backup` service backs up the database daily into `BACKUP_DIR`, with a
+copy of every workspace checkpoint. Restore with `./restore.sh <file>.dump`
+from `packaging/platform`. Details: [`docs/platform-spec/backup.md`](../docs/platform-spec/backup.md).
+
 ## Develop
 
 ```bash
