@@ -47,10 +47,16 @@ export type ContainerSpec = {
   network: string;
   memoryMb: number;
   cpus: number;
+  /** Most processes the container may run at once (stops fork bombs). */
+  pids: number;
+  /** A sandboxing container runtime such as gVisor's `runsc`, or null for Docker's default. */
+  runtime: string | null;
 };
 
 /** A one-off job: runs `script` with these volumes, without network, then is removed. */
 export type TaskSpec = { name: string; image: string; script: string; binds: string[] };
+
+const TASK_CAPABILITIES = ["CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID"];
 
 export function createDocker(transport: DockerTransport) {
   async function expect(operation: string, ok: number[], method: string, path: string, body?: unknown): Promise<DockerResponse> {
@@ -80,8 +86,12 @@ export function createDocker(transport: DockerTransport) {
           NetworkMode: spec.network,
           Memory: spec.memoryMb * 1024 * 1024,
           NanoCpus: Math.round(spec.cpus * 1e9),
+          PidsLimit: spec.pids,
           RestartPolicy: { Name: "unless-stopped" },
           SecurityOpt: ["no-new-privileges"],
+          // The workspace runs as an unprivileged user and needs no kernel capabilities.
+          CapDrop: ["ALL"],
+          ...(spec.runtime ? { Runtime: spec.runtime } : {}),
         },
       });
     },
@@ -102,7 +112,8 @@ export function createDocker(transport: DockerTransport) {
         Entrypoint: ["sh", "-c"],
         Cmd: [task.script],
         User: "0:0",
-        HostConfig: { Binds: task.binds, NetworkMode: "none", SecurityOpt: ["no-new-privileges"] },
+        // Root inside the task only to read and restore the member's files: just the file-ownership capabilities.
+        HostConfig: { Binds: task.binds, NetworkMode: "none", SecurityOpt: ["no-new-privileges"], CapDrop: ["ALL"], CapAdd: TASK_CAPABILITIES, PidsLimit: 64 },
       });
       try {
         await expect("task start", [204], "POST", `/containers/${name}/start`);
