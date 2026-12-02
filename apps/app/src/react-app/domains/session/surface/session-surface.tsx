@@ -189,7 +189,7 @@ function sanitizedInspectorDiagnosticText(value: string) {
 
 const MARKDOWN_PRIMITIVE_EVAL_TEXT = `# Markdown proof heading
 
-This shared renderer keeps **bold proof text**, inline \`renderMarkdownHtml\`, and [OfflineGPT link](https://offlinegptlabs.com) readable in one message.
+This shared renderer keeps **bold proof text**, inline \`renderMarkdownHtml\`, and [OfflineGPT link](https://github.com/soumyacodes007/offlinegpt) readable in one message.
 
 \`\`\`ts
 const pipeline = "shared markdown primitive";
@@ -375,7 +375,7 @@ function createChatTranscriptEvalMessages(sessionId: string) {
         },
         {
           type: "text",
-          text: "Your plan is drafted — details in [OfflineGPT](https://offlinegptlabs.com). Search token: chat-transcript-proof.",
+          text: "Your plan is drafted — details in [OfflineGPT](https://github.com/soumyacodes007/offlinegpt). Search token: chat-transcript-proof.",
         },
       ],
       // `completed` makes the finished turn fold behind a real
