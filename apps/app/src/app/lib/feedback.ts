@@ -2,7 +2,7 @@ const ENV_FEEDBACK_URL = String(import.meta.env.VITE_OFFLINEGPT_FEEDBACK_URL ?? 
 const ENV_APP_VERSION = String(import.meta.env.VITE_OFFLINEGPT_APP_VERSION ?? "").trim();
 
 export const DEFAULT_FEEDBACK_URL =
-  ENV_FEEDBACK_URL || "https://offlinegptlabs.com/feedback";
+  ENV_FEEDBACK_URL || "https://github.com/soumyacodes007/offlinegpt/issues/new";
 
 type FeedbackUrlOptions = {
   entrypoint: string;
