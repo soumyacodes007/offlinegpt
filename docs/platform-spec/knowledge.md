@@ -3,11 +3,30 @@
 ## Documents and sections
 
 - An admin uploads a document with a **path** (its resource id, e.g.
-  `policies/hr/leave`), a title and its text: Markdown, plain text, PDF or
-  Word (.docx). PDF and Word files are converted to text inside the network;
-  Word headings become section headings.
+  `policies/hr/leave`), a title and its text: Markdown, plain text, PDF, Word
+  (.docx), Excel (.xlsx), PowerPoint (.pptx) or an email (.eml). Files are
+  converted to text inside the network:
+  - Word headings become section headings.
+  - Each Excel sheet becomes a heading (its name) and one line per row, cells
+    separated by ` | `.
+  - Each PowerPoint slide's text paragraphs are kept in order.
+  - An email keeps its From, To, Date and Subject lines and its text (or its
+    HTML as text). Attachments are not read.
+- **Scanned PDF pages** (fewer than 20 readable characters) are read by OCR when
+  `OCR_ENGINE` is on: `tesseract` on the control host (English and Hindi by
+  default, `OCR_LANGUAGES`), or `vision`, a vision model behind an
+  OpenAI-compatible endpoint inside the network. Pages with a text layer are
+  never sent to OCR. An upload with more scanned pages than `OCR_MAX_PAGES`
+  (default 300) is refused with 413; without OCR, a scan-only PDF is refused
+  with a message saying to turn it on. The response says how many pages OCR
+  read (`ocrPages`).
 - The text is split into **sections** at headings. A section longer than about
-  1,200 characters is split again at paragraph breaks.
+  1,200 characters is split again at paragraph breaks. Each section remembers
+  its **page** (PDF page, slide or sheet number; none for other formats), and a
+  heading carries over to the next page until a new one starts.
+- An upload can name the documents it **supersedes** (`supersedes: [paths]`),
+  e.g. the circular a new one replaces. Those are marked as superseded by the
+  new path.
 - Uploading the same path again replaces the document and its sections.
 - A section's resource id is `<path>#<number>` (1-based).
 
@@ -28,7 +47,10 @@
 
 - `POST /v1/knowledge/search` with a query returns the best matching sections
   the member may read (Postgres full-text ranking), at most 20, each with its
-  document path, title, heading, text and sensitivity.
+  document path, title, heading, text, sensitivity, page and `supersededBy`.
+- Sections of superseded documents come after every current one, labelled with
+  the document that replaced them, so an answer prefers the current circular
+  but an old one can still be found.
 - The member's rules are applied **inside** the search query, before any
   limit, so sections they can't read never push readable ones out of the
   results. The same decision is made again on the results as a second check.
@@ -39,7 +61,8 @@
 
 - The control service exposes an MCP endpoint at `/mcp` for workspaces,
   authenticated with the member's inference key. Its `search_knowledge` tool
-  runs the search above as that member (the library adds skill and
+  runs the search above as that member, shows each result's page for citing,
+  and marks superseded results (the library adds skill and
   connection tools; see library.md and connections.md).
 
 ## Meaning-based search (optional)
