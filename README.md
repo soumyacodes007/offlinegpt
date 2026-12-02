@@ -6,7 +6,7 @@
 
 ## Download
 
-Installers are published on the [latest release page](https://github.com/soumyacodes007/Offline-GPT/releases/latest).
+Installers are published on the [latest release page](https://github.com/soumyacodes007/offlinegpt/releases/latest).
 
 | Platform | Supported builds | Download format |
 | --- | --- | --- |
