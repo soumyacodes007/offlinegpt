@@ -67,7 +67,7 @@ const notes = [
   "",
   ...body,
   "",
-  `Full changelog: https://offlinegptlabs.com/docs/changelog · [Compare](${compareUrl})`,
+  `Full changelog: https://github.com/soumyacodes007/offlinegpt/releases · [Compare](${compareUrl})`,
 ];
 if (preserved.length > 0) notes.push("", ...preserved);
 
