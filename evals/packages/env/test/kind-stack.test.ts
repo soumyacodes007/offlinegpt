@@ -42,8 +42,8 @@ function createExec(handler: (call: ExecCall) => KubeExecResult): { exec: KubeEx
 function imagePlan(mode: "published" | "local"): KubeImagePlan {
   return {
     mode,
-    denApiRepository: mode === "local" ? "offlinegpt-den-api" : "ghcr.io/soumyacodes007/offline-gpt-den-api",
-    denWebRepository: mode === "local" ? "offlinegpt-den-web" : "ghcr.io/soumyacodes007/offline-gpt-den-web",
+    denApiRepository: mode === "local" ? "offlinegpt-den-api" : "ghcr.io/soumyacodes007/offlinegpt-den-api",
+    denWebRepository: mode === "local" ? "offlinegpt-den-web" : "ghcr.io/soumyacodes007/offlinegpt-den-web",
     tag: mode === "local" ? "kube-lab" : "latest",
     pullPolicy: "IfNotPresent",
     reason: "test",
