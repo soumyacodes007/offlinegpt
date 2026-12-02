@@ -12,7 +12,7 @@ Use this page when OfflineGPT reaches the wrong server, cannot complete TLS, is 
 Run it directly from the raw repository URL when the machine can reach GitHub:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "`$p=Join-Path `$env:TEMP 'offlinegpt-doctor.ps1'; Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/soumyacodes007/offline-gpt/dev/scripts/support/offlinegpt-doctor.ps1' -OutFile `$p; & `$p -WebUrl 'https://offlinegpt.example.com' -ApiUrl 'https://api.offlinegpt.example.com' -ExpectedIssuerMatch 'DigiCert'"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "`$p=Join-Path `$env:TEMP 'offlinegpt-doctor.ps1'; Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/soumyacodes007/offlinegpt/dev/scripts/support/offlinegpt-doctor.ps1' -OutFile `$p; & `$p -WebUrl 'https://offlinegpt.example.com' -ApiUrl 'https://api.offlinegpt.example.com' -ExpectedIssuerMatch 'DigiCert'"
 ```
 
 If raw download is blocked, copy `scripts/support/offlinegpt-doctor.ps1` to the machine through your approved offline channel and run:
