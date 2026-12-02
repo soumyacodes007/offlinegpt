@@ -7,6 +7,7 @@ import { newId } from "../crypto";
 import type { Deps } from "../deps";
 import { access, type AppEnv } from "../http";
 import { endMemberSessions, type Member } from "../sessions";
+import { membersOfTeams, refreshMemberRules, writeTeamPolicy } from "../workspaces/policy";
 
 const USER_SCHEMA = "urn:ietf:params:scim:schemas:core:2.0:User";
 const GROUP_SCHEMA = "urn:ietf:params:scim:schemas:core:2.0:Group";
@@ -291,7 +292,10 @@ export function registerScimRoutes(app: Hono<AppEnv>, deps: Deps) {
     }
     // Team membership decides access, so the audit names exactly who joined and who left.
     const after = await memberIdsOf(deps, team.id);
-    await audit(deps, "scim", "team.updated", { teamId: team.id, added: [...after].filter((id) => !before.has(id)), removed: [...before].filter((id) => !after.has(id)) });
+    const added = [...after].filter((id) => !before.has(id));
+    const removed = [...before].filter((id) => !after.has(id));
+    await audit(deps, "scim", "team.updated", { teamId: team.id, added, removed });
+    refreshMemberRules(deps.workspaces, [...added, ...removed]);
     const updated = await findTeam(deps, team.id);
     return updated ? c.json(await groupResource(deps, updated)) : scimError(c, 404, "Group not found.");
   });
@@ -299,7 +303,10 @@ export function registerScimRoutes(app: Hono<AppEnv>, deps: Deps) {
   app.delete("/scim/v2/Groups/:id", scim, async (c) => {
     const team = await findTeam(deps, c.req.param("id"));
     if (!team) return scimError(c, 404, "Group not found.");
+    const former = await membersOfTeams(deps.db, [team.id]);
     await deps.db.delete(teams).where(eq(teams.id, team.id));
+    await writeTeamPolicy(deps.db, team.id, null);
+    refreshMemberRules(deps.workspaces, former);
     await audit(deps, "scim", "team.deleted", { teamId: team.id });
     return c.body(null, 204);
   });
