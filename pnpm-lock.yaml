@@ -932,9 +932,15 @@ importers:
       jose:
         specifier: 6.2.8
         version: 6.2.8
+      jszip:
+        specifier: 3.10.1
+        version: 3.10.1
       mammoth:
         specifier: 1.13.0
         version: 1.13.0
+      postal-mime:
+        specifier: 2.7.4
+        version: 2.7.4
       unpdf:
         specifier: 2.2.1
         version: 2.2.1
