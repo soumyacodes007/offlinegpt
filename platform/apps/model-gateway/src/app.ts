@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { and, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { KIND_BASELINES, loadRules, subjectOf } from "@offlinegpt-platform/access";
+import { KIND_BASELINES, limitReached, loadRules, subjectOf } from "@offlinegpt-platform/access";
 import { inferenceKeys, members, usageRecords, type Database } from "@offlinegpt-platform/db";
 import { decide, decideMany, type Subject } from "@offlinegpt-platform/policy";
 import { z } from "zod";
@@ -37,10 +37,6 @@ const SESSION_ID = /^[A-Za-z0-9._:-]{1,180}$/;
 /** A stable, non-reversible tag for a member, so session ids and cache salts of two members never meet. */
 function memberTag(memberId: string): string {
   return createHash("sha256").update(`offlinegpt-member:${memberId}`).digest("hex").slice(0, 16);
-}
-
-function startOfUtcDay(now: Date): Date {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 
 /** OpenCode's catalog entry for the self-hosted provider; the provider id matches the workspace config. */
@@ -90,14 +86,6 @@ export function createGateway(deps: GatewayDeps): Hono {
     await deps.db.insert(usageRecords).values({ at: deps.now(), memberId, model, promptTokens: usage.promptTokens, completionTokens: usage.completionTokens, status });
   }
 
-  async function tokensToday(memberId: string): Promise<number> {
-    const [row] = await deps.db
-      .select({ total: sql<number>`coalesce(sum(coalesce(${usageRecords.promptTokens}, 0) + coalesce(${usageRecords.completionTokens}, 0)), 0)::int` })
-      .from(usageRecords)
-      .where(and(eq(usageRecords.memberId, memberId), gte(usageRecords.at, startOfUtcDay(deps.now()))));
-    return row?.total ?? 0;
-  }
-
   app.get("/health", (c) => c.json({ ok: true }));
 
   /**
@@ -132,9 +120,8 @@ export function createGateway(deps: GatewayDeps): Hono {
 
     const decision = decide({ subject: who.subject, resource: { kind: "model", id: model.alias }, rules: await loadRules(deps.db, "model"), baseline: KIND_BASELINES.model, now: deps.now() });
     if (!decision.allowed) return openAiError(c, 403, "model_not_allowed", `You don't have access to ${model.displayName}. Request access from your workspace's "My access" page.`);
-    if (deps.dailyTokenLimit !== null && (await tokensToday(who.memberId)) >= deps.dailyTokenLimit) {
-      return openAiError(c, 429, "daily_limit_reached", "You have used today's token allowance. It resets at midnight UTC.");
-    }
+    const reached = await limitReached(deps.db, { memberId: who.memberId, model: model.alias, memberDailyTokens: deps.dailyTokenLimit, now: deps.now() });
+    if (reached) return openAiError(c, 429, "daily_limit_reached", reached);
 
     const streaming = body.stream === true;
     const tag = memberTag(who.memberId);
