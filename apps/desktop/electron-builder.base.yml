@@ -37,7 +37,7 @@ afterSign: scripts/electron-after-sign.cjs
 publish:
   - provider: github
     owner: soumyacodes007
-    repo: Offline-GPT
+    repo: offlinegpt
     releaseType: release
 mac:
   icon: resources/icons/icon.icns
