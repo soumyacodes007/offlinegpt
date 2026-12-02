@@ -3,12 +3,18 @@
 #   docker build -f packaging/platform/Dockerfile.control -t offlinegpt-platform-control .
 FROM node:24-bookworm-slim AS build
 WORKDIR /src
-RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/* \n  && npm install -g bun@1.3.14 pnpm@11.4.0
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/* \
+  && npm install -g bun@1.3.14 pnpm@11.4.0
 COPY . .
 RUN pnpm install --frozen-lockfile --filter "@offlinegpt-platform/control..." --filter "@offlinegpt-platform/console..." \
   && pnpm --filter @offlinegpt-platform/console build
 
 FROM oven/bun:1.3.14-slim
+# OCR for scanned knowledge documents (OCR_ENGINE=tesseract): poppler renders
+# PDF pages, Tesseract reads them in English and Hindi.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin \
+  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /src/node_modules ./node_modules
 COPY --from=build /src/platform ./platform
