@@ -368,7 +368,7 @@ function RoadmapSectionBlock({ section }: { section: RoadmapSection }) {
 
 export function OfflineGPTRoadmap({
   feedbackHref = "https://offlinegptlabs.com/feedback?source=roadmap",
-  docsHref = "https://offlinegptlabs.com/docs",
+  docsHref = "https://github.com/soumyacodes007/offlinegpt#readme",
 }: {
   feedbackHref?: string
   docsHref?: string
