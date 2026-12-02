@@ -29,7 +29,7 @@ const TOOLS = [
   {
     name: "search_knowledge",
     title: "Search company knowledge",
-    description: "Search the organization's knowledge base. Returns only sections you are allowed to read, with their document path and heading. Cite the path when you use a result.",
+    description: "Search the organization's knowledge base. Returns only sections you are allowed to read, with their document path, heading and page. Cite the path and page when you use a result. A result marked superseded has been replaced by a newer document; prefer the newer one.",
     inputSchema: {
       type: "object",
       properties: {
@@ -116,7 +116,7 @@ export function registerMcpRoutes(app: Hono<AppEnv>, deps: Deps) {
         if (!args.success) return reply({ isError: true, content: [{ type: "text", text: "Pass a `query` string." }] });
         const results = await searchAsMember(deps, c.get("member"), args.data.query, args.data.limit ?? 8);
         const text = results.length
-          ? results.map((hit, index) => `${index + 1}. ${hit.title} › ${hit.heading} (${hit.path})\n${hit.text}`).join("\n\n")
+          ? results.map((hit, index) => `${index + 1}. ${hit.title} › ${hit.heading} (${hit.path}${hit.page === null ? "" : `, page ${hit.page}`})${hit.supersededBy ? ` [superseded by ${hit.supersededBy}; prefer it]` : ""}\n${hit.text}`).join("\n\n")
           : "Nothing you can read matches that search.";
         return reply({ content: [{ type: "text", text }], structuredContent: { results } });
       }
