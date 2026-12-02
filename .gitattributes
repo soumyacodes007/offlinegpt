@@ -1,2 +1,4 @@
 packages/sdk/src/gen/** linguist-generated=true
 .dockerignore text eol=lf
+# Run inside Linux containers (often mounted from a Windows checkout): keep LF.
+*.sh text eol=lf
