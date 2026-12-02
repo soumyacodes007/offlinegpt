@@ -300,3 +300,42 @@ test("an admin can run workspaces under a sandboxing runtime, and file jobs keep
   expect(bodies[0]).toMatchObject({ HostConfig: { Runtime: "runsc", PidsLimit: 256, CapDrop: ["ALL"] } });
   expect(bodies[1]).toMatchObject({ HostConfig: { NetworkMode: "none", CapDrop: ["ALL"], CapAdd: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID"], PidsLimit: 64 } });
 });
+
+test("a team's rules add to the organization's for its members only, and follow people as they join and leave", async () => {
+  await h.call("POST", "/scim/v2/Users", { scim, body: { userName: "ada@example.test" } });
+  const ada = sessionFrom(await h.oidcSignIn({ sub: "a", email: "ada@example.test", name: "Ada" }));
+  const adaId = String((await json(await h.call("GET", "/v1/me", { token: ada }))).id);
+  await h.call("POST", "/v1/me/workspace", { token: owner });
+  await h.call("POST", "/v1/me/workspace", { token: ada });
+  const adaContainer = String((await h.db.select().from(workspaceRows)).find((row) => row.memberId === adaId)?.containerName);
+  const open = { commands: "allow", blockedCommands: [], browserOrigins: null, blockBrowserUploads: false };
+  await h.call("PUT", "/v1/settings/workspace-policy", { token: owner, body: { ...open, blockedCommands: ["curl *"], browserOrigins: ["https://intranet.example.gov", "https://wiki.example.gov"] } });
+  const team = String(((await json(await h.call("POST", "/v1/teams", { token: owner, body: { name: "Finance" } }))).team as { id: string }).id);
+  deliveries = [];
+  await h.call("PUT", `/v1/teams/${team}/members`, { token: owner, body: { memberIds: [adaId] } });
+  // Joining a team re-delivers Ada's rules in the background; wait for it.
+  for (let wait = 0; wait < 50 && !deliveries.length; wait += 1) await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(deliveries.map((delivery) => new URL(delivery.url).hostname)).toEqual([adaContainer]);
+
+  deliveries = [];
+  const saved = await h.call("PUT", `/v1/settings/workspace-policy/teams/${team}`, { token: owner, body: { commands: "deny", blockedCommands: ["scp *"], browserOrigins: ["https://wiki.example.gov"], blockBrowserUploads: true } });
+  expect(saved.status).toBe(200);
+  // Only Ada's workspace changes, and the strictest of each setting applies.
+  expect(deliveries.map((delivery) => new URL(delivery.url).hostname)).toEqual([adaContainer]);
+  expect(deliveries[0]?.body).toEqual({ policy: { execution: { commands: "deny", blockedCommands: ["curl *", "scp *"], browserOrigins: ["https://wiki.example.gov"], blockBrowserUploads: true } } });
+  expect((await json(await h.call("GET", "/v1/settings/workspace-policy/teams", { token: owner }))).teams).toEqual([
+    { teamId: team, name: "Finance", policy: { commands: "deny", blockedCommands: ["scp *"], browserOrigins: ["https://wiki.example.gov"], blockBrowserUploads: true } },
+  ]);
+  expect((await h.call("PUT", "/v1/settings/workspace-policy/teams/team_missing", { token: owner, body: open })).status).toBe(404);
+  expect((await h.call("PUT", `/v1/settings/workspace-policy/teams/${team}`, { token: ada, body: open })).status).toBe(403);
+
+  // Leaving the team takes its rules away from Ada's running workspace.
+  deliveries = [];
+  await h.call("PUT", `/v1/teams/${team}/members`, { token: owner, body: { memberIds: [] } });
+  for (let wait = 0; wait < 50 && !deliveries.length; wait += 1) await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(deliveries.map((delivery) => new URL(delivery.url).hostname)).toEqual([adaContainer]);
+  expect(deliveries[0]?.body).toEqual({ policy: { execution: { commands: "allow", blockedCommands: ["curl *"], browserOrigins: ["https://intranet.example.gov", "https://wiki.example.gov"], blockBrowserUploads: false } } });
+
+  expect((await h.call("DELETE", `/v1/settings/workspace-policy/teams/${team}`, { token: owner })).status).toBe(204);
+  expect((await json(await h.call("GET", "/v1/settings/workspace-policy/teams", { token: owner }))).teams).toEqual([]);
+});
