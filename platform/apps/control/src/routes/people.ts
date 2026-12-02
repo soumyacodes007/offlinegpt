@@ -8,6 +8,7 @@ import type { Deps } from "../deps";
 import { access, fail, readJson, type AppEnv } from "../http";
 import { readPage } from "../paging";
 import { PERMISSIONS } from "../permissions";
+import { membersOfTeams, refreshMemberRules, writeTeamPolicy } from "../workspaces/policy";
 
 const roleSchema = z.object({ role: z.enum(["owner", "admin", "member"]) });
 const teamSchema = z.object({ name: z.string().trim().min(1).max(100) });
@@ -70,17 +71,22 @@ export function registerPeopleRoutes(app: Hono<AppEnv>, deps: Deps) {
     const ids = [...new Set(body.memberIds)];
     const known = ids.length ? await deps.db.select({ id: members.id }).from(members).where(inArray(members.id, ids)) : [];
     if (known.length !== ids.length) fail(400, "unknown_member", "Some of those people don't exist.");
+    const before = await membersOfTeams(deps.db, [team.id]);
     await deps.db.transaction(async (tx) => {
       await tx.delete(teamMembers).where(eq(teamMembers.teamId, team.id));
       if (ids.length) await tx.insert(teamMembers).values(ids.map((memberId) => ({ teamId: team.id, memberId })));
     });
     await audit(deps, c.get("member").id, "team.members_set", { teamId: team.id, memberIds: ids });
+    refreshMemberRules(deps.workspaces, [...new Set([...before, ...ids])]);
     return c.json({ team: { id: team.id, memberIds: ids } });
   });
 
   app.delete("/v1/teams/:id", access(deps, { permission: "people" }), async (c) => {
     const team = await manualTeam(deps, c.req.param("id"));
+    const former = await membersOfTeams(deps.db, [team.id]);
     await deps.db.delete(teams).where(eq(teams.id, team.id));
+    await writeTeamPolicy(deps.db, team.id, null);
+    refreshMemberRules(deps.workspaces, former);
     await audit(deps, c.get("member").id, "team.deleted", { teamId: team.id, name: team.name });
     return c.body(null, 204);
   });
