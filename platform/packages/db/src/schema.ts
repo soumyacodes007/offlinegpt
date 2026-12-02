@@ -163,6 +163,8 @@ export const knowledgeDocuments = pgTable("knowledge_documents", {
   /** The policy resource id, e.g. `policies/hr/leave`. */
   path: text("path").notNull().unique(),
   title: text("title").notNull(),
+  /** Path of the document that replaces this one (e.g. a newer circular); search ranks it after current documents. */
+  supersededBy: text("superseded_by"),
   createdBy: text("created_by").notNull(),
   createdAt: createdAt(),
 });
@@ -174,6 +176,8 @@ export const knowledgeSections = pgTable("knowledge_sections", {
   position: integer("position").notNull(),
   heading: text("heading").notNull(),
   body: text("body").notNull(),
+  /** 1-based page (PDF), slide (PowerPoint) or sheet (Excel) the section came from; null for plain text. */
+  page: integer("page"),
   sensitivity: text("sensitivity", { enum: ["ordinary", "sensitive", "restricted"] }).notNull().default("ordinary"),
   search: tsvector("search").notNull().generatedAlwaysAs(sql`to_tsvector('simple', heading || ' ' || body)`),
   /** Unit-length embedding of heading and body, when the deployment has an embeddings model. */
