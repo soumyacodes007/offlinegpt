@@ -155,7 +155,7 @@ test("idle workspaces are stopped and a vanished container is recreated on the n
 test("the workspace origin sends signed-in members to their own container and others to sign-in", async () => {
   const { createWorkspaceOrigin } = await import("../src/routes/workspaces");
   const service = createWorkspaceService(h.db, createDocker(fakeDocker), settings, () => new Date(), deliverFetch, 0);
-  const origin = createWorkspaceOrigin({ db: h.db, config: (await import("../src/config")).parseConfig({ DATABASE_URL: "pglite:memory", PUBLIC_URL: "http://control.example.test", OWNER_EMAIL: "owner@example.test", SETUP_CODE: "setup-code-0123456789" }), now: () => new Date(), fetch: async (input) => { containerRequests.push({ url: input instanceof Request ? input.url : input.toString(), authorization: null, cookie: null }); return Response.json({ ok: true }); }, workspaces: service }, service);
+  const origin = createWorkspaceOrigin({ db: h.db, config: (await import("../src/config")).parseConfig({ DATABASE_URL: "pglite:memory", PUBLIC_URL: "http://control.example.test", OWNER_EMAIL: "owner@example.test", SETUP_CODE: "setup-code-0123456789" }), now: () => new Date(), fetch: async (input) => { containerRequests.push({ url: input instanceof Request ? input.url : input.toString(), authorization: null, cookie: null }); return Response.json({ ok: true }); }, workspaces: service, ocr: null }, service);
   const signedOut = await origin.request("/session");
   expect(signedOut.status).toBe(302);
   expect(signedOut.headers.get("location")).toBe("http://control.example.test/");
@@ -172,7 +172,7 @@ test("a browser gets a self-refreshing page while the workspace container starts
   const { createWorkspaceOrigin } = await import("../src/routes/workspaces");
   const service = createWorkspaceService(h.db, createDocker(fakeDocker), settings, () => new Date(), deliverFetch, 0);
   const config = (await import("../src/config")).parseConfig({ DATABASE_URL: "pglite:memory", PUBLIC_URL: "http://control.example.test", OWNER_EMAIL: "owner@example.test", SETUP_CODE: "setup-code-0123456789" });
-  const origin = createWorkspaceOrigin({ db: h.db, config, now: () => new Date(), fetch: async () => { throw new TypeError("connection refused"); }, workspaces: service }, service);
+  const origin = createWorkspaceOrigin({ db: h.db, config, now: () => new Date(), fetch: async () => { throw new TypeError("connection refused"); }, workspaces: service, ocr: null }, service);
   const page = await origin.request("/", { headers: { cookie: `ogp_session=${owner}`, accept: "text/html" } });
   expect(page.status).toBe(503);
   expect(await page.text()).toContain('http-equiv="refresh"');
