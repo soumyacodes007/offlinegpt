@@ -66,7 +66,7 @@ if (import.meta.hot) {
 
 const MARKDOWN_PRIMITIVE_ARTIFACT_CONTENT = `# Artifact Markdown Proof
 
-The artifact preview keeps **outside-chat Markdown** readable with inline \`surface renderer\`, a fenced code block, and [OfflineGPT](https://offlinegptlabs.com).
+The artifact preview keeps **outside-chat Markdown** readable with inline \`surface renderer\`, a fenced code block, and [OfflineGPT](https://github.com/soumyacodes007/offlinegpt).
 
 \`\`\`ts
 const surface = "shared markdown primitive";
