@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   coverage:
-    if: github.repository == 'soumyacodes007/offline-gpt'
+    if: github.repository == 'soumyacodes007/offlinegpt'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
