@@ -40,7 +40,7 @@ For Kubernetes Den installs, use the Helm chart's `customCa` support when Den mu
 
 It sets `NODE_EXTRA_CA_CERTS` to that file for `den-api`, `den-web`, enabled `inference`, and the migration Job. CA rotation requires restarting the running workloads so Node reloads the file.
 
-The low-level values and conflict rules are in the Helm README's [Custom CA certificates](https://github.com/soumyacodes007/offline-gpt/blob/dev/packaging/helm/offlinegpt-ee/README.md#custom-ca-certificates) section.
+The low-level values and conflict rules are in the Helm README's [Custom CA certificates](https://github.com/soumyacodes007/offlinegpt/blob/dev/packaging/helm/offlinegpt-ee/README.md#custom-ca-certificates) section.
 
 ### 4. Strict MySQL TLS
 
