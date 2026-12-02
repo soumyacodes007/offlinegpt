@@ -49,4 +49,13 @@ speaks the OpenAI chat API, so OpenCode and other clients work unchanged.
   with 429 once the member's recorded tokens for the day reach it. It is a
   soft limit: requests already running when it is reached still finish and
   count.
-- Admins see usage per member and model in the control service.
+- Admins can also set, in the control service (`PUT /v1/settings/usage-limits`):
+  - a daily token budget per team, shared by its members (a member of a team
+    that has spent its budget is refused, naming the team);
+  - a daily token limit per member for a model (refused for that model only;
+    other models still work).
+  These add to the per-member limit; every one must still have room. They are
+  soft limits in the same way.
+- Admins see usage per member and model (`GET /v1/usage`) and per team and
+  model (`GET /v1/usage/teams`) in the control service, for charging usage
+  back to departments. A member in two teams counts for both.
