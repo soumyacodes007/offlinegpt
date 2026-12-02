@@ -48,7 +48,7 @@ import {
 } from "../../connections/offlinegpt-connect-status";
 import type { SessionCloudMcpMaintenanceState } from "../../connections/use-session-mcp-maintenance";
 
-const DOCS_URL = "https://offlinegptlabs.com/docs";
+const DOCS_URL = "https://github.com/soumyacodes007/offlinegpt#readme";
 const BOOT_STARTED_AT = Date.now();
 const INITIALIZING_MS = 15_000;
 
