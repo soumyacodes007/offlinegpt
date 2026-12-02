@@ -36,7 +36,7 @@ brew link --overwrite daytona
 daytona version
 ```
 
-- `gh` must be authenticated to `soumyacodes007/offline-gpt` and able to create/delete
+- `gh` must be authenticated to `soumyacodes007/offlinegpt` and able to create/delete
   temporary public prereleases.
 - Have a Windows OfflineGPT build or installer ready. Keep secrets and customer
   materials out of the temporary release asset.
@@ -114,19 +114,19 @@ ZIP="/tmp/${TAG}.zip"
 # Include .opencode/skills/daytona-windows-cert/scripts/ca-probe.js as
 # offlinegpt/ca-probe.js.
 ditto -c -k --keepParent /tmp/offlinegpt-win-cert-upload/offlinegpt "$ZIP"
-gh release create "$TAG" "$ZIP" --repo soumyacodes007/offline-gpt --prerelease
+gh release create "$TAG" "$ZIP" --repo soumyacodes007/offlinegpt --prerelease
 ```
 
 The release command shape from the verified session was:
 
 ```bash
-gh release create <tag> <zip> --repo soumyacodes007/offline-gpt --prerelease
+gh release create <tag> <zip> --repo soumyacodes007/offlinegpt --prerelease
 ```
 
 Download and extract inside Windows:
 
 ```bash
-DOWNLOAD_URL="https://github.com/soumyacodes007/offline-gpt/releases/download/${TAG}/$(basename "$ZIP")"
+DOWNLOAD_URL="https://github.com/soumyacodes007/offlinegpt/releases/download/${TAG}/$(basename "$ZIP")"
 daytona exec "$SANDBOX_ID" -- cmd /c 'mkdir C:\ow 2>NUL'
 daytona exec "$SANDBOX_ID" -- cmd /c "curl.exe -L -o C:\ow\app.zip $DOWNLOAD_URL"
 daytona exec "$SANDBOX_ID" -- cmd /c 'tar -xf C:\ow\app.zip -C C:\ow'
@@ -144,8 +144,8 @@ instead of rewriting them:
 
 ```bash
 daytona exec "$SANDBOX_ID" -- cmd /c 'mkdir C:\ow\offlinegpt\scripts\support 2>NUL'
-daytona exec "$SANDBOX_ID" -- cmd /c 'curl.exe -L -o C:\ow\offlinegpt\scripts\support\setup-offlinegpt-tls-repro.ps1 https://raw.githubusercontent.com/soumyacodes007/offline-gpt/dev/scripts/support/setup-offlinegpt-tls-repro.ps1'
-daytona exec "$SANDBOX_ID" -- cmd /c 'curl.exe -L -o C:\ow\offlinegpt\scripts\support\offlinegpt-doctor.ps1 https://raw.githubusercontent.com/soumyacodes007/offline-gpt/dev/scripts/support/offlinegpt-doctor.ps1'
+daytona exec "$SANDBOX_ID" -- cmd /c 'curl.exe -L -o C:\ow\offlinegpt\scripts\support\setup-offlinegpt-tls-repro.ps1 https://raw.githubusercontent.com/soumyacodes007/offlinegpt/dev/scripts/support/setup-offlinegpt-tls-repro.ps1'
+daytona exec "$SANDBOX_ID" -- cmd /c 'curl.exe -L -o C:\ow\offlinegpt\scripts\support\offlinegpt-doctor.ps1 https://raw.githubusercontent.com/soumyacodes007/offlinegpt/dev/scripts/support/offlinegpt-doctor.ps1'
 ```
 
 ## 4. Stand up the enterprise-TLS repro
