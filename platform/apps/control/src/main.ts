@@ -4,6 +4,7 @@ import { createWorkspaceOrigin } from "./routes/workspaces";
 import { parseConfig } from "./config";
 import { audit } from "./audit";
 import { ensureEmbeddingIndex } from "./knowledge/embed";
+import { createOcr } from "./knowledge/ocr";
 import { createSyslogSender, parseSyslogTarget } from "./syslog";
 import { createDocker, dockerTransport } from "./workspaces/docker";
 import { createWorkspaceService } from "./workspaces/service";
@@ -18,7 +19,8 @@ const workspaces = config.workspaces ? createWorkspaceService(database.db, creat
 const syslog = config.auditSyslog
   ? createSyslogSender(parseSyslogTarget(config.auditSyslog), (error) => console.error(JSON.stringify({ level: "error", service: "control", message: "audit syslog send failed", error: error.message })))
   : null;
-const deps = { db: database.db, config, now, fetch, workspaces, ...(syslog ? { auditSink: syslog.send } : {}) };
+const ocr = config.ocr ? createOcr(config.ocr, fetch) : null;
+const deps = { db: database.db, config, now, fetch, workspaces, ocr, ...(syslog ? { auditSink: syslog.send } : {}) };
 const app = createApp(deps);
 const idleTimer = workspaces
   ? setInterval(() => {
