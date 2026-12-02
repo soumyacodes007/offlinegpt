@@ -17,6 +17,8 @@ export type WorkspaceSettings = {
   models: WorkspaceModel[];
   memoryMb: number;
   cpus: number;
+  pids: number;
+  runtime: string | null;
   idleMs: number;
 };
 
@@ -184,6 +186,8 @@ export function createWorkspaceService(db: Database, docker: Docker, settings: W
       network: settings.network,
       memoryMb: settings.memoryMb,
       cpus: settings.cpus,
+      pids: settings.pids,
+      runtime: settings.runtime,
     });
     return key;
   }
