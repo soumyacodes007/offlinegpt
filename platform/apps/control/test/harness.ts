@@ -5,6 +5,7 @@ import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { createApp } from "../src/app";
 import { parseConfig } from "../src/config";
 import { ensureEmbeddingIndex } from "../src/knowledge/embed";
+import type { Ocr } from "../src/knowledge/ocr";
 
 export const OWNER_EMAIL = "owner@example.test";
 export const SETUP_CODE = "setup-code-0123456789";
@@ -72,6 +73,8 @@ export type HarnessOptions = {
   auditSink?: (event: AuditLine) => void;
   /** Turns on meaning-based knowledge search against this embeddings URL. */
   embeddingsUrl?: string;
+  /** Reads scanned PDF pages in place of a real OCR engine. */
+  ocr?: Ocr;
 };
 
 export async function createHarness(options: HarnessOptions = {}) {
@@ -93,7 +96,7 @@ export async function createHarness(options: HarnessOptions = {}) {
     ...(options.saml ? { SAML_ENTRY_POINT: "http://idp.example.test/sso", SAML_IDP_CERT: options.saml.idpCert, SAML_JIT: options.saml.jit ? "1" : "0" } : {}),
   });
   if (config.embeddings) await ensureEmbeddingIndex(database.db, config.embeddings.dimensions);
-  const app = createApp({ db: database.db, config, now: () => now, fetch: async (input, init) => (await options.route?.(input, init)) ?? idp.fetch(input, init), workspaces: options.workspaces?.(database.db, () => now) ?? null, ...(options.auditSink ? { auditSink: options.auditSink } : {}) });
+  const app = createApp({ db: database.db, config, now: () => now, fetch: async (input, init) => (await options.route?.(input, init)) ?? idp.fetch(input, init), workspaces: options.workspaces?.(database.db, () => now) ?? null, ocr: options.ocr ?? null, ...(options.auditSink ? { auditSink: options.auditSink } : {}) });
 
   const call = async (method: string, path: string, init: { token?: string; scim?: string; body?: unknown; cookie?: string } = {}): Promise<Response> =>
     app.request(path, {
