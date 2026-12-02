@@ -9,10 +9,8 @@ the current `main` branch.
 
 Please do not open public GitHub issues for security vulnerabilities.
 
-Instead, report vulnerabilities privately to:
-
-- Email: `ben@offlinegptlabs.com`
-- Subject: `[OfflineGPT security] <short summary>`
+Instead, report vulnerabilities privately through GitHub's private vulnerability
+reporting: https://github.com/soumyacodes007/offlinegpt/security/advisories/new
 
 Please include:
 
