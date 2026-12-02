@@ -8,7 +8,8 @@ import type { Deps } from "../deps";
 import { access, fail, readJson, type AppEnv } from "../http";
 import { newestFirstAfter, newestFirstNext, readPage } from "../paging";
 import { splitIntoSections } from "../knowledge/chunk";
-import { extractUploadText } from "../knowledge/extract";
+import { extractUpload, type ExtractedPage } from "../knowledge/extract";
+import { OcrTooLargeError } from "../knowledge/ocr";
 import { MAX_RESULTS, searchKnowledge, type SearchHit } from "../knowledge/search";
 import { clearEmbeddings, embedMissingSections, embedTexts } from "../knowledge/embed";
 import type { Member } from "../sessions";
@@ -23,10 +24,12 @@ const audienceSchema = z.discriminatedUnion("type", [
 const uploadSchema = z.object({
   path: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9/_.-]{0,254}$/, "Use letters, numbers, `/`, `-`, `_` and `.` for the path."),
   title: z.string().trim().min(1).max(300),
-  /** Plain text or Markdown. Give this, or `file` for PDF and Word. */
+  /** Plain text or Markdown. Give this, or `file` for PDF, Word, Excel, PowerPoint or an email. */
   content: z.string().min(1).max(2_000_000).optional(),
-  file: z.object({ format: z.enum(["pdf", "docx", "text"]), base64: z.string().min(1).max(28_000_000) }).optional(),
+  file: z.object({ format: z.enum(["pdf", "docx", "xlsx", "pptx", "eml", "text"]), base64: z.string().min(1).max(28_000_000) }).optional(),
   audience: z.array(audienceSchema).max(50).default([]),
+  /** Paths of documents this one replaces, e.g. the circular it supersedes. */
+  supersedes: z.array(z.string().min(1).max(255)).max(50).default([]),
 }).refine((body) => (body.content === undefined) !== (body.file === undefined), "Send either `content` or `file`.");
 const reindexSchema = z.object({ all: z.boolean().default(false) });
 const sensitivitySchema = z.object({ sensitivity: z.enum(["ordinary", "sensitive", "restricted"]) });
@@ -55,16 +58,30 @@ export async function searchAsMember(deps: Deps, member: Member, query: string, 
 export function registerKnowledgeRoutes(app: Hono<AppEnv>, deps: Deps) {
   app.post("/v1/knowledge/documents", access(deps, { permission: "knowledge" }), async (c) => {
     const body = await readJson(c, uploadSchema);
-    let text = body.content ?? "";
+    let pages: ExtractedPage[] = [{ page: null, text: body.content ?? "" }];
+    let ocrPages = 0;
     if (body.file) {
       try {
-        text = await extractUploadText(body.file.format, Buffer.from(body.file.base64, "base64"));
-      } catch {
+        ({ pages, ocrPages } = await extractUpload(body.file.format, Buffer.from(body.file.base64, "base64"), deps.ocr));
+      } catch (error) {
+        if (error instanceof OcrTooLargeError) fail(413, "too_many_scanned_pages", error.message);
         fail(400, "unreadable_file", `This ${body.file.format.toUpperCase()} file couldn't be read. Check that it isn't damaged or password-protected.`);
       }
     }
-    const sections = splitIntoSections(body.title, text);
-    if (!sections.length) fail(400, "empty_document", "The document has no text.");
+    // A heading carries over to the next page until a new one starts.
+    const sections: Array<{ heading: string; body: string; page: number | null }> = [];
+    let heading = body.title;
+    for (const page of pages) {
+      const split = splitIntoSections(heading, page.text);
+      sections.push(...split.map((section) => ({ ...section, page: page.page })));
+      heading = split.at(-1)?.heading ?? heading;
+    }
+    if (!sections.length) {
+      fail(400, "empty_document", body.file?.format === "pdf" && !deps.ocr
+        ? "The document has no text. If it is a scan, turn on OCR (OCR_ENGINE) so scanned pages can be read."
+        : "The document has no text.");
+    }
+    const replaced = body.supersedes.filter((path) => path !== body.path);
     const memberIds = body.audience.flatMap((entry) => (entry.type === "member" ? [entry.id] : []));
     const teamIds = body.audience.flatMap((entry) => (entry.type === "team" ? [entry.id] : []));
     if (memberIds.length && (await deps.db.select({ id: members.id }).from(members).where(inArray(members.id, memberIds))).length !== new Set(memberIds).size) fail(400, "unknown_member", "An audience member doesn't exist.");
@@ -77,7 +94,8 @@ export function registerKnowledgeRoutes(app: Hono<AppEnv>, deps: Deps) {
       // Uploading the same path replaces the document; its access rules stay.
       await tx.delete(knowledgeDocuments).where(eq(knowledgeDocuments.path, body.path));
       await tx.insert(knowledgeDocuments).values({ id, path: body.path, title: body.title, createdBy: actor, createdAt: now });
-      await tx.insert(knowledgeSections).values(sections.map((section, index) => ({ id: newId("sec"), documentId: id, position: index + 1, heading: section.heading, body: section.body })));
+      await tx.insert(knowledgeSections).values(sections.map((section, index) => ({ id: newId("sec"), documentId: id, position: index + 1, heading: section.heading, body: section.body, page: section.page })));
+      if (replaced.length) await tx.update(knowledgeDocuments).set({ supersededBy: body.path }).where(inArray(knowledgeDocuments.path, replaced));
       if (body.audience.length) {
         await tx.insert(accessRules).values(body.audience.map((entry) => ({
           id: newId("rule"), kind: "knowledge-document", target: body.path, effect: "allow" as const, principalType: entry.type,
@@ -92,8 +110,8 @@ export function registerKnowledgeRoutes(app: Hono<AppEnv>, deps: Deps) {
           return false;
         })
       : null;
-    await audit(deps, actor, "knowledge.document.uploaded", { documentId: id, path: body.path, sections: sections.length });
-    return c.json({ document: { id, path: body.path, title: body.title, sections: sections.length, embedded } }, 201);
+    await audit(deps, actor, "knowledge.document.uploaded", { documentId: id, path: body.path, sections: sections.length, ocrPages, supersedes: replaced });
+    return c.json({ document: { id, path: body.path, title: body.title, sections: sections.length, ocrPages, embedded } }, 201);
   });
 
   /** Embed sections that have no vector yet, or every section again with `{ "all": true }` (after changing models). */
