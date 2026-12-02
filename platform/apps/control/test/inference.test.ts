@@ -32,3 +32,23 @@ test("admins see usage per member and model", async () => {
   const report = await json(await h.call("GET", "/v1/usage?days=1", { token: owner }));
   expect(report.usage).toEqual([{ memberId, email: "owner@example.test", model: "main", calls: 2, failed: 1, promptTokens: 14, completionTokens: 5 }]);
 });
+
+test("admins set daily limits per team and model, and see usage per team for charging it back", async () => {
+  const memberId = String((await json(await h.call("GET", "/v1/me", { token: owner }))).id);
+  const team = String(((await json(await h.call("POST", "/v1/teams", { token: owner, body: { name: "Finance" } }))).team as { id: string }).id);
+  await h.call("PUT", `/v1/teams/${team}/members`, { token: owner, body: { memberIds: [memberId] } });
+  expect((await json(await h.call("GET", "/v1/settings/usage-limits", { token: owner }))).limits).toEqual({ teams: {}, models: {} });
+
+  const limits = { teams: { [team]: { dailyTokens: 50000 } }, models: { large: { dailyTokensPerMember: 2000 } } };
+  expect((await h.call("PUT", "/v1/settings/usage-limits", { token: owner, body: limits })).status).toBe(200);
+  expect((await json(await h.call("GET", "/v1/settings/usage-limits", { token: owner }))).limits).toEqual(limits);
+  expect((await h.call("PUT", "/v1/settings/usage-limits", { token: owner, body: { teams: { team_missing: { dailyTokens: 1 } }, models: {} } })).status).toBe(400);
+  expect((await h.call("PUT", "/v1/settings/usage-limits", { token: owner, body: { teams: {}, models: { large: { dailyTokensPerMember: 0 } } } })).status).toBe(400);
+
+  await h.db.insert(usageRecords).values([
+    { memberId, model: "main", promptTokens: 10, completionTokens: 5, status: "completed" },
+    { memberId, model: "main", promptTokens: 20, completionTokens: 2, status: "completed" },
+  ]);
+  const report = await json(await h.call("GET", "/v1/usage/teams?days=1", { token: owner }));
+  expect(report.usage).toEqual([{ teamId: team, team: "Finance", model: "main", members: 1, calls: 2, promptTokens: 30, completionTokens: 7 }]);
+});
