@@ -146,9 +146,9 @@ if (BLANK_SLATE_LAUNCH.enabled || process.env.OFFLINEGPT_ELECTRON_USE_MOCK_KEYCH
   // system keychain normally.
   app.commandLine.appendSwitch("use-mock-keychain");
 }
-const RELEASE_DOWNLOAD_BASE_URL = "https://github.com/soumyacodes007/offline-gpt/releases/latest/download";
-const RELEASE_PAGE_URL = "https://github.com/soumyacodes007/offline-gpt/releases/latest";
-const DOCS_PAGE_URL = "https://offlinegptlabs.com/docs";
+const RELEASE_DOWNLOAD_BASE_URL = "https://github.com/soumyacodes007/offlinegpt/releases/latest/download";
+const RELEASE_PAGE_URL = "https://github.com/soumyacodes007/offlinegpt/releases/latest";
+const DOCS_PAGE_URL = "https://github.com/soumyacodes007/offlinegpt#readme";
 const applicationMenu = createApplicationMenu({
   appName: APP_NAME,
   docsUrl: DOCS_PAGE_URL,
