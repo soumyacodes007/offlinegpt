@@ -27,15 +27,15 @@ all platform builds pass.
 
 ```bash
 gh workflow run "Desktop Release" \
-  --repo soumyacodes007/offline-gpt \
+  --repo soumyacodes007/offlinegpt \
   -f tag=vX.Y.Z
 ```
 
 ## Verify
 
 ```bash
-gh run list --repo soumyacodes007/offline-gpt --workflow "Desktop Release" --limit 3
-gh release view vX.Y.Z --repo soumyacodes007/offline-gpt --json isDraft,isLatest,assets
+gh run list --repo soumyacodes007/offlinegpt --workflow "Desktop Release" --limit 3
+gh release view vX.Y.Z --repo soumyacodes007/offlinegpt --json isDraft,isLatest,assets
 ```
 
 Expected downloads include macOS ARM64 and x64 DMGs, a Windows x64 installer,
