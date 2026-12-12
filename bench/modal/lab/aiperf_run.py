@@ -41,6 +41,12 @@ def synthetic(input_tokens: int, output_tokens: int, *, concurrency: int, reques
             "--request-count", str(requests), "--warmup-request-count", str(warmup)]
 
 
+def sharegpt(*, concurrency: int, requests: int, warmup: int = 2) -> list[str]:
+    """Real conversation text (AIPerf's built-in ShareGPT set), for anything that depends on the words, like drafting."""
+    return ["--public-dataset", "sharegpt", "--concurrency", str(concurrency),
+            "--request-count", str(requests), "--warmup-request-count", str(warmup)]
+
+
 def trace(path: str, *, concurrency: int | None = None) -> list[str]:
     """Replay a Mooncake-style trace: on its own schedule, or as fast as `concurrency` allows."""
     base = ["--input-file", path, "--custom-dataset-type", "mooncake_trace"]
