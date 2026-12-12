@@ -60,7 +60,7 @@ describe("offlinegpt runtime config file", () => {
     const parsed = buildOfflineGptRuntimeConfigObjectFromSnapshot({
       managedPolicy: {
         execution: {
-          commands: "deny", blockedCommands: ["curl *"],
+          commands: "deny", blockedCommands: ["curl *"], approvalCommands: [],
           browserOrigins: ["https://approved.example"], blockBrowserUploads: true,
         },
       },
@@ -70,6 +70,15 @@ describe("offlinegpt runtime config file", () => {
     expect(parsed.agent).toMatchObject({ offlinegpt: { permission } });
     expect(parsed.managedPolicy).toBeUndefined();
     expect(buildOfflineGptRuntimeConfigObjectFromSnapshot({}).permission).toEqual({});
+  });
+
+  test("approval command patterns make the engine ask before running them, and a block still wins", () => {
+    const parsed = buildOfflineGptRuntimeConfigObjectFromSnapshot({
+      managedPolicy: {
+        execution: { commands: "allow", blockedCommands: ["git push --force*"], approvalCommands: ["git push*", "git push --force*"], blockBrowserUploads: false },
+      },
+    });
+    expect(parsed.permission).toEqual({ bash: { "git push*": "ask", "git push --force*": "deny" } });
   });
 
   test("writes global-row MCPs and offlinegpt defaults into the file", async () => {

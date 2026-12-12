@@ -19,15 +19,18 @@ export const desktopPolicyTargets = {
 export const executionPolicyTargets = {
   commands: ["engine.shell", "tool.before", "shell.before", "engine.proxy"],
   blockedCommands: ["engine.shell", "tool.before", "shell.before", "engine.proxy"],
+  approvalCommands: ["engine.shell"],
   browserOrigins: ["engine.webfetch", "tool.before", "browser.request"],
   blockBrowserUploads: ["browser.request"],
 } satisfies Record<keyof DesktopExecutionPolicy, readonly string[]>;
 
-export type EnginePermissionRule = { action: string; resource: string; effect: "allow" | "deny" };
+export type EnginePermissionRule = { action: string; resource: string; effect: "allow" | "deny" | "ask" };
 export function executionRules(policy: DesktopExecutionPolicy | undefined): EnginePermissionRule[] {
   if (!policy) return [];
   const rules: EnginePermissionRule[] = [];
   if (policy.commands === "deny") rules.push({ action: "shell", resource: "*", effect: "deny" });
+  // Approval patterns come first so a blocked pattern that overlaps one still wins.
+  for (const resource of policy.approvalCommands) rules.push({ action: "shell", resource, effect: "ask" });
   for (const resource of policy.blockedCommands) rules.push({ action: "shell", resource, effect: "deny" });
   if (policy.browserOrigins !== undefined) {
     rules.push({ action: "webfetch", resource: "*", effect: "deny" });
@@ -36,9 +39,9 @@ export function executionRules(policy: DesktopExecutionPolicy | undefined): Engi
   return rules;
 }
 type LegacyExecutionPermissions = {
-  bash?: Record<string, "allow" | "deny">;
-  webfetch?: "allow" | "deny";
-  websearch?: "allow" | "deny";
+  bash?: Record<string, "allow" | "deny" | "ask">;
+  webfetch?: "allow" | "deny" | "ask";
+  websearch?: "allow" | "deny" | "ask";
 };
 export function legacyExecutionPermissions(policy: DesktopExecutionPolicy | undefined): LegacyExecutionPermissions {
   const permissions: LegacyExecutionPermissions = {};
@@ -120,7 +123,7 @@ export function policyDenial(policy: DesktopConfig, action: ManagedPolicyAction,
 }
 
 export function hasExecutionLimits(execution: DesktopExecutionPolicy | undefined): boolean {
-  return !!execution && (execution.commands === "deny" || execution.blockedCommands.length > 0 || execution.browserOrigins !== undefined || execution.blockBrowserUploads);
+  return !!execution && (execution.commands === "deny" || execution.blockedCommands.length > 0 || execution.approvalCommands.length > 0 || execution.browserOrigins !== undefined || execution.blockBrowserUploads);
 }
 
 export function policyRequestActions(method: string, path: string): ManagedPolicyAction[] {
