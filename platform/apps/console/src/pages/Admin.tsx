@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
-import { api, apiAll, auditSchema, documentSchema, memberSchema, sectionSchema, teamSchema, usageSchema, type Me, type MemberRow } from "../api";
+import { api, apiAll, auditSchema, documentSchema, memberSchema, sectionSchema, teamSchema, teamUsageSchema, usageLimitsSchema, usageSchema, workspaceRowSchema, type Me, type MemberRow, type UsageLimits } from "../api";
 import { Badge, Button, Card, Empty, ErrorText, Field, formatDate, inputClass } from "../ui";
 
 export function People({ me }: { me: Me }) {
@@ -171,13 +171,97 @@ export function Knowledge() {
   );
 }
 
-export function Usage() {
+export function Usage({ me }: { me: Me }) {
   const [days, setDays] = useState(7);
-  const usage = useQuery({ queryKey: ["usage", days], queryFn: () => api(z.object({ usage: z.array(usageSchema) }), `/v1/usage?days=${days}`) });
+  const period = <select className={inputClass} value={days} onChange={(event) => setDays(Number(event.target.value))}><option value={1}>Today</option><option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option></select>;
   return (
-    <Card title="Model usage" description="Counted by the model gateway inside your network. Nothing is sent anywhere else." actions={
-      <select className={inputClass} value={days} onChange={(event) => setDays(Number(event.target.value))}><option value={1}>Today</option><option value={7}>7 days</option><option value={30}>30 days</option></select>
-    }>
+    <div className="grid gap-5">
+      <TeamUsage days={days} period={period} />
+      <MemberUsage days={days} period={period} />
+      <UsageLimitsCard canEdit={me.permissions.includes("access")} />
+    </div>
+  );
+}
+function TeamUsage({ days, period }: { days: number; period: ReactNode }) {
+  const usage = useQuery({ queryKey: ["team-usage", days], queryFn: () => api(z.object({ currency: z.string(), usage: z.array(teamUsageSchema) }), `/v1/usage/teams?days=${days}`) });
+  const csv = () => {
+    const rows = [["Team", "Model", "People", "Calls", "Input tokens", "Output tokens", `Cost (${usage.data?.currency ?? ""})`], ...(usage.data?.usage ?? []).map((row) => [row.team, row.model, row.members, row.calls, row.promptTokens, row.completionTokens, row.cost ?? ""].map(String))];
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([rows.map((row) => row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(",")).join("\n")], { type: "text/csv" }));
+    link.download = `usage-by-team-${days}-days.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+  return (
+    <Card title="Usage by team" description="For charging model use back to departments. Someone in two teams counts for both." actions={<div className="flex items-center gap-3"><Button tone="secondary" onClick={csv} disabled={!usage.data?.usage.length}>Download CSV</Button>{period}</div>}>
+      <ErrorText error={usage.error} />
+      {usage.data?.usage.length === 0 ? <Empty>No team used a model in this period.</Empty> : (
+        <table className="w-full text-left text-sm">
+          <thead className="text-xs text-slate-500"><tr><th className="py-2">Team</th><th>Model</th><th className="text-right">People</th><th className="text-right">Calls</th><th className="text-right">Input tokens</th><th className="text-right">Output tokens</th><th className="text-right">Cost</th></tr></thead>
+          <tbody>{usage.data?.usage.map((row) => (
+            <tr key={`${row.teamId}-${row.model}`} className="border-t border-slate-100">
+              <td className="py-2">{row.team}</td><td>{row.model}</td><td className="text-right tabular-nums">{row.members}</td><td className="text-right tabular-nums">{row.calls}</td><td className="text-right tabular-nums">{row.promptTokens.toLocaleString()}</td><td className="text-right tabular-nums">{row.completionTokens.toLocaleString()}</td><td className="text-right tabular-nums">{money(row.cost, usage.data.currency)}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      )}
+    </Card>
+  );
+}
+
+function UsageLimitsCard({ canEdit }: { canEdit: boolean }) {
+  const queryClient = useQueryClient();
+  const teams = useQuery({ queryKey: ["teams"], queryFn: () => api(z.object({ teams: z.array(teamSchema) }), "/v1/teams") });
+  const limits = useQuery({ queryKey: ["usage-limits"], queryFn: () => api(z.object({ limits: usageLimitsSchema }), "/v1/settings/usage-limits") });
+  const save = useMutation({
+    mutationFn: (next: UsageLimits) => api(z.unknown(), "/v1/settings/usage-limits", { method: "PUT", body: next }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["usage-limits"] }),
+  });
+  const [team, setTeam] = useState({ id: "", tokens: "" });
+  const [model, setModel] = useState({ alias: "", tokens: "" });
+  const current = limits.data?.limits;
+  if (!current) return null;
+  const teamName = (id: string) => teams.data?.teams.find((entry) => entry.id === id)?.name ?? id;
+  const without = <T,>(record: Record<string, T>, key: string): Record<string, T> => Object.fromEntries(Object.entries(record).filter(([name]) => name !== key));
+  return (
+    <Card title="Daily limits" description="Token budgets that reset at midnight UTC, on top of the per-person limit set for the model gateway. Requests over a limit are refused with a message naming it.">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-2 text-sm">
+          <h3 className="font-medium">Per team (shared by its members)</h3>
+          {Object.entries(current.teams).map(([id, limit]) => (
+            <p key={id} className="flex items-center justify-between gap-2">{teamName(id)}: {limit.dailyTokens.toLocaleString()} tokens/day {canEdit ? <Button tone="danger" onClick={() => save.mutate({ ...current, teams: without(current.teams, id) })}>Remove</Button> : null}</p>
+          ))}
+          {canEdit ? (
+            <form className="flex flex-wrap gap-2" onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate({ ...current, teams: { ...current.teams, [team.id]: { dailyTokens: Number(team.tokens) } } }); setTeam({ id: "", tokens: "" }); }}>
+              <select className={inputClass} value={team.id} onChange={(event) => setTeam({ ...team, id: event.target.value })} required><option value="">Team…</option>{teams.data?.teams.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</select>
+              <input className={`${inputClass} w-36`} type="number" min={1} placeholder="Tokens per day" value={team.tokens} onChange={(event) => setTeam({ ...team, tokens: event.target.value })} required />
+              <Button type="submit" disabled={save.isPending}>Set</Button>
+            </form>
+          ) : null}
+        </div>
+        <div className="grid gap-2 text-sm">
+          <h3 className="font-medium">Per person, for one model</h3>
+          {Object.entries(current.models).map(([alias, limit]) => (
+            <p key={alias} className="flex items-center justify-between gap-2">{alias}: {limit.dailyTokensPerMember.toLocaleString()} tokens/person/day {canEdit ? <Button tone="danger" onClick={() => save.mutate({ ...current, models: without(current.models, alias) })}>Remove</Button> : null}</p>
+          ))}
+          {canEdit ? (
+            <form className="flex flex-wrap gap-2" onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate({ ...current, models: { ...current.models, [model.alias.trim()]: { dailyTokensPerMember: Number(model.tokens) } } }); setModel({ alias: "", tokens: "" }); }}>
+              <input className={`${inputClass} w-32`} placeholder="Model name" value={model.alias} onChange={(event) => setModel({ ...model, alias: event.target.value })} required />
+              <input className={`${inputClass} w-36`} type="number" min={1} placeholder="Tokens per day" value={model.tokens} onChange={(event) => setModel({ ...model, tokens: event.target.value })} required />
+              <Button type="submit" disabled={save.isPending}>Set</Button>
+            </form>
+          ) : null}
+        </div>
+      </div>
+      <ErrorText error={save.error ?? limits.error} />
+    </Card>
+  );
+}
+
+function MemberUsage({ days, period }: { days: number; period: ReactNode }) {
+  const usage = useQuery({ queryKey: ["usage", days], queryFn: () => api(z.object({ currency: z.string(), usage: z.array(usageSchema) }), `/v1/usage?days=${days}`) });
+  return (
+    <Card title="Usage by person" description="Counted by the model gateway inside your network. Nothing is sent anywhere else." actions={period}>
       {usage.data?.usage.length === 0 ? <Empty>No model calls in this period.</Empty> : (
         <table className="w-full text-left text-sm">
           <thead className="text-xs text-slate-500"><tr><th className="py-2">Person</th><th>Model</th><th className="text-right">Calls</th><th className="text-right">Failed</th><th className="text-right">Input tokens</th><th className="text-right">Output tokens</th></tr></thead>

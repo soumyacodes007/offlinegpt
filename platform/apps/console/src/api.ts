@@ -101,7 +101,12 @@ export const decisionSchema = z.object({
   cause: z.object({ type: z.string(), reason: z.string().optional(), target: z.string().optional(), baseline: z.string().optional() }),
 });
 
-export const usageSchema = z.object({ memberId: z.string(), email: z.string(), model: z.string(), calls: z.number(), failed: z.number(), promptTokens: z.number(), completionTokens: z.number() });
+export const teamUsageSchema = z.object({ teamId: z.string(), team: z.string(), model: z.string(), members: z.number(), calls: z.number(), promptTokens: z.number(), completionTokens: z.number(), cost: z.number().nullable() });
+export const usageLimitsSchema = z.object({
+  teams: z.record(z.string(), z.object({ dailyTokens: z.number() })),
+  models: z.record(z.string(), z.object({ dailyTokensPerMember: z.number() })),
+});
+export type UsageLimits = z.infer<typeof usageLimitsSchema>;
 export const auditSchema = z.object({ id: z.number(), at: z.string(), actor: z.string(), action: z.string(), details: z.record(z.string(), z.unknown()) });
 
 export function describeCause(cause: z.infer<typeof decisionSchema>["cause"]): string {
