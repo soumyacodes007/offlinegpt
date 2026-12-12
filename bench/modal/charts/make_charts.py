@@ -155,8 +155,13 @@ CHARTS: dict[str, Callable[[plt.Axes, Rows], None]] = {
     "e15_kill_replica": timeline,
     "e16_effort_routing": bars("policy", "accuracy", "accuracy (gpu-seconds in the JSON)"),
     "e17_router_accuracy": confusion,
+    "e18_main_vs_coder": bars("policy", "solved", "coding tasks solved (gpu-seconds in the JSON)"),
+    "e19_model_comparison": bars("role", "pass_2", "solved within two tries"),
     "e20_formats_quality": heatmap("task", "format", "score"),
-    "e21_ocr_quality": bars("quality", "accuracy", "1 - character error rate"),
+    "e21_ocr_quality": grouped("slice", "engine", "accuracy", "1 - character error rate"),
+    "e24_presidio": grouped("id_type", "dataset", "recall", "recall (precision in the JSON)"),
+    "e25_injection_detection": bars("model", "detection_rate", "injections caught"),
+    "e39_ingestion_ocr": bars("engine", "pages_per_minute", "pages / minute"),
     "e23_search": lines("k", "recall", "method", "k", "recall@k", log_x=True),
     "e31_filtered_retrieval": lines("allowed_share_percent", "p95_ms", "allowed_share_percent", "documents the user may see (%)", "p95 (ms)", log_x=True),
     "e40_embedding_batch": bars("batch_size", "chunks_per_second", "chunks / s"),
@@ -175,13 +180,15 @@ def main(run_dir: Path) -> None:
             continue
         result = json.loads(path.read_text())
         name = result["experiment"]
-        if result.get("skipped") or not result.get("rows") or name not in CHARTS:
+        # "e23_search_scifact" uses the "e23_search" chart.
+        draw = next((chart for key, chart in CHARTS.items() if name == key or name.startswith(f"{key}_")), None)
+        if result.get("skipped") or not result.get("rows") or draw is None:
             skipped.append(f"{name}: {result.get('skipped') or 'no rows or no chart'}")
             continue
         figure, ax = plt.subplots(figsize=(8, 4.8))
-        CHARTS[name](ax, result["rows"])
+        draw(ax, result["rows"])
         ax.set_title(result["title"], fontsize=11)
-        stamp = (f"{result.get('gpu')} | vLLM {manifest.get('vllm_image_version', '?')} | "
+        stamp = (f"{result.get('gpu')} | vLLM {manifest.get('packages', {}).get('vllm', '?')} | "
                  f"{result.get('model') or result.get('reranker') or ''}{' | DRY RUN' if result.get('dry') else ''}")
         figure.text(0.01, 0.01, stamp, fontsize=7, color="gray")
         figure.tight_layout(rect=(0, 0.03, 1, 1))
