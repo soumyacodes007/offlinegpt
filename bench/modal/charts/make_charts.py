@@ -166,6 +166,8 @@ CHARTS: dict[str, Callable[[plt.Axes, Rows], None]] = {
     "e31_filtered_retrieval": lines("allowed_share_percent", "p95_ms", "allowed_share_percent", "documents the user may see (%)", "p95 (ms)", log_x=True),
     "e40_embedding_batch": bars("batch_size", "chunks_per_second", "chunks / s"),
     "e44_rerank_depth": bars("depth", "recall_at_10", "recall@10 after reranking"),
+    "e45_rag_hindi": bars("measure", "value", "share of questions"),
+    "e46_rag_circulars": bars("measure", "value", "share of questions"),
     "s03_kv_survives_sleep": bars("setup", "ttft_after_wake_s", "time to first token after wake (s)"),
 }
 
