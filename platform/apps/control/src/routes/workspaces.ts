@@ -4,8 +4,8 @@ import type { Deps } from "../deps";
 import { getCookie } from "hono/cookie";
 import { access, fail, readJson, SESSION_COOKIE, type AppEnv } from "../http";
 import { resolveSession, type Member } from "../sessions";
-import { eq } from "drizzle-orm";
-import { teams } from "@offlinegpt-platform/db";
+import { desc, eq, max } from "drizzle-orm";
+import { members, teams, workspaceCheckpoints, workspaces } from "@offlinegpt-platform/db";
 import { membersOfTeams, readTeamPolicies, readWorkspacePolicy, workspacePolicySchema, writeTeamPolicy, writeWorkspacePolicy } from "../workspaces/policy";
 import { WORKSPACE_PORT, type WorkspaceService } from "../workspaces/service";
 
@@ -86,6 +86,19 @@ export function registerWorkspaceRoutes(app: Hono<AppEnv>, deps: Deps) {
     await audit(deps, c.get("member").id, "workspace.team_policy_removed", { teamId });
     if (deps.workspaces) await deps.workspaces.applyPolicy(await membersOfTeams(deps.db, [teamId]));
     return c.body(null, 204);
+  });
+
+  /** Every workspace with its state, when it was last used and its newest checkpoint, for spotting ones that aren't backed up. */
+  app.get("/v1/workspaces", access(deps, { permission: "people" }), async (c) => {
+    if (!service) return c.json({ workspaces: [] });
+    const latest = deps.db.select({ memberId: workspaceCheckpoints.memberId, at: max(workspaceCheckpoints.createdAt).as("at") }).from(workspaceCheckpoints).groupBy(workspaceCheckpoints.memberId).as("latest");
+    const rows = await deps.db
+      .select({ memberId: workspaces.memberId, email: members.email, name: members.name, active: members.active, status: workspaces.status, lastActiveAt: workspaces.lastActiveAt, lastCheckpointAt: latest.at })
+      .from(workspaces)
+      .innerJoin(members, eq(members.id, workspaces.memberId))
+      .leftJoin(latest, eq(latest.memberId, workspaces.memberId))
+      .orderBy(desc(workspaces.lastActiveAt));
+    return c.json({ workspaces: rows });
   });
 
   app.get("/v1/workspaces/:memberId/checkpoints", access(deps, { permission: "people" }), async (c) => {

@@ -107,6 +107,12 @@ export const usageLimitsSchema = z.object({
   models: z.record(z.string(), z.object({ dailyTokensPerMember: z.number() })),
 });
 export type UsageLimits = z.infer<typeof usageLimitsSchema>;
+export const workspaceRowSchema = z.object({ memberId: z.string(), email: z.string(), name: z.string(), active: z.boolean(), status: z.enum(["running", "stopped"]), lastActiveAt: z.string(), lastCheckpointAt: z.string().nullable() });
+export const usageLimitsSchema = z.object({
+  teams: z.record(z.string(), z.object({ dailyTokens: z.number() })),
+  models: z.record(z.string(), z.object({ dailyTokensPerMember: z.number() })),
+});
+export type UsageLimits = z.infer<typeof usageLimitsSchema>;
 export const auditSchema = z.object({ id: z.number(), at: z.string(), actor: z.string(), action: z.string(), details: z.record(z.string(), z.unknown()) });
 
 export function describeCause(cause: z.infer<typeof decisionSchema>["cause"]): string {

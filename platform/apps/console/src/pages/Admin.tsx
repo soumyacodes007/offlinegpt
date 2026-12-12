@@ -27,6 +27,12 @@ export function People({ me }: { me: Me }) {
       <Card title="People" description="People come from your directory (SCIM). Deactivate people there; they lose access at once." actions={
         <input className={inputClass} placeholder="Find by name, email or team" value={filter} onChange={(event) => setFilter(event.target.value)} />
       }>
+  const [filter, setFilter] = useState("");
+        {members.data && needle ? <p className="mb-2 text-xs text-slate-500">{shown.length} of {members.data.members.length} people</p> : null}
+  const needle = filter.trim().toLowerCase();
+      <Card title="People" description="People come from your directory (SCIM). Deactivate people there; they lose access at once." actions={
+        <input className={inputClass} placeholder="Find by name, email or team" value={filter} onChange={(event) => setFilter(event.target.value)} />
+            {shown.map((member) => (
   return (
         {members.data && needle ? <p className="mb-2 text-xs text-slate-500">{shown.length} of {members.data.members.length} people</p> : null}
     <div className="grid gap-5">
@@ -51,6 +57,7 @@ export function People({ me }: { me: Me }) {
                   ) : member.role}
                 </td>
                 <td>
+      <Workspaces canLook={me.permissions.includes("audit")} />
                   {member.role !== "member" ? <span className="text-xs text-slate-500">All</span> : me.role === "owner" ? (
                     <select className={inputClass} value={member.customRoleId ?? ""} onChange={(event) => setCustomRole.mutate({ id: member.id, customRoleId: event.target.value || null })}>
                       <option value="">None</option>
@@ -88,17 +95,20 @@ function DocumentSections({ id }: { id: string }) {
       {detail.data?.sections.map((section) => (
         <div key={section.id} className="rounded-lg border border-slate-200 p-3 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-medium">{section.heading} <span className="font-mono text-xs text-slate-400">{section.resourceId}</span></p>
-            <select className={inputClass} value={section.sensitivity} onChange={(event) => label.mutate({ sectionId: section.id, sensitivity: event.target.value })}>
-              <option value="ordinary">Ordinary</option><option value="sensitive">Sensitive (reads are logged)</option><option value="restricted">Restricted (needs its own rule)</option>
-            </select>
-          </div>
-          <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-slate-600">{section.body}</p>
 const FILE_FORMATS = ["pdf", "docx", "xlsx", "pptx", "eml"] as const;
 type FileFormat = (typeof FILE_FORMATS)[number];
 
+            <p className="font-medium">{section.heading} <span className="font-mono text-xs text-slate-400">{section.resourceId}</span></p>
+            <select className={inputClass} value={section.sensitivity} onChange={(event) => label.mutate({ sectionId: section.id, sensitivity: event.target.value })}>
+              <option value="ordinary">Ordinary</option><option value="sensitive">Sensitive (reads are logged)</option><option value="restricted">Restricted (needs its own rule)</option>
+  const [form, setForm] = useState({ path: "", title: "", content: "", everyone: true, supersedes: "" });
+  const [file, setFile] = useState<{ name: string; format: FileFormat; base64: string } | null>(null);
+          <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-slate-600">{section.body}</p>
+const FILE_FORMATS = ["pdf", "docx", "xlsx", "pptx", "eml"] as const;
+type FileFormat = (typeof FILE_FORMATS)[number];
+    mutationFn: () => api(z.unknown(), "/v1/knowledge/documents", { method: "POST", body: { path: form.path, title: form.title, ...(file ? { file: { format: file.format, base64: file.base64 } } : { content: form.content }), audience: form.everyone ? [{ type: "role", id: "member" }, { type: "role", id: "admin" }, { type: "role", id: "owner" }] : [], supersedes: form.supersedes.split(/[\s,]+/).filter(Boolean) } }),
         </div>
-      ))}
+      setForm({ path: "", title: "", content: "", everyone: true, supersedes: "" });
     </div>
   const [form, setForm] = useState({ path: "", title: "", content: "", everyone: true, supersedes: "" });
   const [file, setFile] = useState<{ name: string; format: FileFormat; base64: string } | null>(null);
@@ -110,9 +120,9 @@ const FILE_FORMATS = ["pdf", "docx", "xlsx", "pptx", "eml"] as const;
       setForm({ path: "", title: "", content: "", everyone: true, supersedes: "" });
 
   const [form, setForm] = useState({ path: "", title: "", content: "", everyone: true, supersedes: "" });
-  const [file, setFile] = useState<{ name: string; format: FileFormat; base64: string } | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
-  const [form, setForm] = useState({ path: "", title: "", content: "", everyone: true, supersedes: "" });
+    const format = FILE_FORMATS.find((candidate) => candidate === picked.name.split(".").pop()?.toLowerCase());
+    if (format) {
+      setFile({ name: picked.name, format, base64: await fileToBase64(picked) });
   const [file, setFile] = useState<{ name: string; format: FileFormat; base64: string } | null>(null);
     mutationFn: () => api(z.unknown(), "/v1/knowledge/documents", { method: "POST", body: { path: form.path, title: form.title, ...(file ? { file: { format: file.format, base64: file.base64 } } : { content: form.content }), audience: form.everyone ? [{ type: "role", id: "member" }, { type: "role", id: "admin" }, { type: "role", id: "owner" }] : [], supersedes: form.supersedes.split(/[\s,]+/).filter(Boolean) } }),
   const documents = useQuery({ queryKey: ["documents"], queryFn: async () => ({ documents: await apiAll(z.object({ documents: z.array(documentSchema), next: z.string().nullable() }), "/v1/knowledge/documents", (page) => page.documents) }) });
@@ -122,14 +132,15 @@ const FILE_FORMATS = ["pdf", "docx", "xlsx", "pptx", "eml"] as const;
     const format = FILE_FORMATS.find((candidate) => candidate === picked.name.split(".").pop()?.toLowerCase());
     if (format) {
       setFile({ name: picked.name, format, base64: await fileToBase64(picked) });
-    },
+      <Card title="Add a document" description="PDF (scans are read by OCR), Word, Excel, PowerPoint, email, Markdown or plain text. Documents are private until you choose who can read them; add more readers with rules on the Access page.">
   });
   const remove = useMutation({
     mutationFn: (id: string) => api(z.unknown(), `/v1/knowledge/documents/${id}`, { method: "DELETE" }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["documents"] }),
   });
-    const format = FILE_FORMATS.find((candidate) => candidate === picked.name.split(".").pop()?.toLowerCase());
+          <Field label="File" hint="PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), email (.eml), Markdown or text."><input type="file" accept=".pdf,.docx,.xlsx,.pptx,.eml,.md,.txt,text/markdown,text/plain" onChange={(event) => void readFile(event.target.files?.[0])} /></Field>
     if (format) {
+          <Field label="Replaces" hint="Optional: paths of documents this one supersedes, e.g. the old circular. Search will show this one first."><input className={inputClass} value={form.supersedes} onChange={(event) => setForm({ ...form, supersedes: event.target.value })} placeholder="circulars/ta-2024" /></Field>
       setFile({ name: picked.name, format, base64: await fileToBase64(picked) });
       <Card title="Add a document" description="PDF (scans are read by OCR), Word, Excel, PowerPoint, email, Markdown or plain text. Documents are private until you choose who can read them; add more readers with rules on the Access page.">
     if (format) {
@@ -161,13 +172,97 @@ const FILE_FORMATS = ["pdf", "docx", "xlsx", "pptx", "eml"] as const;
       <Card title="Documents" actions={
         <div className="flex items-center gap-2">
           {reindex.data ? <span className="text-xs text-slate-500">{reindex.data.embedded} sections indexed</span> : null}
-          <ErrorText error={reindex.error} />
+export function Usage({ me }: { me: Me }) {
           <Button onClick={() => reindex.mutate()} disabled={reindex.isPending}>Index for meaning-based search</Button>
-        </div>
+  const period = <select className={inputClass} value={days} onChange={(event) => setDays(Number(event.target.value))}><option value={1}>Today</option><option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option></select>;
       }>
-        {documents.data?.documents.length === 0 ? <Empty>No documents yet.</Empty> : null}
-        <div className="grid gap-2">
-          {documents.data?.documents.map((document) => (
+    <div className="grid gap-5">
+      <TeamUsage days={days} period={period} />
+      <MemberUsage days={days} period={period} />
+      <UsageLimitsCard canEdit={me.permissions.includes("access")} />
+    </div>
+  );
+}
+function TeamUsage({ days, period }: { days: number; period: ReactNode }) {
+  const usage = useQuery({ queryKey: ["team-usage", days], queryFn: () => api(z.object({ currency: z.string(), usage: z.array(teamUsageSchema) }), `/v1/usage/teams?days=${days}`) });
+  const csv = () => {
+    const rows = [["Team", "Model", "People", "Calls", "Input tokens", "Output tokens", `Cost (${usage.data?.currency ?? ""})`], ...(usage.data?.usage ?? []).map((row) => [row.team, row.model, row.members, row.calls, row.promptTokens, row.completionTokens, row.cost ?? ""].map(String))];
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([rows.map((row) => row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(",")).join("\n")], { type: "text/csv" }));
+    link.download = `usage-by-team-${days}-days.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+  return (
+    <Card title="Usage by team" description="For charging model use back to departments. Someone in two teams counts for both." actions={<div className="flex items-center gap-3"><Button tone="secondary" onClick={csv} disabled={!usage.data?.usage.length}>Download CSV</Button>{period}</div>}>
+      <ErrorText error={usage.error} />
+      {usage.data?.usage.length === 0 ? <Empty>No team used a model in this period.</Empty> : (
+        <table className="w-full text-left text-sm">
+          <thead className="text-xs text-slate-500"><tr><th className="py-2">Team</th><th>Model</th><th className="text-right">People</th><th className="text-right">Calls</th><th className="text-right">Input tokens</th><th className="text-right">Output tokens</th><th className="text-right">Cost</th></tr></thead>
+          <tbody>{usage.data?.usage.map((row) => (
+            <tr key={`${row.teamId}-${row.model}`} className="border-t border-slate-100">
+              <td className="py-2">{row.team}</td><td>{row.model}</td><td className="text-right tabular-nums">{row.members}</td><td className="text-right tabular-nums">{row.calls}</td><td className="text-right tabular-nums">{row.promptTokens.toLocaleString()}</td><td className="text-right tabular-nums">{row.completionTokens.toLocaleString()}</td><td className="text-right tabular-nums">{money(row.cost, usage.data.currency)}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      )}
+    </Card>
+  );
+}
+
+function UsageLimitsCard({ canEdit }: { canEdit: boolean }) {
+  const queryClient = useQueryClient();
+  const teams = useQuery({ queryKey: ["teams"], queryFn: () => api(z.object({ teams: z.array(teamSchema) }), "/v1/teams") });
+  const limits = useQuery({ queryKey: ["usage-limits"], queryFn: () => api(z.object({ limits: usageLimitsSchema }), "/v1/settings/usage-limits") });
+  const save = useMutation({
+    mutationFn: (next: UsageLimits) => api(z.unknown(), "/v1/settings/usage-limits", { method: "PUT", body: next }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["usage-limits"] }),
+  });
+  const [team, setTeam] = useState({ id: "", tokens: "" });
+  const [model, setModel] = useState({ alias: "", tokens: "" });
+  const current = limits.data?.limits;
+  if (!current) return null;
+  const teamName = (id: string) => teams.data?.teams.find((entry) => entry.id === id)?.name ?? id;
+  const without = <T,>(record: Record<string, T>, key: string): Record<string, T> => Object.fromEntries(Object.entries(record).filter(([name]) => name !== key));
+  return (
+    <Card title="Daily limits" description="Token budgets that reset at midnight UTC, on top of the per-person limit set for the model gateway. Requests over a limit are refused with a message naming it.">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-2 text-sm">
+          <h3 className="font-medium">Per team (shared by its members)</h3>
+          {Object.entries(current.teams).map(([id, limit]) => (
+            <p key={id} className="flex items-center justify-between gap-2">{teamName(id)}: {limit.dailyTokens.toLocaleString()} tokens/day {canEdit ? <Button tone="danger" onClick={() => save.mutate({ ...current, teams: without(current.teams, id) })}>Remove</Button> : null}</p>
+          ))}
+          {canEdit ? (
+            <form className="flex flex-wrap gap-2" onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate({ ...current, teams: { ...current.teams, [team.id]: { dailyTokens: Number(team.tokens) } } }); setTeam({ id: "", tokens: "" }); }}>
+              <select className={inputClass} value={team.id} onChange={(event) => setTeam({ ...team, id: event.target.value })} required><option value="">Team…</option>{teams.data?.teams.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</select>
+              <input className={`${inputClass} w-36`} type="number" min={1} placeholder="Tokens per day" value={team.tokens} onChange={(event) => setTeam({ ...team, tokens: event.target.value })} required />
+              <Button type="submit" disabled={save.isPending}>Set</Button>
+            </form>
+          ) : null}
+        </div>
+        <div className="grid gap-2 text-sm">
+          <h3 className="font-medium">Per person, for one model</h3>
+          {Object.entries(current.models).map(([alias, limit]) => (
+            <p key={alias} className="flex items-center justify-between gap-2">{alias}: {limit.dailyTokensPerMember.toLocaleString()} tokens/person/day {canEdit ? <Button tone="danger" onClick={() => save.mutate({ ...current, models: without(current.models, alias) })}>Remove</Button> : null}</p>
+          ))}
+          {canEdit ? (
+            <form className="flex flex-wrap gap-2" onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate({ ...current, models: { ...current.models, [model.alias.trim()]: { dailyTokensPerMember: Number(model.tokens) } } }); setModel({ alias: "", tokens: "" }); }}>
+              <input className={`${inputClass} w-32`} placeholder="Model name" value={model.alias} onChange={(event) => setModel({ ...model, alias: event.target.value })} required />
+              <input className={`${inputClass} w-36`} type="number" min={1} placeholder="Tokens per day" value={model.tokens} onChange={(event) => setModel({ ...model, tokens: event.target.value })} required />
+              <Button type="submit" disabled={save.isPending}>Set</Button>
+            </form>
+          ) : null}
+        </div>
+      </div>
+      <ErrorText error={save.error ?? limits.error} />
+    </Card>
+  );
+}
+
+function MemberUsage({ days, period }: { days: number; period: ReactNode }) {
+  const usage = useQuery({ queryKey: ["usage", days], queryFn: () => api(z.object({ currency: z.string(), usage: z.array(usageSchema) }), `/v1/usage?days=${days}`) });
+  return (
+    <Card title="Usage by person" description="Counted by the model gateway inside your network. Nothing is sent anywhere else." actions={period}>
             <div key={document.id} className="rounded-lg border border-slate-200 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <div><p className="font-medium">{document.title}</p><p className="font-mono text-xs text-slate-500">{document.path} · {document.sections} sections</p></div>
@@ -375,6 +470,36 @@ function Connections() {
       const { headerName, headerValue, ...rest } = form;
       return api(z.unknown(), "/v1/library/connections", { method: "POST", body: headerValue ? { ...rest, header: { name: headerName, value: headerValue } } : rest });
     },
+/** Every workspace, flagging ones not backed up for over two days. */
+function Workspaces({ canLook }: { canLook: boolean }) {
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState<string | null>(null);
+  const rows = useQuery({ queryKey: ["workspaces"], queryFn: () => api(z.object({ workspaces: z.array(workspaceRowSchema) }), "/v1/workspaces") });
+  const restore = useMutation({
+    mutationFn: (memberId: string) => api(z.unknown(), `/v1/workspaces/${encodeURIComponent(memberId)}/restore`, { method: "POST" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["workspaces"] }),
+  });
+  if (!rows.data?.workspaces.length) return null;
+  const stale = (value: string | null) => !value || Date.now() - new Date(value).getTime() > 2 * 24 * 60 * 60 * 1000;
+  return (
+    <Card title="Workspaces" description="Each person's workspace, when it was last used and its newest backup. Restore puts a person's files back as they were at that backup.">
+      <ErrorText error={restore.error} />
+      <table className="w-full text-left text-sm">
+        <thead className="text-xs text-slate-500"><tr><th className="py-2">Person</th><th>State</th><th>Last used</th><th>Newest backup</th><th /></tr></thead>
+        <tbody>{rows.data.workspaces.map((row) => [
+          <tr key={row.memberId} className="border-t border-slate-100">
+            <td className="py-2"><p className="font-medium">{row.name}</p><p className="text-xs text-slate-500">{row.email}{row.active ? "" : " · left"}</p></td>
+            <td><Badge tone={row.status === "running" ? "green" : "slate"}>{row.status === "running" ? "Running" : "Stopped"}</Badge></td>
+            <td className="text-xs">{formatDate(row.lastActiveAt)}</td>
+            <td className="text-xs">{stale(row.lastCheckpointAt) ? <Badge tone="amber">{row.lastCheckpointAt ? formatDate(row.lastCheckpointAt) : "None yet"}</Badge> : formatDate(row.lastCheckpointAt)}</td>
+            <td className="text-right"><span className="flex justify-end gap-2">{canLook ? <Button tone="secondary" onClick={() => setOpen(open === row.memberId ? null : row.memberId)}>{open === row.memberId ? "Close" : "Look inside"}</Button> : null}{row.lastCheckpointAt ? <Button tone="secondary" disabled={restore.isPending} onClick={() => { if (window.confirm(`Put ${row.name}'s files back as they were at ${formatDate(row.lastCheckpointAt)}? Changes since then are lost.`)) restore.mutate(row.memberId); }}>Restore</Button> : null}</span></td>
+          </tr>,
+        ])}</tbody>
+      </table>
+    </Card>
+  );
+}
+
     onSuccess: async () => {
       setForm(EMPTY_CONNECTION);
       await queryClient.invalidateQueries({ queryKey: ["connections"] });
