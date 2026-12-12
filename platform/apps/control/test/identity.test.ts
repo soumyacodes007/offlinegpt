@@ -217,6 +217,20 @@ test("empty settings count as unset, as compose passes them", async () => {
 });
 
 describe("the sign-in page", () => {
+  test("knows the organization, its helpdesk, the sign-in method and whether setup is needed, before anyone signs in", async () => {
+    expect(await json(await h.call("GET", "/auth/info"))).toEqual({ organization: null, helpdesk: null, notice: null, sso: "oidc", needsSetup: true });
+    const owner = await h.setupOwner();
+    const branding = { organization: "Example Ministry", helpdesk: "IT desk, ext. 4400", notice: "For official use only." };
+    expect((await h.call("PUT", "/v1/settings/branding", { token: owner, body: branding })).status).toBe(200);
+    expect(await json(await h.call("GET", "/auth/info"))).toEqual({ ...branding, sso: "oidc", needsSetup: false });
+
+    // Admins can read it; only owners change it.
+    const scim = await scimToken(owner);
+    await scimUser(scim, "ada@example.test", "Ada");
+    const ada = sessionFrom(await h.oidcSignIn({ sub: "idp-ada", email: "ada@example.test", name: "Ada" }));
+    expect((await h.call("PUT", "/v1/settings/branding", { token: ada, body: branding })).status).toBe(403);
+  });
+
   test("a wrong clock on either side gets its own screen instead of a generic failure", async () => {
     const skewed = await createHarness({ idpClockSkewMs: -10 * 60 * 1000 });
     try {

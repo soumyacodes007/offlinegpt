@@ -14,6 +14,7 @@ import { registerOidcRoutes } from "./routes/oidc";
 import { registerSamlRoutes } from "./routes/saml";
 import { registerSsoRoutes } from "./routes/sso";
 import { registerJoiningRoutes } from "./routes/joining";
+import { registerSignInRoutes } from "./routes/signin";
 import { registerPeopleRoutes } from "./routes/people";
 import { registerRequestRoutes } from "./routes/requests";
 import { registerRuleRoutes } from "./routes/rules";
@@ -30,6 +31,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   registerSamlRoutes(app, deps);
   registerSsoRoutes(app, deps);
   registerJoiningRoutes(app, deps);
+  registerSignInRoutes(app, deps);
   registerScimRoutes(app, deps);
   registerRuleRoutes(app, deps);
   registerRequestRoutes(app, deps);
