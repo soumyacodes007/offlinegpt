@@ -7,7 +7,7 @@ import type { OidcConfig } from "../config";
 import { randomToken, safeEqual } from "../crypto";
 import type { Deps } from "../deps";
 import { access, fail, type AppEnv } from "../http";
-import { backToSignIn, completeSsoSignIn } from "./sso";
+import { backToSignIn, completeSsoSignIn, safeReturnTo } from "./sso";
 
 const FLOW_COOKIE = "ogp_oidc";
 const FLOW_MS = 10 * 60 * 1000;
@@ -20,7 +20,7 @@ const discoverySchema = z.object({
 });
 type Discovery = z.infer<typeof discoverySchema>;
 
-const flowSchema = z.object({ state: z.string(), nonce: z.string(), verifier: z.string() });
+const flowSchema = z.object({ state: z.string(), nonce: z.string(), verifier: z.string(), returnTo: z.string().default("/") });
 const tokenResponseSchema = z.object({ id_token: z.string() });
 const claimsSchema = z.object({
   sub: z.string(),
@@ -77,7 +77,7 @@ export function registerOidcRoutes(app: Hono<AppEnv>, deps: Deps) {
     const loaded = await provider(oidc).catch(() => null);
     if (!loaded) return backToSignIn(deps, c, "auth.oidc.failed", "idp_down", { step: "discovery" });
     const { discovery } = loaded;
-    const flow = { state: randomToken(16), nonce: randomToken(16), verifier: randomToken(32) };
+    const flow = { state: randomToken(16), nonce: randomToken(16), verifier: randomToken(32), returnTo: safeReturnTo(c.req.query("returnTo")) };
     setCookie(c, FLOW_COOKIE, JSON.stringify(flow), {
       httpOnly: true,
       sameSite: "Lax",
@@ -95,6 +95,8 @@ export function registerOidcRoutes(app: Hono<AppEnv>, deps: Deps) {
       nonce: flow.nonce,
       code_challenge: createHash("sha256").update(flow.verifier).digest("base64url"),
       code_challenge_method: "S256",
+      // "Use a different account" on the no-access screen.
+      ...(c.req.query("prompt") === "select_account" ? { prompt: "select_account" } : {}),
     }).toString();
     return c.redirect(url.toString(), 302);
   });
@@ -137,6 +139,6 @@ export function registerOidcRoutes(app: Hono<AppEnv>, deps: Deps) {
     const claims = claimsSchema.safeParse(verified.payload);
     if (!claims.success || !safeEqual(claims.data.nonce, flow.data.nonce)) return backToSignIn(deps, c, "auth.oidc.failed", "idp_error", { step: "claims" });
 
-    return completeSsoSignIn(deps, c, "oidc", { ids: [claims.data.oid, claims.data.sub].filter((value): value is string => Boolean(value)), email: emailClaim(claims.data), name: claims.data.name ?? null }, oidc.jit);
+    return completeSsoSignIn(deps, c, "oidc", { ids: [claims.data.oid, claims.data.sub].filter((value): value is string => Boolean(value)), email: emailClaim(claims.data), name: claims.data.name ?? null }, oidc.jit, flow.data.returnTo);
   });
 }

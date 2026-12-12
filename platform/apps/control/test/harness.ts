@@ -135,6 +135,8 @@ export async function createHarness(options: HarnessOptions = {}) {
     call,
     setupOwner,
     oidcSignIn,
+    /** The mock identity provider, for tests that drive a sign-in step by step. */
+    idp: { idpAs: (user: IdpUser) => idp.as(user), idpAuthorize: (url: string) => idp.authorize(url) },
     advance(ms: number) {
       now = new Date(now.getTime() + ms);
     },

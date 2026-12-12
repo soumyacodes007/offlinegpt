@@ -246,4 +246,26 @@ describe("the sign-in page", () => {
     const denied = await h.call("GET", "/auth/oidc/callback?error=access_denied&error_description=User%20not%20assigned");
     expect(denied.headers.get("location")).toContain("?signin=idp_denied&ref=SI-");
 
+    const start = await h.call("GET", "/auth/sso/start?prompt=select_account&returnTo=%2F%23usage");
+    const oidcStart = await h.call("GET", start.headers.get("location") ?? "");
+    const authorize = new URL(oidcStart.headers.get("location") ?? "");
+    expect(authorize.searchParams.get("prompt")).toBe("select_account");
+    const scim = await scimToken(owner);
+    await scimUser(scim, "ada@example.test", "Ada");
+    // The harness signs in from a plain start, so check returnTo by replaying this flow's cookie.
+    const flowCookie = (oidcStart.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+    const { idpAs, idpAuthorize } = h.idp;
+    idpAs({ sub: "idp-ada", email: "ada@example.test", name: "Ada" });
+    const back = await h.call("GET", `/auth/oidc/callback?${idpAuthorize(authorize.toString())}`, { cookie: flowCookie });
+    expect(back.headers.get("location")).toBe("http://control.example.test/#usage");
+
+    // Only paths on this site.
+    const offsite = await h.call("GET", "/auth/oidc/start?returnTo=%2F%2Fevil.example.test");
+    expect(offsite.headers.get("set-cookie") ?? "").toContain(encodeURIComponent('"returnTo":"/"'));
+    for (const sneaky of ["/%09/evil.example.test", "/%5C%5Cevil.example.test", "/%0A/evil.example.test"]) {
+      const response = await h.call("GET", `/auth/oidc/start?returnTo=${sneaky}`);
+      expect(response.headers.get("set-cookie") ?? "").toContain(encodeURIComponent('"returnTo":"/"'));
+    }
+  });
+
 });

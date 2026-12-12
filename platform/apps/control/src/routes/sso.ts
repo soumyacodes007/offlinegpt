@@ -22,7 +22,7 @@ export type SsoIdentity = {
  * success. A refused person goes back to the sign-in page with a reason and a
  * reference code, and an unknown one may ask an admin for access from there.
  */
-export async function completeSsoSignIn(deps: Deps, c: Context<AppEnv>, method: "oidc" | "saml", identity: SsoIdentity, jit: boolean): Promise<Response> {
+export async function completeSsoSignIn(deps: Deps, c: Context<AppEnv>, method: "oidc" | "saml", identity: SsoIdentity, jit: boolean, returnTo = "/"): Promise<Response> {
   const ids = identity.ids.filter(Boolean);
   const [byId] = ids.length ? await deps.db.select().from(members).where(or(...ids.map((id) => eq(members.externalId, id)))).limit(1) : [];
   const [byEmail] = byId || !identity.email ? [] : await deps.db.select().from(members).where(eq(members.email, identity.email)).limit(1);
@@ -44,11 +44,20 @@ export async function completeSsoSignIn(deps: Deps, c: Context<AppEnv>, method: 
   }
   await audit(deps, member.id, `auth.${method}.signed_in`);
   await signIn(deps, c, member.id);
-  return c.redirect(new URL("/", deps.config.publicUrl).toString(), 302);
+  return c.redirect(new URL(safeReturnTo(returnTo), deps.config.publicUrl).toString(), 302);
 }
 
 /** What the sign-in page tells the person; each has its own screen. */
 export type SignInProblem = "unknown" | "inactive" | "no_email" | "expired" | "clock" | "idp_error" | "idp_down" | "idp_denied";
+
+/**
+ * Only a path on this site, so a crafted link can't send people elsewhere after
+ * sign-in. Browsers drop tabs and newlines and read a backslash as a slash, so
+ * "/<tab>/evil" or "/\\evil" would become another site: refuse any of those.
+ */
+export function safeReturnTo(value: string | undefined | null): string {
+  return value && /^\/(?!\/)[^\\\s\u0000-\u001f\u007f]*$/.test(value) ? value : "/";
+}
 
 /**
  * Send the browser back to the sign-in page with what went wrong and a short code
@@ -62,7 +71,9 @@ export async function backToSignIn(deps: Deps, c: Context, action: string, reaso
 /** One sign-in button for the console, whichever single sign-on method this deployment uses. */
 export function registerSsoRoutes(app: Hono<AppEnv>, deps: Deps) {
   app.get("/auth/sso/start", access(deps, "public"), (c) => {
-    if (deps.config.oidc) return c.redirect("/auth/oidc/start", 302);
+    // Keep returnTo and prompt for the method's own start.
+    const query = new URL(c.req.url).search;
+    if (deps.config.oidc) return c.redirect(`/auth/oidc/start${query}`, 302);
     if (deps.config.saml) return c.redirect("/auth/saml/start", 302);
     fail(404, "sso_not_configured", "Single sign-on is not set up. Ask your IT admin.");
   });
