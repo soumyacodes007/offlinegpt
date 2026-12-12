@@ -23,6 +23,12 @@ Behaviour specs: [`docs/platform-spec/`](../docs/platform-spec/). Plan:
 
 ## Run it
 
+On a server without internet, use the one-click install instead: make a bundle
+with `packaging/platform/bundle.sh` on a machine with internet, then run
+`sudo ./install.sh` from the bundle on the server
+([docs/platform-spec/one-click-install.md](../docs/platform-spec/one-click-install.md)).
+To run it from this repository:
+
 ```bash
 cp packaging/platform/.env.example packaging/platform/.env      # fill it in
 docker compose -f packaging/platform/docker-compose.yml --env-file packaging/platform/.env --profile build build
