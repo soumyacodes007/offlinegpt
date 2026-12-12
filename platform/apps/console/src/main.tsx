@@ -5,6 +5,7 @@ import { api, ApiError, empty, meSchema, type Me } from "./api";
 import { Access } from "./pages/Access";
 import { Audit, Knowledge, Library, People, Usage } from "./pages/Admin";
 import { Home } from "./pages/Home";
+import { Models } from "./pages/Models";
 import { SignIn } from "./pages/SignIn";
 import "./styles.css";
 
@@ -16,6 +17,7 @@ const PAGES = [
   { id: "knowledge", label: "Knowledge", needs: ["knowledge"] },
   { id: "library", label: "Library", needs: ["library"] },
   { id: "usage", label: "Usage", needs: ["usage"] },
+  { id: "models", label: "Models", needs: ["usage"] },
   { id: "audit", label: "Audit log", needs: ["audit"] },
 ] as const;
 type PageId = (typeof PAGES)[number]["id"];
@@ -55,6 +57,7 @@ function Shell({ me }: { me: Me }) {
         {current === "knowledge" ? <Knowledge /> : null}
         {current === "library" ? <Library /> : null}
         {current === "usage" ? <Usage me={me} /> : null}
+        {current === "models" ? <Models /> : null}
         {current === "audit" ? <Audit /> : null}
       </main>
     </div>
