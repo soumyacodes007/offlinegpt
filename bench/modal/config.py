@@ -133,11 +133,11 @@ LANE_GPU = {
     "a": "H100",
     "b": "H100",
     "c": "H100",
-    "d": "L40S",
+    "d": "H100",  # Inkling 2 Mini as the coder needs about 30 GB with its KV cache, beside two other models
     "e": "L4:3",
     "f": "H100:2",
     "g": "L40S",
     "h": None,  # CPU only
 }
-DRY_GPU = {"a": "L40S", "b": "L40S", "c": "L40S", "d": "L40S", "e": "L4:3", "f": "L40S:2", "g": "L40S", "h": None}
+DRY_GPU = {"a": "L40S", "b": "L40S", "c": "L40S", "d": "H100", "e": "L4:3", "f": "L40S:2", "g": "L40S", "h": None}
 LANE_MINUTES = {"a": 60, "b": 55, "c": 55, "d": 70, "e": 55, "f": 25, "g": 70, "h": 40}
