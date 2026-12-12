@@ -6,6 +6,7 @@ import { newId } from "../crypto";
 import type { Deps } from "../deps";
 import { access, fail, type AppEnv } from "../http";
 import { signIn } from "./auth";
+import { acceptInvite } from "./joining";
 
 export type SsoIdentity = {
   /** Identity provider IDs for this person, most specific first; the first is stored for new members. */
@@ -25,6 +26,7 @@ export async function completeSsoSignIn(deps: Deps, c: Context<AppEnv>, method: 
   const [byEmail] = byId || !identity.email ? [] : await deps.db.select().from(members).where(eq(members.email, identity.email)).limit(1);
   let member = byId ?? byEmail;
 
+  if (!member) member = (await acceptInvite(deps, identity, method)) ?? undefined;
   const [firstId] = ids;
   if (!member && jit && identity.email && firstId) {
     const id = newId("mem");
