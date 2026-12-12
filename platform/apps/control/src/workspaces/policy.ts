@@ -11,6 +11,8 @@ export const workspacePolicySchema = z.object({
   commands: z.enum(["allow", "deny"]),
   /** Command patterns that are never allowed, e.g. `curl *`. */
   blockedCommands: z.array(z.string().trim().min(1).max(500)).max(100),
+  /** Command patterns that run only after the member approves them in the chat. Rules saved before this existed have none. */
+  approvalCommands: z.array(z.string().trim().min(1).max(500)).max(100).default([]),
   /** When set, the browser may only open these origins; web fetch and search are off. */
   browserOrigins: z.array(
     z.url({ protocol: /^https?$/ }).max(2048)
@@ -25,7 +27,7 @@ export const workspacePolicySchema = z.object({
 export type WorkspacePolicy = z.infer<typeof workspacePolicySchema>;
 
 /** Nothing restricted until an admin says otherwise. */
-export const OPEN_POLICY: WorkspacePolicy = { commands: "allow", blockedCommands: [], browserOrigins: null, blockBrowserUploads: false };
+export const OPEN_POLICY: WorkspacePolicy = { commands: "allow", blockedCommands: [], approvalCommands: [], browserOrigins: null, blockBrowserUploads: false };
 
 const KEY = "workspace.policy";
 
@@ -74,6 +76,7 @@ export function combinePolicies(policies: WorkspacePolicy[]): WorkspacePolicy {
   return {
     commands: policies.some((policy) => policy.commands === "deny") ? "deny" : "allow",
     blockedCommands: [...new Set(policies.flatMap((policy) => policy.blockedCommands))],
+    approvalCommands: [...new Set(policies.flatMap((policy) => policy.approvalCommands))],
     browserOrigins,
     blockBrowserUploads: policies.some((policy) => policy.blockBrowserUploads),
   };
@@ -106,12 +109,13 @@ export function refreshMemberRules(workspaces: { applyPolicy(memberIds?: string[
 
 /** The managed-policy document the workspace server accepts, or null to clear it. */
 export function managedPolicyOf(policy: WorkspacePolicy) {
-  const open = policy.commands === "allow" && !policy.blockedCommands.length && policy.browserOrigins === null && !policy.blockBrowserUploads;
+  const open = policy.commands === "allow" && !policy.blockedCommands.length && !policy.approvalCommands.length && policy.browserOrigins === null && !policy.blockBrowserUploads;
   if (open) return null;
   return {
     execution: {
       commands: policy.commands,
       blockedCommands: policy.blockedCommands,
+      approvalCommands: policy.approvalCommands,
       ...(policy.browserOrigins ? { browserOrigins: policy.browserOrigins } : {}),
       blockBrowserUploads: policy.blockBrowserUploads,
     },
