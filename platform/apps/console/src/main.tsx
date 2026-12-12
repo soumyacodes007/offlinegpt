@@ -7,7 +7,7 @@ import { Audit, Knowledge, Library, People, Usage } from "./pages/Admin";
 import { Home } from "./pages/Home";
 import { Models } from "./pages/Models";
 import { Errors } from "./pages/Errors";
-import { Settings } from "./pages/Settings";
+import { Settings, SetupChecklist } from "./pages/Settings";
 import { SignIn } from "./pages/SignIn";
 import "./styles.css";
 
@@ -56,6 +56,7 @@ function Shell({ me }: { me: Me }) {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">
+        {current === "home" && me.role !== "member" ? <div className="mb-5"><SetupChecklist go={(id) => { const target = visible.find((item) => item.id === id); if (target) go(target.id); }} /></div> : null}
         {current === "home" ? <Home me={me} /> : null}
         {current === "access" ? <Access me={me} /> : null}
         {current === "people" ? <People me={me} /> : null}

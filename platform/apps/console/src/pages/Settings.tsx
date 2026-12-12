@@ -15,6 +15,7 @@ const healthSchema = z.object({
   refusedLastDay: z.number(),
   recentRefusals: z.array(z.object({ at: z.string(), action: z.string(), reason: z.string().nullable(), ref: z.string().nullable(), email: z.string().nullable() })),
 });
+const checklistSchema = z.object({ steps: z.array(z.object({ id: z.string(), title: z.string(), done: z.boolean(), hint: z.string(), page: z.string() })), done: z.number(), total: z.number() });
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -92,3 +93,20 @@ export function Settings({ me }: { me: Me }) {
   );
 }
 
+/** For admins until everything is done: what is left before people sign in. */
+export function SetupChecklist({ go }: { go: (page: string) => void }) {
+  const checklist = useQuery({ queryKey: ["setup-checklist"], queryFn: () => api(checklistSchema, "/v1/setup-checklist") });
+  if (!checklist.data || checklist.data.done === checklist.data.total) return null;
+  return (
+    <Card title={`Finish setting up · ${checklist.data.done} of ${checklist.data.total}`} description="Each step can be changed later.">
+      <ol className="grid gap-2 text-sm">
+        {checklist.data.steps.map((step) => (
+          <li key={step.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2">
+            <span><span className="font-medium">{step.title}</span><span className="block text-xs text-slate-500">{step.hint}</span></span>
+            {step.done ? <Badge tone="green">Done</Badge> : <Button tone="secondary" onClick={() => go(step.page)}>Open</Button>}
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}

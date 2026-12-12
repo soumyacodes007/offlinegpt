@@ -77,4 +77,30 @@ export function registerAdminRoutes(app: Hono<AppEnv>, deps: Deps) {
     return c.json({ since: since.toISOString(), errors });
   });
 
+  /** The first-run list: what an admin still has to do before people sign in. Each step links to where it is done. */
+  app.get("/v1/setup-checklist", access(deps, "admin"), async (c) => {
+    const [branding, scimToken, prices, [policy], [documents], [people], [openInvites]] = await Promise.all([
+      readBranding(deps),
+      readScimTokenHash(deps),
+      readModelPrices(deps.db),
+      deps.db.select({ key: settings.key }).from(settings).where(eq(settings.key, "workspace.policy")).limit(1),
+      deps.db.select({ value: count() }).from(knowledgeDocuments),
+      deps.db.select({ value: count() }).from(members),
+      deps.db.select({ value: count() }).from(invites).where(and(isNull(invites.revokedAt), isNull(invites.acceptedAt))),
+    ]);
+    const config = deps.config;
+    const steps = [
+      { id: "sign-in", title: "Connect your sign-in service", done: Boolean(config.oidc ?? config.saml), hint: "Set OIDC_* or SAML_* on the control service so people sign in with their organization account.", page: "settings" },
+      { id: "helpdesk", title: "Say how to reach IT", done: Boolean(branding.helpdesk), hint: "Shown on every sign-in problem, next to its reference code.", page: "settings" },
+      { id: "directory", title: "Sync people from your directory", done: scimToken !== null, hint: "Make a SCIM token and paste it into your identity provider, so leavers lose access at once.", page: "people" },
+      { id: "models", title: "Connect the model gateway", done: config.modelGatewayUrl !== null, hint: "Set MODEL_GATEWAY_URL so the Models page can check your models answer.", page: "models" },
+      { id: "prices", title: "Price your models", done: Object.keys(prices.models).length > 0, hint: "So Usage shows spend per team. Use what you charge back for models you run yourself.", page: "usage" },
+      { id: "rules", title: "Review workspace rules", done: policy !== undefined, hint: "Decide which commands the assistant may run, which need approval, and which sites it may open.", page: "access" },
+      { id: "knowledge", title: "Add company knowledge", done: (documents?.value ?? 0) > 0, hint: "Upload policies and guides so answers cite your own documents.", page: "knowledge" },
+      { id: "backups", title: "Keep workspace backups", done: config.workspaces === null || config.workspaces.checkpointMs !== null, hint: "WORKSPACE_CHECKPOINT_HOURS snapshots everyone's files so you can restore them.", page: "people" },
+      { id: "people", title: "Invite the first people", done: (people?.value ?? 0) > 1 || (openInvites?.value ?? 0) > 0, hint: "Send invite links, or let people sign in and ask for access.", page: "people" },
+    ];
+    return c.json({ steps, done: steps.filter((step) => step.done).length, total: steps.length });
+  });
+
 }
