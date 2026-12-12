@@ -1,6 +1,7 @@
 """Lane C (1x H100): what speculative decoding and quantization buy, and where they stop.
 
-#9  speculative decoding vs concurrency (speedup crossing 1.0x; S10 reads the switch point off it)
+#9  speculative decoding (Inkling 2 Mini's own DSpark draft head) vs concurrency, on real ShareGPT
+    text: random tokens are accepted almost never (speedup crossing 1.0x; S10 reads the switch point off it)
 #10 draft acceptance by task type (code, prose, JSON)
 #11 BF16 / FP8 / AWQ: throughput and memory
 #20 the same three formats on quality tasks (lm-eval-harness), as a task x format heatmap
@@ -11,14 +12,16 @@ from __future__ import annotations
 import json
 import subprocess
 
-from config import Lab
+from config import INKLING_SPEC, Lab
 from lab import aiperf_run
 from lab.recorders import GpuSampler, metric_sum, read_metrics
 from lab.results import LaneResults
 from lab.vllm_proc import VllmServer, chat
 
-# n-gram drafting needs no second model, so the comparison is about the technique alone.
-SPEC = ["--speculative-config", json.dumps({"method": "ngram", "num_speculative_tokens": 4, "prompt_lookup_max": 4})]
+# The draft method Inkling 2 Mini's recipe serves with; other models fall back to n-gram drafting.
+def _spec(model: str) -> list[str]:
+    config = INKLING_SPEC if "Inkling" in model else {"method": "ngram", "num_speculative_tokens": 4, "prompt_lookup_max": 4}
+    return ["--speculative-config", json.dumps(config)]
 
 TASK_PROMPTS = {
     "code": ["Rewrite this function with type hints and docstrings:\n\ndef total(items):\n    s = 0\n    for i in items:\n        s += i['price'] * i['qty']\n    return s\n",
@@ -41,13 +44,14 @@ def _speculative(lab: Lab, results: LaneResults, base: list[str]) -> None:
     model = lab.models.main
     rows = []
     acceptance = []
-    for setting, args in (("off", base), ("ngram", [*base, *SPEC])):
+    method = "dspark" if "Inkling" in model else "ngram"
+    for setting, args in (("off", base), (method, [*base, *_spec(model)])):
         with VllmServer(model, args=args, log_dir=results.raw, name=f"vllm-spec-{setting}") as server:
             for concurrency in lab.spec_concurrency:
                 result = aiperf_run.run(f"spec-{setting}-c{concurrency}", url=server.url, model=model, out_dir=results.raw / "e9",
-                                        args=aiperf_run.synthetic(1000, 256, concurrency=concurrency, requests=max(lab.requests_per_point, concurrency * 2)))
+                                        args=aiperf_run.sharegpt(concurrency=concurrency, requests=max(lab.requests_per_point, concurrency * 2)))
                 rows.append({"speculative": setting, "concurrency": concurrency, **aiperf_run.headline(result)})
-            if setting == "ngram":
+            if setting != "off":
                 for task, prompts in TASK_PROMPTS.items():
                     before = read_metrics(server.url)
                     for prompt in prompts:
@@ -56,8 +60,8 @@ def _speculative(lab: Lab, results: LaneResults, base: list[str]) -> None:
                     accepted = metric_sum(after, "vllm:spec_decode_num_accepted_tokens_total") - metric_sum(before, "vllm:spec_decode_num_accepted_tokens_total")
                     drafted = metric_sum(after, "vllm:spec_decode_num_draft_tokens_total") - metric_sum(before, "vllm:spec_decode_num_draft_tokens_total")
                     acceptance.append({"task": task, "accepted": accepted, "drafted": drafted, "acceptance_rate": accepted / drafted if drafted else None})
-    results.save("e09_spec_decode", "Speculative decoding speedup by concurrency", rows, model=model, method="ngram k=4")
-    results.save("e10_draft_acceptance", "Draft tokens accepted, by kind of task", acceptance, model=model, method="ngram k=4")
+    results.save("e09_spec_decode", "Speculative decoding speedup by concurrency", rows, model=model, method=method, data="ShareGPT (AIPerf public dataset)")
+    results.save("e10_draft_acceptance", "Draft tokens accepted, by kind of task", acceptance, model=model, method=method)
 
 
 def _formats(lab: Lab, results: LaneResults, base: list[str]) -> None:
