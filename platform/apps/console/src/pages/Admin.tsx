@@ -4,6 +4,7 @@ import { z } from "zod";
 import { api, apiAll, auditSchema, dailyUsageSchema, documentSchema, memberSchema, modelPricesSchema, sectionSchema, teamSchema, teamUsageSchema, usageLimitsSchema, usageSchema, workspaceRowSchema, type Me, type MemberRow, type ModelPrices, type UsageLimits } from "../api";
 import { Badge, Button, Card, Empty, ErrorText, Field, formatDate, inputClass } from "../ui";
 import { Invites, JoinRequests } from "./Joining";
+import { WorkspaceContents } from "./WorkspaceContents";
 
 export function People({ me }: { me: Me }) {
   const queryClient = useQueryClient();
@@ -582,6 +583,7 @@ function Workspaces({ canLook }: { canLook: boolean }) {
             <td className="text-xs">{stale(row.lastCheckpointAt) ? <Badge tone="amber">{row.lastCheckpointAt ? formatDate(row.lastCheckpointAt) : "None yet"}</Badge> : formatDate(row.lastCheckpointAt)}</td>
             <td className="text-right"><span className="flex justify-end gap-2">{canLook ? <Button tone="secondary" onClick={() => setOpen(open === row.memberId ? null : row.memberId)}>{open === row.memberId ? "Close" : "Look inside"}</Button> : null}{row.lastCheckpointAt ? <Button tone="secondary" disabled={restore.isPending} onClick={() => { if (window.confirm(`Put ${row.name}'s files back as they were at ${formatDate(row.lastCheckpointAt)}? Changes since then are lost.`)) restore.mutate(row.memberId); }}>Restore</Button> : null}</span></td>
           </tr>,
+          open === row.memberId ? <tr key={`${row.memberId}-contents`}><td colSpan={5} className="pb-3"><WorkspaceContents memberId={row.memberId} name={row.name} /></td></tr> : null,
         ])}</tbody>
       </table>
     </Card>
