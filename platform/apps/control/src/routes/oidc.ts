@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import type { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import { createRemoteJWKSet, customFetch, jwtVerify, type JWTVerifyGetKey } from "jose";
+import { createRemoteJWKSet, customFetch, errors as joseErrors, jwtVerify, type JWTVerifyGetKey } from "jose";
 import { z } from "zod";
 import type { OidcConfig } from "../config";
 import { randomToken, safeEqual } from "../crypto";
 import type { Deps } from "../deps";
 import { access, fail, type AppEnv } from "../http";
-import { completeSsoSignIn } from "./sso";
+import { backToSignIn, completeSsoSignIn } from "./sso";
 
 const FLOW_COOKIE = "ogp_oidc";
 const FLOW_MS = 10 * 60 * 1000;
@@ -64,12 +64,19 @@ function emailClaim(claims: z.infer<typeof claimsSchema>): string | null {
   return value && value.includes("@") ? value.trim().toLowerCase() : null;
 }
 
+/** A token that is expired or not yet valid on arrival almost always means a clock is wrong on one side. */
+function tokenProblem(error: unknown): "clock" | "idp_error" {
+  return error instanceof joseErrors.JWTExpired || (error instanceof joseErrors.JWTClaimValidationFailed && ["iat", "nbf"].includes(error.claim)) ? "clock" : "idp_error";
+}
+
 export function registerOidcRoutes(app: Hono<AppEnv>, deps: Deps) {
   const provider = providerCache(deps);
   app.get("/auth/oidc/start", access(deps, "public"), async (c) => {
     const oidc = deps.config.oidc;
     if (!oidc) fail(404, "oidc_not_configured", "Single sign-on is not set up.");
-    const { discovery } = await provider(oidc);
+    const loaded = await provider(oidc).catch(() => null);
+    if (!loaded) return backToSignIn(deps, c, "auth.oidc.failed", "idp_down", { step: "discovery" });
+    const { discovery } = loaded;
     const flow = { state: randomToken(16), nonce: randomToken(16), verifier: randomToken(32) };
     setCookie(c, FLOW_COOKIE, JSON.stringify(flow), {
       httpOnly: true,
@@ -104,9 +111,12 @@ export function registerOidcRoutes(app: Hono<AppEnv>, deps: Deps) {
       flowValue = null;
     }
     const flow = flowSchema.safeParse(flowValue);
+    // The identity provider itself said no, e.g. the person isn't assigned to this app there.
+    const idpError = c.req.query("error");
+    if (idpError) return backToSignIn(deps, c, "auth.oidc.failed", idpError === "access_denied" ? "idp_denied" : "idp_error", { step: "authorize", idpError: idpError.slice(0, 100), description: (c.req.query("error_description") ?? "").slice(0, 300) });
     const state = c.req.query("state");
     const code = c.req.query("code");
-    if (!flow.success || !state || !code || !safeEqual(state, flow.data.state)) fail(400, "invalid_oidc_state", "The sign-in attempt expired. Start again.");
+    if (!flow.success || !state || !code || !safeEqual(state, flow.data.state)) return backToSignIn(deps, c, "auth.oidc.failed", "expired", { step: "state" });
 
     const { discovery, keys } = await provider(oidc);
     const tokenResponse = await deps.fetch(discovery.token_endpoint, {
@@ -119,11 +129,13 @@ export function registerOidcRoutes(app: Hono<AppEnv>, deps: Deps) {
       signal: AbortSignal.timeout(10_000),
     });
     const tokens = tokenResponseSchema.safeParse(tokenResponse.ok ? await tokenResponse.json() : null);
-    if (!tokens.success) fail(401, "oidc_exchange_failed", "The identity provider did not complete sign-in.");
+    if (!tokens.success) return backToSignIn(deps, c, "auth.oidc.failed", "idp_error", { step: "exchange", status: tokenResponse.status });
 
-    const verified = await jwtVerify(tokens.data.id_token, keys, { issuer: discovery.issuer, audience: oidc.clientId, currentDate: deps.now() }).catch(() => null);
-    const claims = claimsSchema.safeParse(verified?.payload);
-    if (!claims.success || !safeEqual(claims.data.nonce, flow.data.nonce)) fail(401, "invalid_id_token", "The identity provider's answer could not be verified.");
+    const verified = await jwtVerify(tokens.data.id_token, keys, { issuer: discovery.issuer, audience: oidc.clientId, currentDate: deps.now() })
+      .then((result) => ({ payload: result.payload, problem: null }), (error: unknown) => ({ payload: null, problem: tokenProblem(error) }));
+    if (verified.problem) return backToSignIn(deps, c, "auth.oidc.failed", verified.problem, { step: "id_token" });
+    const claims = claimsSchema.safeParse(verified.payload);
+    if (!claims.success || !safeEqual(claims.data.nonce, flow.data.nonce)) return backToSignIn(deps, c, "auth.oidc.failed", "idp_error", { step: "claims" });
 
     return completeSsoSignIn(deps, c, "oidc", { ids: [claims.data.oid, claims.data.sub].filter((value): value is string => Boolean(value)), email: emailClaim(claims.data), name: claims.data.name ?? null }, oidc.jit);
   });

@@ -1,10 +1,9 @@
 import { SAML, ValidateInResponseTo, type Profile } from "@node-saml/node-saml";
 import type { Hono } from "hono";
-import { audit } from "../audit";
 import type { SamlConfig } from "../config";
 import type { Deps } from "../deps";
 import { access, fail, type AppEnv } from "../http";
-import { completeSsoSignIn } from "./sso";
+import { backToSignIn, completeSsoSignIn } from "./sso";
 
 const EMAIL_CLAIM = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress";
 const NAME_CLAIM = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name";
@@ -63,12 +62,14 @@ export function registerSamlRoutes(app: Hono<AppEnv>, deps: Deps) {
     const response = form.SAMLResponse;
     if (typeof response !== "string" || !response) fail(400, "invalid_saml_response", "The identity provider sent no sign-in response.");
     let profile: Profile | null = null;
+    let detail = "no profile";
     try {
       ({ profile } = await sp.validatePostResponseAsync({ SAMLResponse: response }));
     } catch (error) {
-      await audit(deps, "system", "auth.saml.rejected", { reason: error instanceof Error ? error.message.slice(0, 200) : "invalid" });
+      detail = error instanceof Error ? error.message.slice(0, 200) : "invalid";
     }
-    if (!profile) fail(401, "invalid_saml_response", "The identity provider's answer could not be verified. Start signing in again.");
+    // node-saml says "clocks skewed too much" when an assertion is outside its time window.
+    if (!profile) return backToSignIn(deps, c, "auth.saml.rejected", /clock/i.test(detail) ? "clock" : "idp_error", { detail });
     return completeSsoSignIn(deps, c, "saml", { ids: [profile.nameID], email: emailOf(profile), name: stringAttribute(profile, "displayName", "name", NAME_CLAIM) }, config.jit);
   });
 }

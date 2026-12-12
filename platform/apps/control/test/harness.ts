@@ -73,6 +73,8 @@ export type HarnessOptions = {
   auditSink?: (event: AuditLine) => void;
   /** Turns on meaning-based knowledge search against this embeddings URL. */
   embeddingsUrl?: string;
+  /** How far the identity provider's clock runs ahead of the server's (negative: behind). */
+  idpClockSkewMs?: number;
   /** Reads scanned PDF pages in place of a real OCR engine. */
   ocr?: Ocr;
 };
@@ -81,7 +83,7 @@ export async function createHarness(options: HarnessOptions = {}) {
   const database: DatabaseHandle = openDatabase("pglite:memory");
   await database.migrate();
   let now = new Date();
-  const idp = await createMockIdp(() => now);
+  const idp = await createMockIdp(() => new Date(now.getTime() + (options.idpClockSkewMs ?? 0)));
   const config = parseConfig({
     DATABASE_URL: "pglite:memory",
     PUBLIC_URL: "http://control.example.test",

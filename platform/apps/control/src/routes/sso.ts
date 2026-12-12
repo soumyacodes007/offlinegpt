@@ -6,7 +6,7 @@ import { newId } from "../crypto";
 import type { Deps } from "../deps";
 import { access, fail, type AppEnv } from "../http";
 import { signIn } from "./auth";
-import { acceptInvite } from "./joining";
+import { acceptInvite, draftJoinRequest, referenceCode } from "./joining";
 
 export type SsoIdentity = {
   /** Identity provider IDs for this person, most specific first; the first is stored for new members. */
@@ -17,8 +17,10 @@ export type SsoIdentity = {
 
 /**
  * The one rule for every single sign-on method: match by identity provider ID,
- * else by email; create the member only when just-in-time creation is on;
- * refuse unknown and inactive people. Signs the member in on success.
+ * else by email; create the member when an admin invited them or just-in-time
+ * creation is on; refuse unknown and inactive people. Signs the member in on
+ * success. A refused person goes back to the sign-in page with a reason and a
+ * reference code, and an unknown one may ask an admin for access from there.
  */
 export async function completeSsoSignIn(deps: Deps, c: Context<AppEnv>, method: "oidc" | "saml", identity: SsoIdentity, jit: boolean): Promise<Response> {
   const ids = identity.ids.filter(Boolean);
@@ -35,12 +37,26 @@ export async function completeSsoSignIn(deps: Deps, c: Context<AppEnv>, method: 
     [member] = await deps.db.select().from(members).where(eq(members.id, id)).limit(1);
   }
   if (!member || !member.active) {
-    await audit(deps, "system", `auth.${method}.refused`, { email: identity.email, reason: member ? "inactive" : "unknown" });
-    fail(403, "not_provisioned", "Your account isn't set up for this workspace. Ask your IT admin for access.");
+    const reason = member ? "inactive" : identity.email ? "unknown" : "no_email";
+    const ref = referenceCode();
+    if (reason === "unknown") await draftJoinRequest(deps, c, identity, ref);
+    return backToSignIn(deps, c, `auth.${method}.refused`, reason, { email: identity.email }, ref);
   }
   await audit(deps, member.id, `auth.${method}.signed_in`);
   await signIn(deps, c, member.id);
   return c.redirect(new URL("/", deps.config.publicUrl).toString(), 302);
+}
+
+/** What the sign-in page tells the person; each has its own screen. */
+export type SignInProblem = "unknown" | "inactive" | "no_email" | "expired" | "clock" | "idp_error" | "idp_down" | "idp_denied";
+
+/**
+ * Send the browser back to the sign-in page with what went wrong and a short code
+ * the helpdesk can find in the audit log, instead of showing a raw error.
+ */
+export async function backToSignIn(deps: Deps, c: Context, action: string, reason: SignInProblem, details: Record<string, unknown> = {}, ref = referenceCode()): Promise<Response> {
+  await audit(deps, "system", action, { ...details, reason, ref });
+  return c.redirect(new URL(`/?signin=${reason}&ref=${ref}`, deps.config.publicUrl).toString(), 302);
 }
 
 /** One sign-in button for the console, whichever single sign-on method this deployment uses. */

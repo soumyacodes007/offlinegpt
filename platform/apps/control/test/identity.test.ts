@@ -110,13 +110,18 @@ describe("SCIM and OIDC", () => {
     expect(me).toMatchObject({ email: "ada@example.test", role: "member" });
 
     const stranger = await h.oidcSignIn({ sub: "idp-eve", email: "eve@example.test", name: "Eve" });
-    expect(stranger.status).toBe(403);
+    // Refused people go back to the sign-in page with a reason and a code the helpdesk can look up, and no session.
+    expect(stranger.status).toBe(302);
+    expect(stranger.headers.get("location")).toMatch(/\/\?signin=unknown&ref=SI-[0-9A-F]{6}$/);
+    expect(stranger.headers.get("set-cookie") ?? "").not.toContain("ogp_session=");
   });
 
   test("a forged state is refused", async () => {
     const start = await h.call("GET", "/auth/oidc/start");
     const cookie = (start.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
-    expect((await h.call("GET", "/auth/oidc/callback?code=x&state=forged", { cookie })).status).toBe(400);
+    const refused = await h.call("GET", "/auth/oidc/callback?code=x&state=forged", { cookie });
+    expect(refused.headers.get("location")).toMatch(/\?signin=expired&ref=SI-[0-9A-F]{6}$/);
+    expect(refused.headers.get("set-cookie") ?? "").not.toContain("ogp_session=");
   });
 
   test("SCIM deactivation ends a live session and blocks the next sign-in", async () => {
@@ -132,7 +137,9 @@ describe("SCIM and OIDC", () => {
     expect(patched.status).toBe(200);
     expect(await json(patched)).toMatchObject({ active: false });
     expect((await h.call("GET", "/v1/me", { token: session })).status).toBe(401);
-    expect((await h.oidcSignIn({ sub: "idp-bob", email: "bob@example.test", name: "Bob" })).status).toBe(403);
+    const refused = await h.oidcSignIn({ sub: "idp-bob", email: "bob@example.test", name: "Bob" });
+    expect(refused.headers.get("location")).toContain("?signin=inactive&ref=");
+    expect(refused.headers.get("set-cookie") ?? "").not.toContain("ogp_session=");
   });
 
   test("SCIM lookups, duplicates and groups behave like an IdP expects", async () => {
@@ -207,4 +214,36 @@ test("empty settings count as unset, as compose passes them", async () => {
   const config = parseConfig({ DATABASE_URL: "pglite:memory", PUBLIC_URL: "http://x.test", OWNER_EMAIL: "o@x.test", SETUP_CODE: "setup-code-0123456789", OIDC_ISSUER: "", OIDC_CLIENT_ID: "", OIDC_CLIENT_SECRET: "", WORKSPACE_IMAGE: "" });
   expect(config.oidc).toBeNull();
   expect(config.workspaces).toBeNull();
+});
+
+describe("the sign-in page", () => {
+  test("a wrong clock on either side gets its own screen instead of a generic failure", async () => {
+    const skewed = await createHarness({ idpClockSkewMs: -10 * 60 * 1000 });
+    try {
+      await skewed.setupOwner();
+      const refused = await skewed.oidcSignIn({ sub: "idp-owner", email: OWNER_EMAIL, name: "Owner" });
+      expect(refused.headers.get("location")).toContain("?signin=clock&ref=");
+      const [event] = await skewed.db.select().from(auditEvents).where(eq(auditEvents.action, "auth.oidc.failed"));
+      expect(event?.details).toMatchObject({ reason: "clock", step: "id_token" });
+    } finally {
+      await skewed.close();
+    }
+  });
+
+  test("an identity provider that can't be reached sends people back with a reference code, not an error page", async () => {
+    const down = await createHarness({ route: async (input) => (new URL(input instanceof Request ? input.url : input.toString()).hostname === "idp.example.test" ? Response.json({}, { status: 503 }) : null) });
+    try {
+      const start = await down.call("GET", "/auth/oidc/start");
+      expect(start.status).toBe(302);
+      expect(start.headers.get("location")).toContain("?signin=idp_down&ref=");
+    } finally {
+      await down.close();
+    }
+  });
+
+  test("the identity provider's own refusal, a different account and the page to come back to all reach the right place", async () => {
+    const owner = await h.setupOwner();
+    const denied = await h.call("GET", "/auth/oidc/callback?error=access_denied&error_description=User%20not%20assigned");
+    expect(denied.headers.get("location")).toContain("?signin=idp_denied&ref=SI-");
+
 });

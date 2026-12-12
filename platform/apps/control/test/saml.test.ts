@@ -66,27 +66,28 @@ test("a signed answer to our own request signs the member in", async () => {
   expect(actions).toContain("auth.saml.signed_in");
 });
 
-test("wrong signer, tampering, replay and unsolicited answers are refused", async () => {
+test("wrong signer, tampering, replay and unsolicited answers send the browser back to sign-in with a reference code", async () => {
   await setup();
-  expect((await postToAcs(idpResponse({ inResponseTo: await startSignIn(), nameId: "x", email: "ada@example.test", key: OTHER_KEY }))).status).toBe(401);
+  expect((await postToAcs(idpResponse({ inResponseTo: await startSignIn(), nameId: "x", email: "ada@example.test", key: OTHER_KEY }))).headers.get("location")).toContain("?signin=idp_error&ref=");
 
   const genuine = idpResponse({ inResponseTo: await startSignIn(), nameId: "x", email: "bob@example.test" });
   const tampered = Buffer.from(Buffer.from(genuine, "base64").toString("utf8").replace("bob@example.test", "ada@example.test")).toString("base64");
-  expect((await postToAcs(tampered)).status).toBe(401);
+  expect((await postToAcs(tampered)).headers.get("location")).toContain("?signin=idp_error&ref=");
 
   const requestId = await startSignIn();
   const once = idpResponse({ inResponseTo: requestId, nameId: "ada-idp-id", email: "ada@example.test" });
   expect((await postToAcs(once)).status).toBe(302);
-  expect((await postToAcs(once)).status).toBe(401);
+  expect((await postToAcs(once)).headers.get("location")).toContain("?signin=idp_error&ref=");
 
-  expect((await postToAcs(idpResponse({ inResponseTo: "_never-sent", nameId: "x", email: "ada@example.test" }))).status).toBe(401);
-  expect((await postToAcs(idpResponse({ inResponseTo: await startSignIn(), nameId: "x", email: "ada@example.test", audience: "http://someone-else.example.test" }))).status).toBe(401);
+  expect((await postToAcs(idpResponse({ inResponseTo: "_never-sent", nameId: "x", email: "ada@example.test" }))).headers.get("location")).toContain("?signin=idp_error&ref=");
+  expect((await postToAcs(idpResponse({ inResponseTo: await startSignIn(), nameId: "x", email: "ada@example.test", audience: "http://someone-else.example.test" }))).headers.get("location")).toContain("?signin=idp_error&ref=");
   expect((await h.db.select().from(auditEvents)).filter((event) => event.action === "auth.saml.rejected").length).toBe(5);
 });
 
 test("unknown people are refused unless just-in-time creation is on", async () => {
   await setup(false);
-  expect((await postToAcs(idpResponse({ inResponseTo: await startSignIn(), nameId: "cy-id", email: "cy@example.test" }))).status).toBe(403);
+  const refused = await postToAcs(idpResponse({ inResponseTo: await startSignIn(), nameId: "cy-id", email: "cy@example.test" }));
+  expect(refused.headers.get("location")).toContain("?signin=unknown&ref=");
   await h.close();
 
   await setup(true);
