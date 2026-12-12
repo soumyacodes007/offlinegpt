@@ -6,6 +6,7 @@ import { Access } from "./pages/Access";
 import { Audit, Knowledge, Library, People, Usage } from "./pages/Admin";
 import { Home } from "./pages/Home";
 import { Models } from "./pages/Models";
+import { Errors } from "./pages/Errors";
 import { Settings } from "./pages/Settings";
 import { SignIn } from "./pages/SignIn";
 import "./styles.css";
@@ -20,6 +21,7 @@ const PAGES = [
   { id: "usage", label: "Usage", needs: ["usage"] },
   { id: "models", label: "Models", needs: ["usage"] },
   { id: "audit", label: "Audit log", needs: ["audit"] },
+  { id: "errors", label: "Errors", needs: ["audit"] },
   // Owners and admins only; see the filter below.
   { id: "settings", label: "Settings", needs: [] },
 ] as const;
@@ -62,6 +64,7 @@ function Shell({ me }: { me: Me }) {
         {current === "usage" ? <Usage me={me} /> : null}
         {current === "models" ? <Models /> : null}
         {current === "audit" ? <Audit /> : null}
+        {current === "errors" ? <Errors /> : null}
         {current === "settings" ? <Settings me={me} /> : null}
       </main>
     </div>
