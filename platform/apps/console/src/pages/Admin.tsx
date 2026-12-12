@@ -3,6 +3,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
 import { api, apiAll, auditSchema, dailyUsageSchema, documentSchema, memberSchema, modelPricesSchema, sectionSchema, teamSchema, teamUsageSchema, usageLimitsSchema, usageSchema, workspaceRowSchema, type Me, type MemberRow, type ModelPrices, type UsageLimits } from "../api";
 import { Badge, Button, Card, Empty, ErrorText, Field, formatDate, inputClass } from "../ui";
+import { Invites, JoinRequests } from "./Joining";
 
 export function People({ me }: { me: Me }) {
   const queryClient = useQueryClient();
@@ -24,6 +25,7 @@ export function People({ me }: { me: Me }) {
   const shown = (members.data?.members ?? []).filter((member) => !needle || `${member.name} ${member.email} ${member.teamIds.map(teamName).join(" ")}`.toLowerCase().includes(needle));
   return (
     <div className="grid gap-5">
+      <JoinRequests />
       <Card title="People" description="People come from your directory (SCIM). Deactivate people there; they lose access at once." actions={
         <input className={inputClass} placeholder="Find by name, email or team" value={filter} onChange={(event) => setFilter(event.target.value)} />
       }>
@@ -57,6 +59,7 @@ export function People({ me }: { me: Me }) {
           </tbody>
         </table>
       </Card>
+      <Invites me={me} />
       <Workspaces canLook={me.permissions.includes("audit")} />
       <Teams people={members.data?.members ?? []} />
       {me.role === "owner" ? <Roles /> : null}
