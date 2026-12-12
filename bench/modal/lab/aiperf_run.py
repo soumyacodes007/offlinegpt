@@ -7,7 +7,6 @@ follow the AIPerf CLI; the dry run is where a renamed flag would show up.
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -27,9 +26,7 @@ def run(label: str, *, url: str, model: str, out_dir: Path, args: list[str], tok
     with log.open("w") as out:
         out.write("$ " + " ".join(command) + "\n")
         out.flush()
-        # LAB_MP_FORK: see bench/hf/job.sh (AIPerf's process pool under HF Jobs); no effect elsewhere.
-        result = subprocess.run(command, stdout=out, stderr=subprocess.STDOUT, timeout=timeout, check=False,
-                                env={**os.environ, "LAB_MP_FORK": "1"})
+        result = subprocess.run(command, stdout=out, stderr=subprocess.STDOUT, timeout=timeout, check=False)
     if result.returncode != 0:
         tail = "\n".join(log.read_text(errors="replace").splitlines()[-30:])
         raise RuntimeError(f"AIPerf run {label} failed with code {result.returncode}:\n{tail}")
