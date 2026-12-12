@@ -5,6 +5,7 @@ import { api, apiAll, auditSchema, dailyUsageSchema, documentSchema, memberSchem
 import { Badge, Button, Card, Empty, ErrorText, Field, formatDate, inputClass } from "../ui";
 import { Invites, JoinRequests } from "./Joining";
 import { WorkspaceContents } from "./WorkspaceContents";
+import { OffboardingPreview } from "./Offboarding";
 
 export function People({ me }: { me: Me }) {
   const queryClient = useQueryClient();
@@ -22,6 +23,7 @@ export function People({ me }: { me: Me }) {
   });
   const teamName = (id: string) => teams.data?.teams.find((team) => team.id === id)?.name ?? id;
   const [filter, setFilter] = useState("");
+  const [preview, setPreview] = useState<string | null>(null);
   const needle = filter.trim().toLowerCase();
   const shown = (members.data?.members ?? []).filter((member) => !needle || `${member.name} ${member.email} ${member.teamIds.map(teamName).join(" ")}`.toLowerCase().includes(needle));
   return (
@@ -33,9 +35,9 @@ export function People({ me }: { me: Me }) {
         <ErrorText error={setRole.error ?? setCustomRole.error} />
         {members.data && needle ? <p className="mb-2 text-xs text-slate-500">{shown.length} of {members.data.members.length} people</p> : null}
         <table className="w-full text-left text-sm">
-          <thead className="text-xs text-slate-500"><tr><th className="py-2">Person</th><th>Teams</th><th>Status</th><th>Role</th><th>Extra permissions</th></tr></thead>
+          <thead className="text-xs text-slate-500"><tr><th className="py-2">Person</th><th>Teams</th><th>Status</th><th>Role</th><th>Extra permissions</th><th /></tr></thead>
           <tbody>
-            {shown.map((member) => (
+            {shown.map((member) => [
               <tr key={member.id} className="border-t border-slate-100">
                 <td className="py-2"><p className="font-medium">{member.name}</p><p className="text-xs text-slate-500">{member.email}</p></td>
                 <td className="text-xs">{member.teamIds.map(teamName).join(", ") || "—"}</td>
@@ -55,8 +57,10 @@ export function People({ me }: { me: Me }) {
                     </select>
                   ) : <span className="text-xs">{roles.data?.roles.find((role) => role.id === member.customRoleId)?.name ?? "None"}</span>}
                 </td>
-              </tr>
-            ))}
+                <td className="text-right">{member.active ? <Button tone="secondary" onClick={() => setPreview(preview === member.id ? null : member.id)}>{preview === member.id ? "Close" : "If they leave"}</Button> : null}</td>
+              </tr>,
+              preview === member.id ? <tr key={`${member.id}-offboarding`}><td colSpan={6} className="pb-3"><OffboardingPreview memberId={member.id} /></td></tr> : null,
+            ])}
           </tbody>
         </table>
       </Card>

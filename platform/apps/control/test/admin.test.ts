@@ -41,3 +41,28 @@ test("the errors log lists refused sign-ins with their reference codes and faile
   expect((await h.call("GET", "/v1/errors?days=0", { token: owner })).status).toBe(400);
 });
 
+test("the offboarding preview says what deactivating someone will do, and warns about the last owner", async () => {
+  const scim = String((await json(await h.call("POST", "/v1/settings/scim-token", { token: owner }))).token);
+  await h.call("POST", "/scim/v2/Users", { scim, body: { userName: "ada@example.test" } });
+  const ada = sessionFrom(await h.oidcSignIn({ sub: "idp-ada", email: "ada@example.test", name: "Ada" }));
+  const adaId = String((await json(await h.call("GET", "/v1/me", { token: ada }))).id);
+  const team = String(((await json(await h.call("POST", "/v1/teams", { token: owner, body: { name: "Finance" } }))).team as { id: string }).id);
+  await h.call("PUT", `/v1/teams/${team}/members`, { token: owner, body: { memberIds: [adaId] } });
+  await h.call("POST", "/v1/me/inference-key", { token: ada });
+  await h.call("POST", "/v1/rules", { token: owner, body: { kind: "model", target: "large", effect: "allow", principal: { type: "member", id: adaId }, reason: "Pilot" } });
+
+  const preview = await json(await h.call("GET", `/v1/members/${adaId}/offboarding`, { token: owner }));
+  expect(preview).toEqual({
+    member: { id: adaId, email: "ada@example.test", name: "ada@example.test", role: "member", active: true },
+    blocked: null,
+    signedInSessions: 1,
+    liveKeys: 1,
+    workspace: null,
+    pendingRequests: 0,
+    rulesNamingThem: [{ kind: "model", target: "large", effect: "allow" }],
+    teams: ["Finance"],
+  });
+  const ownerId = String((await json(await h.call("GET", "/v1/me", { token: owner }))).id);
+  expect((await json(await h.call("GET", `/v1/members/${ownerId}/offboarding`, { token: owner }))).blocked).toBe("This is the last owner. Make someone else an owner first.");
+  expect((await h.call("GET", `/v1/members/${ownerId}/offboarding`, { token: ada })).status).toBe(403);
+});

@@ -103,4 +103,32 @@ export function registerAdminRoutes(app: Hono<AppEnv>, deps: Deps) {
     return c.json({ steps, done: steps.filter((step) => step.done).length, total: steps.length });
   });
 
+  /** What deactivating this person in the directory will do, before anyone does it. */
+  app.get("/v1/members/:id/offboarding", access(deps, { permission: "people" }), async (c) => {
+    const id = c.req.param("id");
+    const [member] = await deps.db.select().from(members).where(eq(members.id, id)).limit(1);
+    if (!member) fail(404, "not_found", "No person with that id.");
+    const now = deps.now();
+    const [[liveSessions], [liveKeys], [workspace], [pending], rules, teamRows, [owners]] = await Promise.all([
+      deps.db.select({ value: count() }).from(sessions).where(and(eq(sessions.memberId, id), gt(sessions.expiresAt, now))),
+      deps.db.select({ value: count() }).from(inferenceKeys).where(and(eq(inferenceKeys.memberId, id), isNull(inferenceKeys.revokedAt))),
+      deps.db.select({ status: workspaces.status }).from(workspaces).where(eq(workspaces.memberId, id)).limit(1),
+      deps.db.select({ value: count() }).from(accessRequests).where(and(eq(accessRequests.memberId, id), eq(accessRequests.status, "pending"))),
+      deps.db.select({ kind: accessRules.kind, target: accessRules.target, effect: accessRules.effect }).from(accessRules)
+        .where(and(eq(accessRules.principalType, "member"), eq(accessRules.principalRef, id), or(isNull(accessRules.expiresAt), gt(accessRules.expiresAt, now)))),
+      deps.db.select({ name: teams.name }).from(teamMembers).innerJoin(teams, eq(teams.id, teamMembers.teamId)).where(eq(teamMembers.memberId, id)),
+      deps.db.select({ value: count() }).from(members).where(and(eq(members.role, "owner"), eq(members.active, true))),
+    ]);
+    const retentionMs = deps.config.workspaces?.retentionMs ?? null;
+    return c.json({
+      member: { id: member.id, email: member.email, name: member.name, role: member.role, active: member.active },
+      blocked: member.role === "owner" && member.active && (owners?.value ?? 0) <= 1 ? "This is the last owner. Make someone else an owner first." : null,
+      signedInSessions: liveSessions?.value ?? 0,
+      liveKeys: liveKeys?.value ?? 0,
+      workspace: workspace ? { status: workspace.status, filesKeptDays: retentionMs === null ? null : Math.round(retentionMs / DAY_MS) } : null,
+      pendingRequests: pending?.value ?? 0,
+      rulesNamingThem: rules,
+      teams: teamRows.map((row) => row.name),
+    });
+  });
 }
