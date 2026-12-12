@@ -10,6 +10,10 @@
       Hindi questions (jinaai/hindi-gov-vqa_beir)
     - English baseline (BEIR SciFact)
 #31 filtered retrieval through the shipped permission filter: latency and recall as access narrows (SciFact)
+#45 RAG answers in Hindi: shipped search -> Inkling answers only from the results (ai4bharat/IndicQA, Hindi):
+    is the answer right, was the right passage found, does it say NOT FOUND when the passage has no answer
+#46 RAG answers on regulator circulars (opnsrcntrbtrian/sebi-circulars, 56 questions): refuses off-topic
+    questions, names the right circular, never relies on a replaced (superseded) one
 #32 cross-permission cache: does a cached prompt speed up a user in another `cache_salt`?
 #39 ingestion throughput (OCR), #40 embedding batch size, #44 rerank depth
 #22 (drawings) is not built: it needs real DXF files.
@@ -32,9 +36,8 @@ from pathlib import Path
 
 import httpx
 import numpy as np
-
 from config import DATASETS, Lab
-from lab import agent_client
+from lab import agent_client, rag
 from lab.recorders import GpuSampler
 from lab.results import LaneResults
 from lab.vllm_proc import VllmServer
@@ -60,10 +63,12 @@ def run(lab: Lab, results: LaneResults) -> None:
     with GpuSampler(results.raw / "gpu.csv"):
         graded = _ocr_blocks(lab) + _ocr_documents(lab)
         gov_pages, gov_queries, gov_qrels = _hindi_gov(lab)
-        with VllmServer(lab.models.ocr, args=["--max-model-len", "16384", "--gpu-memory-utilization", "0.6", "--limit-mm-per-prompt", '{"image": 1}'],
+        with VllmServer(lab.models.ocr, args=["--max-model-len", "32768", "--gpu-memory-utilization", "0.6", "--limit-mm-per-prompt", '{"image": 1}'],
                         log_dir=results.raw, name="ocr") as ocr:
             gov_text = _ocr(lab, results, ocr, graded, gov_pages)
             _cache_salt(lab, results, ocr)
+            _rag_hindi(lab, results, ocr)
+            _rag_circulars(lab, results, ocr)
         for engine, texts in gov_text.items():
             _search(lab, results, f"hindi_gov_{engine}", texts, gov_queries, gov_qrels, full=False,
                     data=f"jinaai/hindi-gov-vqa_beir: page scans read by {engine}, Hindi questions")
@@ -251,12 +256,13 @@ def _postgres() -> str:
 
 
 def _shipped_search(results: LaneResults, name: str, ids: list[str], texts: list[str], groups: list[int], vectors: np.ndarray,
-                    query_ids: list[str], queries: dict[str, str], query_vectors: np.ndarray) -> dict:
+                    query_ids: list[str], queries: dict[str, str], query_vectors: np.ndarray, extra: list[dict] | None = None) -> dict:
     work = results.raw / f"knowledge-lab-{name}"
     work.mkdir(parents=True, exist_ok=True)
     with (work / "corpus.jsonl").open("w") as corpus_file:
-        for doc_id, text, group, vector in zip(ids, texts, groups, vectors):
-            corpus_file.write(json.dumps({"id": doc_id, "text": text, "group": group, "embedding": [float(x) for x in vector]}) + "\n")
+        for index, (doc_id, text, group, vector) in enumerate(zip(ids, texts, groups, vectors)):
+            line = {"id": doc_id, "text": text, "group": group, "embedding": [float(x) for x in vector], **(extra[index] if extra else {})}
+            corpus_file.write(json.dumps(line) + "\n")
     with (work / "queries.jsonl").open("w") as query_file:
         for qid, vector in zip(query_ids, query_vectors):
             query_file.write(json.dumps({"id": qid, "text": queries[qid], "embedding": [float(x) for x in vector]}) + "\n")
@@ -345,3 +351,68 @@ def _search(lab: Lab, results: LaneResults, name: str, corpus: dict[str, str], q
                             "recall_vs_exact": float(np.mean(recalls))})
     results.save("e31_filtered_retrieval", "Shipped vector search inside the permission filter as access narrows", filter_rows, documents=len(ids),
                  code="semanticCandidates in platform/apps/control/src/knowledge/search.ts (HNSW, iterative scan)")
+
+
+# ---------- RAG answers ----------
+#
+# The shipped search finds passages (hybrid, as the MCP search_knowledge tool runs it), they are shown to
+# Inkling the way that tool prints them, and Inkling must answer only from them. Scoring is in lab/rag.py.
+
+def _rag_retrieve(lab: Lab, results: LaneResults, name: str, docs: list[rag.Doc], queries: dict[str, str]) -> dict[str, list[str]]:
+    """Top hybrid hits of the shipped search for each question (ids in rank order, replaced documents last)."""
+    from sentence_transformers import SentenceTransformer
+
+    embedder = SentenceTransformer(lab.models.embedding, device="cuda")
+    embedder.max_seq_length = 2048
+    vectors = embedder.encode([doc.text for doc in docs], batch_size=16, normalize_embeddings=True)
+    query_ids = list(queries)
+    query_vectors = embedder.encode([queries[qid] for qid in query_ids], prompt_name="query", normalize_embeddings=True)
+    extra = [{"title": doc.title, **({"supersededBy": doc.superseded_by} if doc.superseded_by else {})} for doc in docs]
+    shipped = _shipped_search(results, name, [doc.id for doc in docs], [doc.text for doc in docs], [0] * len(docs), vectors,
+                              query_ids, queries, query_vectors, extra)
+    return {qid: shipped["methods"]["hybrid"][qid]["ids"][: rag.TOP_K] for qid in query_ids}
+
+
+def _rag_answers(lab: Lab, server: VllmServer, prompts: list[str]) -> list[str]:
+    bodies = [{"model": lab.models.ocr, "max_tokens": 2048, "temperature": 0, "reasoning_effort": "low",
+               "messages": [{"role": "system", "content": rag.SYSTEM}, {"role": "user", "content": prompt}]} for prompt in prompts]
+    records = asyncio.run(agent_client.run_flat(agent_client.to_url(server.url), bodies, concurrency=8))
+    answers = {record.session: str(record.extra.get("answer", "")) for record in records}
+    return [answers.get(f"req-{index}", "") for index in range(len(prompts))]
+
+
+def _write_rows(path: Path, rows: list[dict]) -> None:
+    path.write_bytes("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode())
+
+
+def _rag_hindi(lab: Lab, results: LaneResults, server: VllmServer) -> None:
+    from huggingface_hub import hf_hub_download
+
+    repo, file = DATASETS["rag_hindi"]
+    docs, questions = rag.indicqa(Path(hf_hub_download(repo, file, repo_type="dataset")), lab.rag_questions)
+    by_id = {doc.id: doc for doc in docs}
+    hits = _rag_retrieve(lab, results, "rag-hindi", docs, {q.id: q.question for q in questions})
+    answers = _rag_answers(lab, server, [rag.prompt(q.question, [by_id[i] for i in hits[q.id]]) for q in questions])
+    rows = [rag.grade_indicqa(q, hits[q.id], answer) for q, answer in zip(questions, answers)]
+    _write_rows(results.raw / "rag-hindi.jsonl", rows)
+    results.save("e45_rag_hindi", "Hindi RAG: shipped search, then Inkling answering only from the results", rag.summary_indicqa(rows),
+                 model=lab.models.ocr, data=f"{repo} ({file}): {len(docs)} passages, {len(questions)} questions", top_k=rag.TOP_K,
+                 note="Correct = the expert's answer appears in the reply. Unanswerable = the passage has no answer; the right reply is NOT FOUND.")
+
+
+def _rag_circulars(lab: Lab, results: LaneResults, server: VllmServer) -> None:
+    from huggingface_hub import hf_hub_download
+
+    repo, files = DATASETS["rag_circulars"]
+    eval_file, corpus_file = files.split(",")
+    docs, questions = rag.circulars(Path(hf_hub_download(repo, eval_file, repo_type="dataset")),
+                                    Path(hf_hub_download(repo, corpus_file, repo_type="dataset")))
+    by_id = {doc.id: doc for doc in docs}
+    hits = _rag_retrieve(lab, results, "rag-circulars", docs, {q.id: q.query for q in questions})
+    answers = _rag_answers(lab, server, [rag.prompt(q.query, [by_id[i] for i in hits[q.id]]) for q in questions])
+    rows = [rag.grade_circular(q, hits[q.id], answer, by_id) for q, answer in zip(questions, answers)]
+    _write_rows(results.raw / "rag-circulars.jsonl", rows)
+    replaced = sum(bool(doc.superseded_by) for doc in docs)
+    results.save("e46_rag_circulars", "Circulars RAG: refusals, the right circular, and no replaced circulars", rag.summary_circulars(rows),
+                 model=lab.models.ocr, data=f"{repo}: {len(docs)} circulars ({replaced} replaced by one in the set), {len(questions)} questions",
+                 top_k=rag.TOP_K, note="The dataset's labels are seeded and not yet reviewed by people; treat these results as indicative.")
