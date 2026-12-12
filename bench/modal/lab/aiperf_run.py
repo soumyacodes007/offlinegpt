@@ -55,7 +55,8 @@ def trace(path: str, *, concurrency: int | None = None) -> list[str]:
 
 def summary(artifact_dir: Path) -> dict[str, Any]:
     """Pull the headline numbers out of AIPerf's JSON export, whatever it is called this version."""
-    exports = sorted(artifact_dir.rglob("*.json"), key=lambda path: path.stat().st_size, reverse=True)
+    # AIPerf's own summary first; the biggest other file is usually inputs.json, which holds prompts, not metrics.
+    exports = sorted(artifact_dir.rglob("*.json"), key=lambda path: (path.name != "profile_export_aiperf.json", -path.stat().st_size))
     for path in exports:
         try:
             data = json.loads(path.read_text())
@@ -75,8 +76,10 @@ def _find_metrics(data: Any) -> dict[str, dict[str, float]]:
         if isinstance(node, dict):
             stats = {key: float(value) for key, value in node.items() if key in STATS and isinstance(value, (int, float))}
             if stats:
-                found[name] = stats
+                found.setdefault(name, stats)  # the first (top-level) object wins
             for key, value in node.items():
+                if "warmup" in key:  # AIPerf repeats every metric for the warm-up requests
+                    continue
                 visit(value, str(node.get("tag", key)) if isinstance(value, dict) else key)
         elif isinstance(node, list):
             for item in node:
