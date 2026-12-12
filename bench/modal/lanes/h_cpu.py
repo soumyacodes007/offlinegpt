@@ -162,8 +162,13 @@ def _injections(lab: Lab, results: LaneResults) -> None:
     truth = np.array(data["label"])
     detectors = [lab.models.injection] + ([lab.models.prompt_guard] if os.environ.get("HF_TOKEN") else [])
     rows = []
+    skipped = []
     for model in detectors:
-        classifier = pipeline("text-classification", model=model, device="cpu", truncation=True, max_length=512)
+        try:
+            classifier = pipeline("text-classification", model=model, device="cpu", truncation=True, max_length=512)
+        except OSError:  # gated (Prompt Guard 2 without an accepted license): report it, don't fail the lane
+            skipped.append(model)
+            continue
         timings, predictions = [], []
         for row in data:
             began = time.perf_counter()
@@ -176,4 +181,5 @@ def _injections(lab: Lab, results: LaneResults) -> None:
                      "p50_ms": float(np.percentile(timings, 50)) * 1000, "p95_ms": float(np.percentile(timings, 95)) * 1000,
                      "examples": len(predictions)})
     results.save("e25_injection_detection", "Prompt-injection detection on CPU", rows, dataset=f"{repo} {split}",
-                 note=None if len(detectors) > 1 else "Prompt Guard 2 is gated; set an HF token with access to add it.")
+                 note=None if len(rows) > 1 else "Prompt Guard 2 is gated; it runs only with an HF token whose account accepted Meta's license.",
+                 skipped=skipped)
