@@ -6,6 +6,7 @@ import { Access } from "./pages/Access";
 import { Audit, Knowledge, Library, People, Usage } from "./pages/Admin";
 import { Home } from "./pages/Home";
 import { Models } from "./pages/Models";
+import { Settings } from "./pages/Settings";
 import { SignIn } from "./pages/SignIn";
 import "./styles.css";
 
@@ -19,6 +20,8 @@ const PAGES = [
   { id: "usage", label: "Usage", needs: ["usage"] },
   { id: "models", label: "Models", needs: ["usage"] },
   { id: "audit", label: "Audit log", needs: ["audit"] },
+  // Owners and admins only; see the filter below.
+  { id: "settings", label: "Settings", needs: [] },
 ] as const;
 type PageId = (typeof PAGES)[number]["id"];
 
@@ -30,7 +33,7 @@ function readPage(): PageId {
 function Shell({ me }: { me: Me }) {
   const queryClient = useQueryClient();
   const [page, setPage] = useState<PageId>(readPage);
-  const visible = PAGES.filter((item) => item.needs.length === 0 || item.needs.some((permission) => me.permissions.includes(permission)));
+  const visible = PAGES.filter((item) => (item.id === "settings" ? me.role !== "member" : item.needs.length === 0 || item.needs.some((permission) => me.permissions.includes(permission))));
   const signOut = useMutation({ mutationFn: () => api(empty, "/auth/logout", { method: "POST" }), onSettled: () => queryClient.invalidateQueries({ queryKey: ["me"] }) });
   const go = (id: PageId) => {
     window.location.hash = id;
@@ -59,6 +62,7 @@ function Shell({ me }: { me: Me }) {
         {current === "usage" ? <Usage me={me} /> : null}
         {current === "models" ? <Models /> : null}
         {current === "audit" ? <Audit /> : null}
+        {current === "settings" ? <Settings me={me} /> : null}
       </main>
     </div>
   );
