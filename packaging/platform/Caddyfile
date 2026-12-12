@@ -1,0 +1,25 @@
+# HTTPS in front of the platform for the one-click install (docker-compose.psu.yml).
+# Nothing here reaches the internet: no ACME, no OCSP, no trust-store changes.
+#
+# OFFLINEGPT_HOST  the name or IP address employees open
+# TLS              "internal" (Caddy's own certificate authority; give employees'
+#                  browsers /data/caddy/pki/authorities/local/root.crt), or
+#                  "/certs/server.crt /certs/server.key" for your organization's certificate
+{
+	auto_https disable_redirects
+	skip_install_trust
+	ocsp_stapling off
+	admin off
+}
+
+# Sign-in, the admin console and the API.
+{$OFFLINEGPT_HOST}:443 {
+	tls {$TLS}
+	reverse_proxy control:8790
+}
+
+# Each employee's own workspace app.
+{$OFFLINEGPT_HOST}:8793 {
+	tls {$TLS}
+	reverse_proxy control:8793
+}
