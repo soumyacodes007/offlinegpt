@@ -24,9 +24,15 @@ fetched inside Modal at run time; none is committed (see `DATASETS` in
 ## Before the paid hour
 
 1. **Log in to Modal once:** `pip install modal`, then `modal token new`.
+   If Modal says image builder 2024.10 is no longer supported, set
+   `MODAL_IMAGE_BUILDER_VERSION=2025.06` on every `modal run` (or raise the
+   workspace default in Modal's settings).
 2. **Optional Hugging Face token**, needed only for Prompt Guard 2 in lane H:
    - `modal secret create huggingface HF_TOKEN=hf_...`
    - then set `LAB_HF_SECRET=1` on every `modal run`.
+   - Prompt Guard is gated: accept Meta's license on its Hugging Face page with
+     the same account, or `download` skips it (403) and lane H reports only
+     the public detector.
 3. **Optional: record our own agent traces** (token counts only, no text) and
    upload them. Lane B always replays Moonshot's public tool-agent trace
    (Mooncake); our own traces are added next to it.
