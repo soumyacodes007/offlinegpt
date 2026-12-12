@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
-import { api, apiAll, auditSchema, documentSchema, memberSchema, sectionSchema, teamSchema, teamUsageSchema, usageLimitsSchema, usageSchema, workspaceRowSchema, type Me, type MemberRow, type UsageLimits } from "../api";
+import { api, apiAll, auditSchema, dailyUsageSchema, documentSchema, memberSchema, modelPricesSchema, sectionSchema, teamSchema, teamUsageSchema, usageLimitsSchema, usageSchema, workspaceRowSchema, type Me, type MemberRow, type ModelPrices, type UsageLimits } from "../api";
 import { Badge, Button, Card, Empty, ErrorText, Field, formatDate, inputClass } from "../ui";
 
 export function People({ me }: { me: Me }) {
@@ -177,12 +177,97 @@ export function Usage({ me }: { me: Me }) {
   const period = <select className={inputClass} value={days} onChange={(event) => setDays(Number(event.target.value))}><option value={1}>Today</option><option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option></select>;
   return (
     <div className="grid gap-5">
+      <Spend days={days} period={period} />
       <TeamUsage days={days} period={period} />
       <MemberUsage days={days} period={period} />
+      <ModelPricesCard canEdit={me.permissions.includes("access")} />
       <UsageLimitsCard canEdit={me.permissions.includes("access")} />
     </div>
   );
 }
+
+/** Amounts in the organization's chosen currency; a model without a price shows a dash. */
+function money(value: number | null, currency: string): string {
+  return value === null ? "—" : new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: value < 1 ? 4 : 2 }).format(value);
+}
+
+function Spend({ days, period }: { days: number; period: ReactNode }) {
+  const daily = useQuery({ queryKey: ["usage-daily", days], queryFn: () => api(z.object({ currency: z.string(), days: z.array(dailyUsageSchema) }), `/v1/usage/daily?days=${days}`) });
+  if (!daily.data) return <ErrorText error={daily.error} />;
+  const { currency } = daily.data;
+  const totals = new Map<string, { cost: number; tokens: number; unpriced: number }>();
+  for (const row of daily.data.days) {
+    const entry = totals.get(row.day) ?? { cost: 0, tokens: 0, unpriced: 0 };
+    entry.cost += row.cost ?? 0;
+    entry.tokens += row.promptTokens + row.completionTokens;
+    if (row.cost === null) entry.unpriced += row.promptTokens + row.completionTokens;
+    totals.set(row.day, entry);
+  }
+  const list = [...totals.entries()];
+  const spent = list.reduce((sum, [, entry]) => sum + entry.cost, 0);
+  const tokens = list.reduce((sum, [, entry]) => sum + entry.tokens, 0);
+  const unpriced = list.reduce((sum, [, entry]) => sum + entry.unpriced, 0);
+  // Chart cost when any model is priced, tokens otherwise.
+  const byCost = spent > 0;
+  const peak = Math.max(1, ...list.map(([, entry]) => (byCost ? entry.cost : entry.tokens)));
+  return (
+    <Card title="Spend" description="Cost per day at the prices set below, counted by the model gateway inside your network." actions={period}>
+      <div className="mb-4 flex flex-wrap gap-8">
+        <div><p className="text-xs text-slate-500">Spent</p><p className="text-2xl font-semibold tabular-nums">{money(spent, currency)}</p></div>
+        <div><p className="text-xs text-slate-500">Tokens</p><p className="text-2xl font-semibold tabular-nums">{tokens.toLocaleString()}</p></div>
+        {unpriced ? <div><p className="text-xs text-slate-500">Tokens on unpriced models</p><p className="text-2xl font-semibold tabular-nums text-amber-700">{unpriced.toLocaleString()}</p></div> : null}
+      </div>
+      {list.length === 0 ? <Empty>No model calls in this period.</Empty> : (
+        <div className="flex h-40 items-end gap-0.5 border-b border-slate-200" role="img" aria-label={`${byCost ? "Cost" : "Tokens"} per day`}>
+          {list.map(([day, entry]) => {
+            const value = byCost ? entry.cost : entry.tokens;
+            return (
+              <div key={day} className="group relative flex h-full flex-1 items-end">
+                <div className="w-full rounded-t bg-slate-800 group-hover:bg-slate-600" style={{ height: `${Math.max(2, (value / peak) * 100)}%` }} />
+                <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs text-white group-hover:block">{day}: {money(entry.cost, currency)} · {entry.tokens.toLocaleString()} tokens</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {list.length ? <div className="mt-1 flex justify-between text-xs text-slate-500"><span>{list[0]?.[0]}</span><span>{list.at(-1)?.[0]}</span></div> : null}
+    </Card>
+  );
+}
+
+function ModelPricesCard({ canEdit }: { canEdit: boolean }) {
+  const queryClient = useQueryClient();
+  const prices = useQuery({ queryKey: ["model-prices"], queryFn: () => api(z.object({ prices: modelPricesSchema }), "/v1/settings/model-prices") });
+  const save = useMutation({
+    mutationFn: (next: ModelPrices) => api(z.unknown(), "/v1/settings/model-prices", { method: "PUT", body: next }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+  const [form, setForm] = useState({ model: "", input: "", output: "" });
+  const current = prices.data?.prices;
+  if (!current) return <ErrorText error={prices.error} />;
+  return (
+    <Card title="Model prices" description="What each model costs per million tokens. For models you run yourself, use what you charge back to teams.">
+      <div className="grid gap-3 text-sm">
+        <label className="flex items-center gap-2">Currency
+          <input className={`${inputClass} w-20 uppercase`} maxLength={3} defaultValue={current.currency} disabled={!canEdit} onBlur={(event) => { const currency = event.target.value.trim().toUpperCase(); if (currency !== current.currency) save.mutate({ ...current, currency }); }} />
+        </label>
+        {Object.entries(current.models).map(([model, price]) => (
+          <p key={model} className="flex flex-wrap items-center justify-between gap-2"><span><span className="font-medium">{model}</span>: {money(price.inputPerMillion, current.currency)} in · {money(price.outputPerMillion, current.currency)} out, per million tokens</span>{canEdit ? <Button tone="danger" onClick={() => save.mutate({ ...current, models: Object.fromEntries(Object.entries(current.models).filter(([name]) => name !== model)) })}>Remove</Button> : null}</p>
+        ))}
+        {canEdit ? (
+          <form className="flex flex-wrap gap-2" onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate({ ...current, models: { ...current.models, [form.model.trim()]: { inputPerMillion: Number(form.input), outputPerMillion: Number(form.output) } } }); setForm({ model: "", input: "", output: "" }); }}>
+            <input className={`${inputClass} w-32`} placeholder="Model name" value={form.model} onChange={(event) => setForm({ ...form, model: event.target.value })} required />
+            <input className={`${inputClass} w-36`} type="number" min={0} step="any" placeholder="Input / million" value={form.input} onChange={(event) => setForm({ ...form, input: event.target.value })} required />
+            <input className={`${inputClass} w-36`} type="number" min={0} step="any" placeholder="Output / million" value={form.output} onChange={(event) => setForm({ ...form, output: event.target.value })} required />
+            <Button type="submit" disabled={save.isPending}>Set price</Button>
+          </form>
+        ) : null}
+        <ErrorText error={save.error} />
+      </div>
+    </Card>
+  );
+}
+
 function TeamUsage({ days, period }: { days: number; period: ReactNode }) {
   const usage = useQuery({ queryKey: ["team-usage", days], queryFn: () => api(z.object({ currency: z.string(), usage: z.array(teamUsageSchema) }), `/v1/usage/teams?days=${days}`) });
   const csv = () => {
@@ -265,10 +350,10 @@ function MemberUsage({ days, period }: { days: number; period: ReactNode }) {
     <Card title="Usage by person" description="Counted by the model gateway inside your network. Nothing is sent anywhere else." actions={period}>
       {usage.data?.usage.length === 0 ? <Empty>No model calls in this period.</Empty> : (
         <table className="w-full text-left text-sm">
-          <thead className="text-xs text-slate-500"><tr><th className="py-2">Person</th><th>Model</th><th className="text-right">Calls</th><th className="text-right">Failed</th><th className="text-right">Input tokens</th><th className="text-right">Output tokens</th></tr></thead>
+          <thead className="text-xs text-slate-500"><tr><th className="py-2">Person</th><th>Model</th><th className="text-right">Calls</th><th className="text-right">Failed</th><th className="text-right">Input tokens</th><th className="text-right">Output tokens</th><th className="text-right">Cost</th></tr></thead>
           <tbody>{usage.data?.usage.map((row) => (
             <tr key={`${row.memberId}-${row.model}`} className="border-t border-slate-100">
-              <td className="py-2">{row.email}</td><td>{row.model}</td><td className="text-right tabular-nums">{row.calls}</td><td className="text-right tabular-nums">{row.failed}</td><td className="text-right tabular-nums">{row.promptTokens.toLocaleString()}</td><td className="text-right tabular-nums">{row.completionTokens.toLocaleString()}</td>
+              <td className="py-2">{row.email}</td><td>{row.model}</td><td className="text-right tabular-nums">{row.calls}</td><td className="text-right tabular-nums">{row.failed}</td><td className="text-right tabular-nums">{row.promptTokens.toLocaleString()}</td><td className="text-right tabular-nums">{row.completionTokens.toLocaleString()}</td><td className="text-right tabular-nums">{money(row.cost, usage.data.currency)}</td>
             </tr>
           ))}</tbody>
         </table>
