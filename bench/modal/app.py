@@ -1,7 +1,7 @@
 """OfflineGPT inference lab on Modal (plan: docs/self-hosted-inference-lab.md).
 
     modal run bench/modal/app.py::download                 # weights -> volume (CPU, nearly free)
-    modal run bench/modal/app.py --dry                     # every lane on cheap GPUs with tiny models
+    modal run bench/modal/app.py --dry                     # every lane on cheap GPUs, small models and data
     modal run bench/modal/app.py --lanes a,b               # the real thing, some lanes
     modal run bench/modal/app.py                           # the real thing, all lanes in parallel
 
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import modal
 
-from config import DRY_GPU, LAB_PIP, LANE_GPU, LANE_MINUTES, VLLM_VERSION
+from config import DATASETS, DRY_GPU, LAB_PIP, LANE_GPU, LANE_MINUTES, POLYGLOT_COMMIT, POLYGLOT_REPO, VLLM_IMAGE
 
 HERE = Path(__file__).parent
 PLATFORM = HERE.parent.parent / "platform"
@@ -37,11 +37,12 @@ VOLUMES = {"/root/.cache/huggingface": hf_cache, "/root/.cache/vllm": vllm_cache
 # then run with LAB_HF_SECRET=1.
 SECRETS = [modal.Secret.from_name("huggingface")] if os.environ.get("LAB_HF_SECRET") == "1" else []
 
+# vLLM's own image (CUDA, torch and vLLM built together); Inkling 2 Mini needs its nightly build.
 _base = (
-    modal.Image.from_registry("nvidia/cuda:12.8.1-devel-ubuntu22.04", add_python="3.12")
+    modal.Image.from_registry(VLLM_IMAGE)
     .entrypoint([])
     .apt_install("curl", "unzip", "git", "ca-certificates", "gnupg")
-    .uv_pip_install(f"vllm=={VLLM_VERSION}", "huggingface_hub[hf_transfer]", "datasets", "aiperf", "httpx", "numpy")
+    .uv_pip_install("huggingface_hub[hf_transfer]", "datasets", "aiperf", "httpx", "numpy")
     .env({"HF_HUB_ENABLE_HF_TRANSFER": "1", "VLLM_SERVER_DEV_MODE": "1"})
 )
 
@@ -58,14 +59,19 @@ manager_image = _with_source(
     _base.run_commands("curl -fsSL https://bun.sh/install | bash", "ln -sf /root/.bun/bin/bun /usr/local/bin/bun")
     .add_local_dir(GPU_MANAGER, "/lab/gpu-manager", copy=True, ignore=["node_modules", "test"])
     .run_commands("cd /lab/gpu-manager && bun install --production")
+    # #18 / #19: Aider's polyglot exercises at a pinned commit, graded with pytest.
+    .run_commands(f"git clone {POLYGLOT_REPO} /lab/polyglot && cd /lab/polyglot && git checkout {POLYGLOT_COMMIT}")
+    .uv_pip_install("pytest")
 )
 docs_image = _with_source(
     _base.run_commands(
         "install -d /usr/share/postgresql-common/pgdg",
         "curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc",
-        "echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt jammy-pgdg main' > /etc/apt/sources.list.d/pgdg.list",
-        # The deployment's Postgres major version, with pgvector 0.8+ (iterative index scans).
-        "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-17 postgresql-17-pgvector",
+        "echo \"deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo $VERSION_CODENAME)-pgdg main\" > /etc/apt/sources.list.d/pgdg.list",
+        # The deployment's Postgres major version, with pgvector 0.8+ (iterative index scans), and the
+        # OCR the control service ships (OCR_ENGINE=tesseract: poppler + Tesseract, English and Hindi).
+        "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-17 postgresql-17-pgvector "
+        "poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin",
         "curl -fsSL https://bun.sh/install | bash", "ln -sf /root/.bun/bin/bun /usr/local/bin/bun",
     ).uv_pip_install("sentence-transformers", "rapidfuzz", "pillow")
     # Lane G runs the platform's own knowledge search (control service + db/policy/access packages).
@@ -78,7 +84,8 @@ docs_image = _with_source(
 )
 cpu_image = _with_source(
     modal.Image.debian_slim(python_version="3.12")
-    .uv_pip_install("presidio-analyzer", "transformers", "datasets", "numpy", "httpx", "torch", extra_index_url="https://download.pytorch.org/whl/cpu")
+    .uv_pip_install("presidio-analyzer", "transformers", "datasets", "huggingface_hub", "numpy", "httpx", "torch",
+                    extra_index_url="https://download.pytorch.org/whl/cpu")
     .run_commands("python -m spacy download en_core_web_lg")
 )
 
@@ -87,15 +94,35 @@ MODULES = {"a": "lanes.a_serving", "b": "lanes.b_caching", "c": "lanes.c_speed",
 
 
 def _traces(dry: bool) -> dict[str, Path]:
-    """Every *.jsonl on the traces volume; a dry run replays only the first 30 calls of each."""
+    """Every *.jsonl on the traces volume, plus Moonshot's public tool-agent trace; a dry run replays only the first calls."""
+    from config import lab as make_lab
+
+    lab = make_lab(dry)
     found: dict[str, Path] = {}
     for path in sorted(Path("/traces").glob("*.jsonl")):
-        if dry:
-            short = Path("/tmp") / path.name
-            short.write_text("\n".join(path.read_text().splitlines()[:30]) + "\n")
-            path = short
-        found[path.stem] = path
+        short = Path("/tmp") / path.name
+        short.write_text("\n".join(path.read_text().splitlines()[: lab.trace_requests]) + "\n")
+        found[path.stem] = short
+    found["mooncake-toolagent"] = _mooncake(lab.trace_requests, lab.max_model_len)
     return found
+
+
+def _mooncake(requests: int, max_model_len: int) -> Path:
+    """The first `requests` calls of the public Mooncake tool-agent trace that fit the context window, as AIPerf reads them."""
+    from datasets import load_dataset
+
+    repo, config = DATASETS["traces"]
+    path = Path("/tmp/mooncake-toolagent.jsonl")
+    rows = []
+    for row in load_dataset(repo, config, split="train"):
+        if row["input_length"] + row["output_length"] > max_model_len:
+            continue
+        rows.append(json.dumps({"timestamp": row["timestamp"], "input_length": row["input_length"],
+                                "output_length": row["output_length"], "hash_ids": row["hash_ids"]}))
+        if len(rows) == requests:
+            break
+    path.write_text("\n".join(rows) + "\n")
+    return path
 
 
 def _run_lane(name: str, run_id: str, dry: bool) -> dict[str, object]:
@@ -195,7 +222,8 @@ def write_manifest(run_id: str, dry: bool, lanes: list[str]) -> dict[str, object
 
     lab = make_lab(dry)
     manifest = {
-        "run": run_id, "dry": dry, "lanes": lanes, "vllm_image_version": VLLM_VERSION,
+        "run": run_id, "dry": dry, "lanes": lanes, "vllm_image": VLLM_IMAGE, "datasets": DATASETS,
+        "polyglot": f"{POLYGLOT_REPO}@{POLYGLOT_COMMIT}",
         "packages": installed_versions(["vllm", "aiperf", "torch", "transformers", "datasets", *LAB_PIP]),
         "models": lab.models.__dict__, "gpus": {lane: (DRY_GPU.get(lane, "L4") if dry else LANE_GPU[lane]) for lane in lanes},
         "expected_minutes": {lane: LANE_MINUTES[lane] for lane in lanes},
