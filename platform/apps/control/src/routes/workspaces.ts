@@ -120,6 +120,21 @@ export function registerWorkspaceRoutes(app: Hono<AppEnv>, deps: Deps) {
     return c.json({ checkpoints: await service.checkpoints(c.req.param("memberId")) });
   });
 
+  /**
+   * What is in a member's running workspace: chat titles and times, scheduled tasks
+   * and files it produced. Never the chats themselves. Each look is audited, and it
+   * needs the audit permission because titles can say a lot.
+   */
+  app.get("/v1/workspaces/:memberId/contents", access(deps, { permission: "audit" }), async (c) => {
+    if (!service) fail(404, "workspaces_disabled", "Workspaces are not set up on this deployment.");
+    const memberId = c.req.param("memberId");
+    const contents = await service.contents(memberId).catch((error: unknown) => {
+      fail(409, "workspace_unreachable", `The workspace didn't answer: ${error instanceof Error ? error.message : String(error)}`);
+    });
+    await audit(deps, c.get("member").id, "workspace.contents_viewed", { memberId });
+    return c.json(contents ? { running: true, ...contents } : { running: false });
+  });
+
   /** Put a member's files back as they were at their newest checkpoint. */
   app.post("/v1/workspaces/:memberId/restore", access(deps, { permission: "people" }), async (c) => {
     if (!service) fail(404, "workspaces_disabled", "Workspaces are not set up on this deployment.");

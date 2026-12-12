@@ -26,6 +26,17 @@ export const WORKSPACE_PORT = 8787;
 
 const workspaceList = z.object({ items: z.array(z.object({ id: z.string() })) });
 
+const sessionList = z.array(z.object({ id: z.string(), title: z.string().catch(""), time: z.object({ created: z.number(), updated: z.number() }) }));
+const scheduleList = z.object({ items: z.array(z.object({ id: z.string(), title: z.string(), state: z.string(), nextRunAt: z.string().nullable().catch(null) })) });
+const artifactList = z.object({ items: z.array(z.object({ path: z.string(), size: z.number(), updatedAt: z.number() })) });
+
+/** What a running workspace holds, for admins: chat titles and times, scheduled tasks, and the files it handed back. Never chat content. */
+export type WorkspaceContents = {
+  sessions: Array<{ id: string; title: string; createdAt: string; updatedAt: string }>;
+  schedule: Array<{ id: string; title: string; state: string; nextRunAt: string | null }>;
+  files: Array<{ path: string; size: number; updatedAt: string }>;
+};
+
 type Row = typeof workspaces.$inferSelect;
 export type Workspace = { memberId: string; containerName: string; token: string; status: Row["status"] };
 
@@ -193,6 +204,32 @@ export function createWorkspaceService(db: Database, docker: Docker, settings: W
   }
 
   return {
+    /** Null when the workspace isn't running: a stopped one isn't woken just to be looked at. */
+    async contents(memberId: string): Promise<WorkspaceContents | null> {
+      const row = await find(memberId);
+      if (!row || row.status !== "running") return null;
+      const base = `http://${row.containerName}:${WORKSPACE_PORT}`;
+      const read = async (path: string): Promise<unknown> => {
+        const response = await fetchImpl(`${base}${path}`, { headers: { authorization: `Bearer ${row.token}` }, signal: AbortSignal.timeout(10_000) });
+        if (!response.ok) throw new Error(`The workspace answered ${path} with HTTP ${response.status}.`);
+        return response.json();
+      };
+      const id = workspaceList.parse(await read("/workspaces")).items[0]?.id;
+      if (!id) return { sessions: [], schedule: [], files: [] };
+      const [sessions, schedule, files] = await Promise.all([
+        read(`/workspace/${id}/opencode2/api/session`).then((body) => sessionList.parse(body)),
+        read(`/workspace/${id}/schedule`).then((body) => scheduleList.parse(body).items),
+        read(`/workspace/${id}/artifacts`).then((body) => artifactList.parse(body).items),
+      ]);
+      return {
+        sessions: sessions
+          .map((session) => ({ id: session.id, title: session.title, createdAt: new Date(session.time.created).toISOString(), updatedAt: new Date(session.time.updated).toISOString() }))
+          .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt)),
+        schedule,
+        files: files.map((file) => ({ path: file.path, size: file.size, updatedAt: new Date(file.updatedAt).toISOString() })),
+      };
+    },
+
     async get(memberId: string): Promise<Workspace | null> {
       const row = await find(memberId);
       return row ? { memberId: row.memberId, containerName: row.containerName, token: row.token, status: row.status } : null;

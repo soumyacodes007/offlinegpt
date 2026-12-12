@@ -13,12 +13,15 @@ let dockerCalls: string[];
 let containerRequests: Array<{ url: string; authorization: string | null; cookie: string | null }>;
 let deliveries: Array<{ url: string; hostToken: string | null; body: unknown }>;
 let warmups = 0;
+let sessions: unknown[] = [];
 
 /** Stands in for a workspace server accepting its provider. */
 const deliverFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
   const url = input instanceof Request ? input.url : input.toString();
   if (url.endsWith("/workspaces")) return Response.json({ items: [{ id: "ws_1" }] });
-  if (url.endsWith("/opencode2/api/session")) { warmups += 1; return Response.json([]); }
+  if (url.endsWith("/opencode2/api/session")) { warmups += 1; return Response.json(sessions); }
+  if (url.endsWith("/ws_1/schedule")) return Response.json({ items: [{ id: "sch_1", title: "Monday sales summary", state: "active", nextRunAt: "2026-12-14T09:00:00.000Z", prompt: "never shown" }], total: 1 });
+  if (url.endsWith("/ws_1/artifacts")) return Response.json({ items: [{ id: "a", path: "reports/q3.xlsx", size: 2048, updatedAt: Date.UTC(2026, 11, 10) }] });
   deliveries.push({ url: input instanceof Request ? input.url : input.toString(), hostToken: new Headers(init?.headers).get("x-offlinegpt-host-token"), body: JSON.parse(typeof init?.body === "string" ? init.body : "null") });
   return Response.json({ ok: true });
 };
@@ -68,6 +71,7 @@ beforeEach(async () => {
   containerRequests = [];
   deliveries = [];
   warmups = 0;
+  sessions = [];
   h = await createHarness({
     workspaces: (db, now) => createWorkspaceService(db, createDocker(fakeDocker), settings, now, deliverFetch, 0),
     route: async (input, init) => {
@@ -365,6 +369,32 @@ test("commands an admin marks for approval reach workspaces as ask, and Test a c
   expect((await h.call("POST", "/v1/settings/workspace-policy/test", { token: owner, body: { command: "ls", memberId: "mem_missing" } })).status).toBe(404);
   expect((await h.call("POST", "/v1/settings/workspace-policy/test", { token: owner, body: { command: " " } })).status).toBe(400);
   expect((await h.call("POST", "/v1/settings/workspace-policy/test", { token: ada, body: { command: "ls" } })).status).toBe(403);
+});
+
+test("admins with the audit permission see a running workspace's chat titles, scheduled tasks and files, and each look is audited", async () => {
+  await h.call("POST", "/scim/v2/Users", { scim, body: { userName: "ada@example.test" } });
+  const ada = sessionFrom(await h.oidcSignIn({ sub: "a", email: "ada@example.test", name: "Ada" }));
+  const adaId = String((await json(await h.call("GET", "/v1/me", { token: ada }))).id);
+  expect(await json(await h.call("GET", `/v1/workspaces/${adaId}/contents`, { token: owner }))).toEqual({ running: false });
+
+  await h.call("POST", "/v1/me/workspace", { token: ada });
+  sessions = [
+    { id: "ses_old", title: "Draft leave policy", time: { created: Date.UTC(2026, 11, 1), updated: Date.UTC(2026, 11, 2) }, messages: ["never shown"] },
+    { id: "ses_new", title: "Q3 numbers", time: { created: Date.UTC(2026, 11, 9), updated: Date.UTC(2026, 11, 10) } },
+  ];
+  const seen = await h.call("GET", `/v1/workspaces/${adaId}/contents`, { token: owner });
+  expect(await json(seen)).toEqual({
+    running: true,
+    sessions: [
+      { id: "ses_new", title: "Q3 numbers", createdAt: "2026-12-09T00:00:00.000Z", updatedAt: "2026-12-10T00:00:00.000Z" },
+      { id: "ses_old", title: "Draft leave policy", createdAt: "2026-12-01T00:00:00.000Z", updatedAt: "2026-12-02T00:00:00.000Z" },
+    ],
+    schedule: [{ id: "sch_1", title: "Monday sales summary", state: "active", nextRunAt: "2026-12-14T09:00:00.000Z" }],
+    files: [{ path: "reports/q3.xlsx", size: 2048, updatedAt: "2026-12-10T00:00:00.000Z" }],
+  });
+  const audit = await json(await h.call("GET", "/v1/audit?action=workspace.contents_viewed", { token: owner }));
+  expect(JSON.stringify(audit)).toContain(adaId);
+  expect((await h.call("GET", `/v1/workspaces/${adaId}/contents`, { token: ada })).status).toBe(403);
 });
 
 test("admins see every workspace with its state, last use and newest checkpoint", async () => {
