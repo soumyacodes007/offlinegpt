@@ -35,13 +35,18 @@ VOLUMES = {"/root/.cache/huggingface": hf_cache, "/root/.cache/vllm": vllm_cache
 
 # Gated models (Prompt Guard 2) need a Hugging Face token: `modal secret create huggingface HF_TOKEN=...`
 # then run with LAB_HF_SECRET=1.
-SECRETS = [modal.Secret.from_name("huggingface")] if os.environ.get("LAB_HF_SECRET") == "1" else []
+# Decided the same way on the laptop (LAB_HF_SECRET=1) and in the container (the secret's HF_TOKEN is present),
+# or Modal refuses to start the function: it must see the same dependencies on both sides.
+_HF_SECRET = os.environ.get("LAB_HF_SECRET") == "1" if modal.is_local() else "HF_TOKEN" in os.environ
+SECRETS = [modal.Secret.from_name("huggingface")] if _HF_SECRET else []
 
 # vLLM's own image (CUDA, torch and vLLM built together); Inkling 2 Mini needs its nightly build.
 _base = (
     modal.Image.from_registry(VLLM_IMAGE)
     .entrypoint([])
     .apt_install("curl", "unzip", "git", "ca-certificates", "gnupg")
+    # The image ships only `python3`; Modal's install steps and the lanes call `python`.
+    .run_commands("ln -sf \"$(command -v python3)\" /usr/local/bin/python")
     .uv_pip_install("huggingface_hub[hf_transfer]", "datasets", "aiperf", "httpx", "numpy")
     .env({"HF_HUB_ENABLE_HF_TRANSFER": "1", "VLLM_SERVER_DEV_MODE": "1"})
 )
