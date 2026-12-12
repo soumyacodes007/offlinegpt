@@ -29,6 +29,44 @@ export type WorkspacePolicy = z.infer<typeof workspacePolicySchema>;
 /** Nothing restricted until an admin says otherwise. */
 export const OPEN_POLICY: WorkspacePolicy = { commands: "allow", blockedCommands: [], approvalCommands: [], browserOrigins: null, blockBrowserUploads: false };
 
+/**
+ * `*` matches any run of characters and `?` one, ignoring case, the same way
+ * the workspace server matches commands. Written without a regular expression
+ * so a pattern full of wildcards can't hang on a long command.
+ */
+export function commandMatches(pattern: string, value: string): boolean {
+  const rule = pattern.toLowerCase();
+  const command = value.toLowerCase();
+  let ruleIndex = 0;
+  let commandIndex = 0;
+  let star = -1;
+  let retry = 0;
+  while (commandIndex < command.length) {
+    if (rule[ruleIndex] === "?" || rule[ruleIndex] === command[commandIndex]) { ruleIndex++; commandIndex++; }
+    else if (rule[ruleIndex] === "*") { star = ruleIndex++; retry = commandIndex; }
+    else if (star >= 0) { ruleIndex = star + 1; commandIndex = ++retry; }
+    else return false;
+  }
+  while (rule[ruleIndex] === "*") ruleIndex++;
+  return ruleIndex === rule.length;
+}
+
+export type CommandVerdict =
+  | { outcome: "blocked"; reason: "commands_off" }
+  | { outcome: "blocked"; reason: "blocked_pattern"; pattern: string }
+  | { outcome: "needs_approval"; pattern: string }
+  | { outcome: "allowed" };
+
+/** What the workspace does with this command under these rules: blocks win over approval, approval over running freely. */
+export function judgeCommand(policy: WorkspacePolicy, command: string): CommandVerdict {
+  if (policy.commands === "deny") return { outcome: "blocked", reason: "commands_off" };
+  const blocked = policy.blockedCommands.find((pattern) => commandMatches(pattern, command));
+  if (blocked) return { outcome: "blocked", reason: "blocked_pattern", pattern: blocked };
+  const approval = policy.approvalCommands.find((pattern) => commandMatches(pattern, command));
+  if (approval) return { outcome: "needs_approval", pattern: approval };
+  return { outcome: "allowed" };
+}
+
 const KEY = "workspace.policy";
 
 export async function readWorkspacePolicy(db: Database): Promise<WorkspacePolicy> {

@@ -6,7 +6,10 @@ import { access, fail, readJson, SESSION_COOKIE, type AppEnv } from "../http";
 import { resolveSession, type Member } from "../sessions";
 import { desc, eq, max } from "drizzle-orm";
 import { members, teams, workspaceCheckpoints, workspaces } from "@offlinegpt-platform/db";
-import { membersOfTeams, readTeamPolicies, readWorkspacePolicy, workspacePolicySchema, writeTeamPolicy, writeWorkspacePolicy } from "../workspaces/policy";
+import { z } from "zod";
+import { judgeCommand, memberWorkspacePolicy, membersOfTeams, readTeamPolicies, readWorkspacePolicy, workspacePolicySchema, writeTeamPolicy, writeWorkspacePolicy } from "../workspaces/policy";
+
+const testCommandSchema = z.object({ command: z.string().trim().min(1, "Type a command to test.").max(2000), memberId: z.string().min(1).optional() });
 import { WORKSPACE_PORT, type WorkspaceService } from "../workspaces/service";
 
 /** Request headers the container must never see: the member's own credentials and hop-by-hop headers. */
@@ -58,6 +61,17 @@ export function registerWorkspaceRoutes(app: Hono<AppEnv>, deps: Deps) {
     // Running workspaces take it now; the rest get it when they next start.
     const missed = deps.workspaces ? await deps.workspaces.applyPolicy() : 0;
     return c.json({ policy, missed });
+  });
+
+  /** What a workspace would do with a command: under the organization's rules, or everything that applies to one member. */
+  app.post("/v1/settings/workspace-policy/test", access(deps, { permission: "access" }), async (c) => {
+    const body = await readJson(c, testCommandSchema);
+    if (body.memberId) {
+      const [member] = await deps.db.select({ id: members.id }).from(members).where(eq(members.id, body.memberId)).limit(1);
+      if (!member) fail(404, "member_not_found", "That person doesn't exist.");
+    }
+    const policy = body.memberId ? await memberWorkspacePolicy(deps.db, body.memberId) : await readWorkspacePolicy(deps.db);
+    return c.json({ verdict: judgeCommand(policy, body.command) });
   });
 
   /** Teams with extra rules on top of the organization's; the strictest setting wins for each member. */
