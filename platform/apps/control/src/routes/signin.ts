@@ -29,6 +29,18 @@ export async function readBranding(deps: Deps): Promise<Branding> {
   return parsed.success ? parsed.data : NO_BRANDING;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+type OidcHealth = { method: "oidc"; ok: boolean; latencyMs: number | null; clockSkewSeconds: number | null; error: string | null };
+type SamlHealth = { method: "saml"; certificateExpiresAt: string | null; error: string | null };
+const discoveryCheck = z.object({ issuer: z.string() });
+
+/** How far the identity provider's clock is from this server's, from its Date header, in whole seconds. */
+function skewSeconds(response: Response, now: Date): number | null {
+  const date = response.headers.get("date");
+  const at = date ? Date.parse(date) : Number.NaN;
+  return Number.isNaN(at) ? null : Math.round((at - now.getTime()) / 1000);
+}
+
 export function registerSignInRoutes(app: Hono<AppEnv>, deps: Deps) {
   /** Everything the sign-in page needs before anyone is signed in. Reveals nothing about people. */
   app.get("/auth/info", access(deps, "public"), async (c) => {
@@ -48,4 +60,45 @@ export function registerSignInRoutes(app: Hono<AppEnv>, deps: Deps) {
     return c.json({ branding });
   });
 
+  /**
+   * Is sign-in healthy? Checks the identity provider answers, its clock agrees with
+   * ours, the SAML certificate isn't about to expire, directory sync is alive, and
+   * lists the latest refused sign-ins with their reference codes.
+   */
+  app.get("/v1/settings/sign-in-health", access(deps, "admin"), async (c) => {
+    const now = deps.now();
+    const oidc = deps.config.oidc;
+    let identityProvider: OidcHealth | SamlHealth | null = null;
+    if (oidc) {
+      const started = Date.now();
+      identityProvider = await deps.fetch(`${oidc.issuer}/.well-known/openid-configuration`, { signal: AbortSignal.timeout(5_000) })
+        .then(async (response): Promise<OidcHealth> => {
+          const ok = response.ok && discoveryCheck.safeParse(await response.json()).success;
+          return { method: "oidc", ok, latencyMs: Date.now() - started, clockSkewSeconds: skewSeconds(response, now), error: ok ? null : `Discovery answered HTTP ${response.status}` };
+        })
+        .catch((): OidcHealth => ({ method: "oidc", ok: false, latencyMs: null, clockSkewSeconds: null, error: "Not reachable from this server" }));
+    } else if (deps.config.saml) {
+      try {
+        const certificate = new X509Certificate(Buffer.from(deps.config.saml.idpCert, "base64"));
+        identityProvider = { method: "saml", certificateExpiresAt: new Date(certificate.validTo).toISOString(), error: null };
+      } catch {
+        identityProvider = { method: "saml", certificateExpiresAt: null, error: "The SAML_IDP_CERT setting isn't a readable certificate" };
+      }
+    }
+    const refusals = or(like(auditEvents.action, "auth.%.refused"), like(auditEvents.action, "auth.%.rejected"), eq(auditEvents.action, "auth.oidc.failed"));
+    const [[failures], recent, [lastSync], scimToken] = await Promise.all([
+      deps.db.select({ value: count() }).from(auditEvents).where(and(refusals, gte(auditEvents.at, new Date(now.getTime() - DAY_MS)))),
+      deps.db.select({ at: auditEvents.at, action: auditEvents.action, details: auditEvents.details }).from(auditEvents).where(refusals).orderBy(desc(auditEvents.id)).limit(10),
+      deps.db.select({ at: auditEvents.at }).from(auditEvents).where(eq(auditEvents.actor, "scim")).orderBy(desc(auditEvents.id)).limit(1),
+      readScimTokenHash(deps),
+    ]);
+    const text = (value: unknown) => (typeof value === "string" ? value : null);
+    return c.json({
+      serverTime: now.toISOString(),
+      identityProvider,
+      directorySync: { tokenSet: scimToken !== null, lastChangeAt: lastSync?.at ?? null },
+      refusedLastDay: failures?.value ?? 0,
+      recentRefusals: recent.map((event) => ({ at: event.at, action: event.action, reason: text(event.details.reason), ref: text(event.details.ref), email: text(event.details.email) })),
+    });
+  });
 }

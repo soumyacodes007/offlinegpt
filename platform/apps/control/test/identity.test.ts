@@ -250,9 +250,29 @@ describe("the sign-in page", () => {
       const start = await down.call("GET", "/auth/oidc/start");
       expect(start.status).toBe(302);
       expect(start.headers.get("location")).toContain("?signin=idp_down&ref=");
+      const owner = await down.setupOwner();
+      const health = await json(await down.call("GET", "/v1/settings/sign-in-health", { token: owner }));
+      expect(health.identityProvider).toEqual({ method: "oidc", ok: false, latencyMs: expect.any(Number), clockSkewSeconds: null, error: "Discovery answered HTTP 503" });
     } finally {
       await down.close();
     }
+  });
+
+  test("the sign-in health page shows the provider answering, directory sync, and the latest refusals with their codes", async () => {
+    const owner = await h.setupOwner();
+    const scim = await scimToken(owner);
+    await scimUser(scim, "ada@example.test", "Ada");
+    const refused = await h.oidcSignIn({ sub: "idp-eve", email: "eve@example.test", name: "Eve" });
+    const ref = new URL(refused.headers.get("location") ?? "").searchParams.get("ref");
+
+    const health = await json(await h.call("GET", "/v1/settings/sign-in-health", { token: owner }));
+    expect(health.identityProvider).toMatchObject({ method: "oidc", ok: true, error: null });
+    expect(health.directorySync).toMatchObject({ tokenSet: true });
+    expect((health.directorySync as { lastChangeAt: string | null }).lastChangeAt).not.toBeNull();
+    expect(health.refusedLastDay).toBe(1);
+    expect(health.recentRefusals).toMatchObject([{ action: "auth.oidc.refused", reason: "unknown", ref, email: "eve@example.test" }]);
+    const ada = sessionFrom(await h.oidcSignIn({ sub: "idp-ada", email: "ada@example.test", name: "Ada" }));
+    expect((await h.call("GET", "/v1/settings/sign-in-health", { token: ada })).status).toBe(403);
   });
 
   test("the identity provider's own refusal, a different account and the page to come back to all reach the right place", async () => {
