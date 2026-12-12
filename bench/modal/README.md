@@ -80,7 +80,7 @@ If money runs short, drop lane F first, then the quality half of lane C.
 | D | L40S | GPU manager with 3 sleepable models (Qwen3-0.6B, Inkling 2 Mini as coder, Qwen3-VL-8B): S1, S2, #16/S5 effort routing, S4/S11 routing per team, #13 compressed day, #14 wake latency, S9 decision log, **#18 cost per solved coding task, #19 model comparison** | GSM8K; Aider polyglot (34 Python exercises, pinned commit, graded by their tests) | — |
 | E | 3× L4 | #6 five balancing policies, S6 per-replica heatmap, #8 scale-out 1→3, #15/S7 kill a replica | Generated agent sessions | S8 burst scale-up |
 | F | 2× H100 | #12/S12 prefill/decode split over NIXL vs two replicas | Generated prompts | — |
-| G | L40S | #21 OCR, **Tesseract (shipped) vs Inkling 2 Mini**, on real Hindi and English scans, #23 the **shipped** search end to end on Hindi government page scans (scan → OCR → search) and on SciFact, #31 filtered retrieval, #32 `cache_salt`, #39 OCR throughput, #40 embedding batch, #44 rerank depth | `sarvamai/indic-ocr-bench`, `hyperbots-inc/synthetic-hindi-business-documents`, `jinaai/hindi-gov-vqa_beir`, `BeIR/scifact` | #22 drawings (needs real DXF files) |
+| G | L40S | #21 OCR, **Tesseract (shipped) vs Inkling 2 Mini**, on real Hindi and English scans, #23 the **shipped** search end to end on Hindi government page scans (scan → OCR → search) and on SciFact, #31 filtered retrieval, #32 `cache_salt`, #39 OCR throughput, #40 embedding batch, #44 rerank depth, **#45 Hindi RAG answers** (right answer, right passage, NOT FOUND when there is none), **#46 circulars RAG** (refuses off-topic questions, names the right circular, never relies on a replaced one) | `sarvamai/indic-ocr-bench`, `hyperbots-inc/synthetic-hindi-business-documents`, `jinaai/hindi-gov-vqa_beir`, `BeIR/scifact`, `ai4bharat/IndicQA` (Hindi), `opnsrcntrbtrian/sebi-circulars` | #22 drawings (needs real DXF files) |
 | H | CPU | #17 router accuracy on held-out prompts, #24 Indian ID detection (precision, recall, hard negatives), #25 injection detection | `vllm-sr/router-signal-suite` (held-out domain sets), `Pranshurs/ylemis-india-pii-benchmark`, `somukandula/maskara-indian-pii-200k`, `deepset/prompt-injections` | — |
 
 **Not in this code:**
@@ -102,6 +102,13 @@ If money runs short, drop lane F first, then the quality half of lane C.
   Prompt Guard 2 is gated, so it runs only with an HF token that has access.
 - **Business-document OCR truth** is in the generator's reading order; #21 also
   reports word recall, which ignores order.
+- **RAG answers (#45, #46):** the shipped hybrid search picks the top 5 passages,
+  shown to Inkling the way the MCP `search_knowledge` tool prints them (replaced
+  documents last and labelled). The lab loads each document as one section and
+  cuts long circulars at 4,000 characters. The circulars set's labels are seeded,
+  not yet reviewed by people, so #46 is indicative. Loaders and scoring were
+  checked locally on 2026-12-13 against the real files with perfect and wrong
+  replies; the model's answers need the Modal run.
 
 ## Layout
 
@@ -111,7 +118,7 @@ bench/modal/
   config.py           models, GPUs, sweeps; dry=True shrinks everything
   lab/                vllm_proc (start/sleep/wake), recorders (metrics, nvidia-smi),
                       aiperf_run, agent_client (sessions, pauses, session ids),
-                      router (stand-in), results (layout + manifest)
+                      router (stand-in), rag (RAG loaders and scoring), results (layout + manifest)
   lanes/              a_serving b_caching c_speed d_gpu_manager e_router f_pd g_docs h_cpu
   charts/make_charts.py
 bench/traces/record.ts         OpenCode sessions -> Mooncake JSONL (numbers only)
