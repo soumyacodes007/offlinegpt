@@ -58,10 +58,12 @@ async def stream_chat(client: httpx.AsyncClient, url: str, body: dict[str, Any],
                     continue
                 event = json.loads(line[6:])
                 for choice in event.get("choices") or []:
-                    piece = (choice.get("delta") or {}).get("content") or (choice.get("delta") or {}).get("reasoning_content")
+                    delta = choice.get("delta") or {}
+                    # Reasoning counts for time to first token but isn't part of the answer.
+                    piece = delta.get("content")
+                    if (piece or delta.get("reasoning_content") or delta.get("reasoning")) and record.ttft is None:
+                        record.ttft = time.monotonic() - began
                     if piece:
-                        if record.ttft is None:
-                            record.ttft = time.monotonic() - began
                         text.append(piece)
                 usage = event.get("usage")
                 if usage:
