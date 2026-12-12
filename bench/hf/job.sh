@@ -26,10 +26,11 @@ install_bun() {
 }
 config_value() { (cd "$lab_dir" && python3 -c "import config; print(config.$1)"); }
 
-install_py "huggingface_hub[hf_transfer]" datasets aiperf httpx numpy
+# Pinned to what the Modal dry run resolved: left free, uv picked aiperf 0.5.0, whose Pillow has no Python 3.14 build.
+install_py "huggingface_hub[hf_transfer]" "datasets==5.2.0" "aiperf==0.15.0" "httpx==0.29.0" numpy
 mkdir -p /lab
 case "$lane" in
-  b) install_py lmcache ;;
+  b) install_py "lmcache==0.5.8" ;;
   c) install_py "lm-eval[api,ifeval]" ;;
   d)
     install_bun
@@ -62,6 +63,12 @@ case "$lane" in
   a | f) ;;
   *) echo "lane $lane does not run on HF Jobs (lane h needs no GPU: run it on Modal or locally)" >&2; exit 2 ;;
 esac
+
+if [ "${LAB_SETUP_ONLY:-}" = 1 ]; then
+  (cd "$lab_dir" && python3 -c "import aiperf, datasets, httpx; from lab import runner; import importlib; importlib.import_module(runner.MODULES['$lane'])")
+  echo "== setup for lane $lane OK"
+  exit 0
+fi
 
 mkdir -p /results /bucket/results
 save() { cp -r /results/. /bucket/results/ 2>/dev/null || true; }
