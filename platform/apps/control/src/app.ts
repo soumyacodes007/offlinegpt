@@ -15,6 +15,7 @@ import { registerSamlRoutes } from "./routes/saml";
 import { registerSsoRoutes } from "./routes/sso";
 import { registerJoiningRoutes } from "./routes/joining";
 import { registerSignInRoutes } from "./routes/signin";
+import { registerModelRoutes } from "./routes/models";
 import { registerPeopleRoutes } from "./routes/people";
 import { registerRequestRoutes } from "./routes/requests";
 import { registerRuleRoutes } from "./routes/rules";
@@ -37,6 +38,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   registerRequestRoutes(app, deps);
   registerAuditRoutes(app, deps);
   registerInferenceRoutes(app, deps);
+  registerModelRoutes(app, deps);
   registerWorkspaceRoutes(app, deps);
   registerKnowledgeRoutes(app, deps);
   registerMcpRoutes(app, deps);

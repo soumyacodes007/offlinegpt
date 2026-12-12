@@ -204,3 +204,12 @@ test("an admin's per-model and per-team daily limits refuse requests once used u
   expect((await ask("key-bob", "main")).status).toBe(429);
   expect(upstreamCalls).toHaveLength(3);
 });
+
+test("the model health check says which model servers answer, without their addresses or keys", async () => {
+  const healthy = await (await gateway().request("/health/models")).json();
+  expect(healthy.models).toMatchObject([{ alias: "main", displayName: "Qwen 7B", contextLength: 16384, ok: true, error: null }, { alias: "large", ok: true }]);
+  upstreamDown = true;
+  const down = await (await gateway().request("/health/models")).json();
+  expect(down.models).toMatchObject([{ alias: "main", ok: false, latencyMs: null, error: "Not reachable" }, { alias: "large", ok: false }]);
+  expect(JSON.stringify(down)).not.toContain("vllm");
+});

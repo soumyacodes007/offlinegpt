@@ -93,4 +93,44 @@ test("admins price each model and see spend per person, per team and per day", a
   expect(JSON.stringify(audit)).toContain("usage.prices_changed");
 });
 
+test("the models screen shows each model's health, last week's use, price, limit and the rules that name it", async () => {
+  let gatewayUp = true;
+  const models = await createHarness({
+    modelGatewayUrl: "http://model-gateway.internal:8791/v1",
+    route: async (input) => {
+      const url = new URL(input instanceof Request ? input.url : input.toString());
+      if (url.hostname !== "model-gateway.internal") return null;
+      if (!gatewayUp) throw new TypeError("fetch failed");
+      expect(url.pathname).toBe("/health/models");
+      return Response.json({ models: [
+        { alias: "main", displayName: "Qwen 7B", contextLength: 16384, ok: true, latencyMs: 40, error: null },
+        { alias: "large", displayName: "Qwen 32B", contextLength: 32768, ok: false, latencyMs: null, error: "Not reachable" },
+      ] });
+    },
+  });
+  try {
+    const admin = await models.setupOwner();
+    const memberId = String((await json(await models.call("GET", "/v1/me", { token: admin }))).id);
+    await models.db.insert(usageRecords).values([
+      { memberId, model: "main", promptTokens: 100, completionTokens: 20, status: "completed" },
+      { memberId, model: "main", promptTokens: 5, completionTokens: null, status: "failed" },
+    ]);
+    await models.call("PUT", "/v1/settings/model-prices", { token: admin, body: { currency: "USD", models: { main: { inputPerMillion: 1, outputPerMillion: 2 } } } });
+    await models.call("PUT", "/v1/settings/usage-limits", { token: admin, body: { teams: {}, models: { large: { dailyTokensPerMember: 5000 } } } });
+    expect((await models.call("POST", "/v1/rules", { token: admin, body: { kind: "model", target: "lar*", effect: "deny", principal: { type: "everyone" }, reason: "Not ready" } })).status).toBe(201);
+
+    const screen = await json(await models.call("GET", "/v1/models", { token: admin }));
+    expect(screen.gateway).toBe("ok");
+    expect(screen.models).toEqual([
+      { alias: "main", displayName: "Qwen 7B", contextLength: 16384, ok: true, latencyMs: 40, error: null, week: { calls: 2, failed: 1, tokens: 125, people: 1 }, price: { inputPerMillion: 1, outputPerMillion: 2 }, currency: "USD", dailyTokensPerMember: null, rules: 0 },
+      { alias: "large", displayName: "Qwen 32B", contextLength: 32768, ok: false, latencyMs: null, error: "Not reachable", week: { calls: 0, failed: 0, tokens: 0, people: 0 }, price: null, currency: "USD", dailyTokensPerMember: 5000, rules: 1 },
+    ]);
+
+    gatewayUp = false;
+    expect(await json(await models.call("GET", "/v1/models", { token: admin }))).toEqual({ gateway: "unreachable", models: [] });
+  } finally {
+    await models.close();
+  }
+  // Without a gateway set, the screen says so instead of failing.
+  expect(await json(await h.call("GET", "/v1/models", { token: owner }))).toEqual({ gateway: "not_configured", models: [] });
 });

@@ -75,6 +75,8 @@ export type HarnessOptions = {
   embeddingsUrl?: string;
   /** How far the identity provider's clock runs ahead of the server's (negative: behind). */
   idpClockSkewMs?: number;
+  /** The model gateway the models screen asks for model health. */
+  modelGatewayUrl?: string;
   /** Reads scanned PDF pages in place of a real OCR engine. */
   ocr?: Ocr;
 };
@@ -94,6 +96,7 @@ export async function createHarness(options: HarnessOptions = {}) {
     OIDC_CLIENT_SECRET: "control-secret",
     OIDC_JIT: options.oidcJit ? "1" : "0",
     SECRETS_KEY: options.secretsKey,
+    MODEL_GATEWAY_URL: options.modelGatewayUrl,
     ...(options.embeddingsUrl ? { EMBEDDINGS_URL: options.embeddingsUrl, EMBEDDINGS_MODEL: "test-embedder", EMBEDDINGS_DIMENSIONS: "4" } : {}),
     ...(options.saml ? { SAML_ENTRY_POINT: "http://idp.example.test/sso", SAML_IDP_CERT: options.saml.idpCert, SAML_JIT: options.saml.jit ? "1" : "0" } : {}),
   });

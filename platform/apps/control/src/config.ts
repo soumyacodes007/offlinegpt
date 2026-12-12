@@ -87,6 +87,8 @@ export type Config = {
   /** Null when no SECRETS_KEY is set: secrets can't be stored. */
   secretsKey: string | null;
   auditSyslog: string | null;
+  /** The model gateway's OpenAI-compatible URL (ending in /v1), for the models screen; null when not set. */
+  modelGatewayUrl: URL | null;
   /** Null when knowledge search is keyword-only. */
   embeddings: { url: string; model: string; dimensions: number } | null;
   /** Null when scanned pages are not read. */
@@ -121,6 +123,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     workspaceOriginPort: parsed.WORKSPACE_ORIGIN_PORT,
     secretsKey: parsed.SECRETS_KEY ?? null,
     auditSyslog: parsed.AUDIT_SYSLOG ?? null,
+    modelGatewayUrl: parsed.MODEL_GATEWAY_URL ? new URL(parsed.MODEL_GATEWAY_URL) : null,
     embeddings: parseEmbeddings(parsed),
     ocr: parseOcr(parsed),
   };

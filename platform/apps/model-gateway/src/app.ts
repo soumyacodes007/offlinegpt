@@ -89,6 +89,26 @@ export function createGateway(deps: GatewayDeps): Hono {
   app.get("/health", (c) => c.json({ ok: true }));
 
   /**
+   * Whether each model's server answers, for the admin console. Internal only: it
+   * names models and how fast they answer, never their addresses or keys.
+   */
+  app.get("/health/models", async (c) => {
+    const checks = await Promise.all(deps.models.map(async (model) => {
+      const started = Date.now();
+      try {
+        const response = await deps.fetch(`${model.upstreamUrl.replace(/\/+$/, "")}/models`, {
+          headers: model.upstreamApiKey ? { authorization: `Bearer ${model.upstreamApiKey}` } : {},
+          signal: AbortSignal.timeout(5_000),
+        });
+        return { alias: model.alias, displayName: model.displayName, contextLength: model.contextLength, ok: response.ok, latencyMs: Date.now() - started, error: response.ok ? null : `HTTP ${response.status}` };
+      } catch (error) {
+        return { alias: model.alias, displayName: model.displayName, contextLength: model.contextLength, ok: false, latencyMs: null, error: error instanceof Error && error.name === "TimeoutError" ? "No answer within 5 seconds" : "Not reachable" };
+      }
+    }));
+    return c.json({ models: checks });
+  });
+
+  /**
    * The model catalog OpenCode reads (models.dev format) at OPENCODE_MODELS_URL/api.json.
    * It only describes the configured models; who may use them is checked on each call.
    */
