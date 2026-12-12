@@ -41,7 +41,35 @@ function skewSeconds(response: Response, now: Date): number | null {
   return Number.isNaN(at) ? null : Math.round((at - now.getTime()) / 1000);
 }
 
+const ADMIN_LINK_KEY = "auth.admin_link";
+const ADMIN_LINK_MS = 15 * 60 * 1000;
+const adminLinkSchema = z.object({ hash: z.string().length(64), expiresAt: z.iso.datetime() });
+
+/**
+ * Break-glass for when single sign-on is down: someone with a shell on the server
+ * makes a one-time link that signs in the owner. Making a new link voids the last one.
+ */
+export async function issueAdminLink(db: Database, publicUrl: URL, now: Date): Promise<string> {
+  const token = randomToken(32);
+  const value = { hash: sha256(token), expiresAt: new Date(now.getTime() + ADMIN_LINK_MS).toISOString() };
+  await db.insert(settings).values({ key: ADMIN_LINK_KEY, value }).onConflictDoUpdate({ target: settings.key, set: { value } });
+  return new URL(`/auth/admin-link/${token}`, publicUrl).toString();
+}
+
 export function registerSignInRoutes(app: Hono<AppEnv>, deps: Deps) {
+  app.get("/auth/admin-link/:token", access(deps, "public"), async (c) => {
+    // Spent on first use, right or wrong, so a link can't be guessed at.
+    const [row] = await deps.db.delete(settings).where(eq(settings.key, ADMIN_LINK_KEY)).returning();
+    const link = adminLinkSchema.safeParse(row?.value);
+    const valid = link.success && Date.parse(link.data.expiresAt) > deps.now().getTime() && safeEqual(sha256(c.req.param("token")), link.data.hash);
+    if (!valid) return backToSignIn(deps, c, "auth.admin_link.refused", "expired");
+    const [owner] = await deps.db.select({ id: members.id }).from(members).where(and(eq(members.role, "owner"), eq(members.active, true))).orderBy(asc(members.createdAt)).limit(1);
+    if (!owner) return backToSignIn(deps, c, "auth.admin_link.refused", "inactive");
+    await audit(deps, owner.id, "auth.admin_link.used");
+    await signIn(deps, c, owner.id);
+    return c.redirect(new URL("/", deps.config.publicUrl).toString(), 302);
+  });
+
   /** Everything the sign-in page needs before anyone is signed in. Reveals nothing about people. */
   app.get("/auth/info", access(deps, "public"), async (c) => {
     const [people] = await deps.db.select({ value: count() }).from(members);

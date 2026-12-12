@@ -302,4 +302,21 @@ describe("the sign-in page", () => {
     }
   });
 
+  test("a one-time link from the server signs in the owner once, within 15 minutes", async () => {
+    await h.setupOwner();
+    const { issueAdminLink } = await import("../src/routes/signin");
+    const link = new URL(await issueAdminLink(h.db, new URL("http://control.example.test"), new Date()));
+    const used = await h.call("GET", link.pathname);
+    expect(used.headers.get("location")).toBe("http://control.example.test/");
+    expect(await json(await h.call("GET", "/v1/me", { token: sessionFrom(used) }))).toMatchObject({ email: OWNER_EMAIL, role: "owner" });
+    expect((await h.call("GET", link.pathname)).headers.get("location")).toContain("?signin=expired");
+
+    const late = new URL(await issueAdminLink(h.db, new URL("http://control.example.test"), new Date()));
+    h.advance(16 * 60 * 1000);
+    expect((await h.call("GET", late.pathname)).headers.get("location")).toContain("?signin=expired");
+    const wrong = new URL(await issueAdminLink(h.db, new URL("http://control.example.test"), new Date(Date.now() + 16 * 60 * 1000)));
+    expect((await h.call("GET", `${wrong.pathname}x`)).headers.get("location")).toContain("?signin=expired");
+    // A wrong guess spends the link.
+    expect((await h.call("GET", wrong.pathname)).headers.get("location")).toContain("?signin=expired");
+  });
 });

@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "bun src/main.ts",
+    "admin-link": "bun src/admin-link.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },

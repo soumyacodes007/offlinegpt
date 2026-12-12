@@ -1,4 +1,5 @@
-import { openDatabase } from "@offlinegpt-platform/db";
+import { count } from "drizzle-orm";
+import { members, openDatabase } from "@offlinegpt-platform/db";
 import { createApp } from "./app";
 import { createWorkspaceOrigin } from "./routes/workspaces";
 import { parseConfig } from "./config";
@@ -45,6 +46,10 @@ const checkpointTimer = workspaces && checkpointMs
 const server = Bun.serve({ port: config.port, hostname: "0.0.0.0", fetch: app.fetch });
 const origin = workspaces ? Bun.serve({ port: config.workspaceOriginPort, hostname: "0.0.0.0", fetch: createWorkspaceOrigin(deps, workspaces).fetch, idleTimeout: 255 }) : null;
 console.log(JSON.stringify({ level: "info", service: "control", message: "listening", port: server.port, workspacePort: origin?.port ?? null }));
+// Air-gapped admins often have only this log: print where to go, never a secret.
+const [people] = await database.db.select({ value: count() }).from(members);
+if (!people?.value) console.log(JSON.stringify({ level: "info", service: "control", message: "No owner yet. Open this link and enter the SETUP_CODE to create the owner account.", url: new URL("/?setup", config.publicUrl).toString() }));
+console.log(JSON.stringify({ level: "info", service: "control", message: "If single sign-on is down, run 'pnpm admin-link' in apps/control on this server for a one-time owner sign-in link." }));
 
 async function shutdown() {
   if (idleTimer) clearInterval(idleTimer);
