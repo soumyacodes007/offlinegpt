@@ -1,0 +1,33 @@
+# Added on top of docker-compose.yml by the one-click install (install.sh):
+# HTTPS on ports 443 and 8793, and images that only ever come from the bundle.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.psu.yml --env-file .env up -d --no-build --pull never
+
+services:
+  proxy:
+    image: ${CADDY_IMAGE:-caddy:2.10-alpine}
+    restart: unless-stopped
+    environment:
+      OFFLINEGPT_HOST: ${OFFLINEGPT_HOST:?set OFFLINEGPT_HOST}
+      TLS: ${TLS:-internal}
+    ports:
+      - "443:443"
+      - "8793:8793"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy-data:/data
+    depends_on:
+      control: { condition: service_healthy }
+    networks: [edge]
+
+  postgres: { pull_policy: never }
+  vllm: { pull_policy: never }
+  model-gateway: { pull_policy: never }
+  control: { pull_policy: never }
+  backup: { pull_policy: never }
+
+volumes:
+  # Holds the certificate authority Caddy makes when TLS=internal: keep it, or
+  # employees' browsers will need the new root certificate.
+  caddy-data: {}
