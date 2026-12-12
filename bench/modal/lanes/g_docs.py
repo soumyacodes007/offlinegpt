@@ -25,6 +25,7 @@ import asyncio
 import base64
 import io
 import json
+import os
 import random
 import re
 import subprocess
@@ -166,7 +167,12 @@ def _tesseract(page: Page) -> str:
     with tempfile.NamedTemporaryFile(suffix=".jpg") as image:
         image.write(page.image)
         image.flush()
-        run = subprocess.run(["tesseract", image.name, "stdout", "-l", TESSERACT_LANGUAGES], capture_output=True, text=True, timeout=300, check=False)
+        # One OpenMP thread each: 8 Tesseracts that each start a thread per core swamp the machine.
+        try:
+            run = subprocess.run(["tesseract", image.name, "stdout", "-l", TESSERACT_LANGUAGES], capture_output=True, text=True,
+                                 timeout=300, check=False, env={**os.environ, "OMP_THREAD_LIMIT": "1"})
+        except subprocess.TimeoutExpired:
+            return ""  # scored as a failed read
     return run.stdout
 
 
