@@ -3,6 +3,9 @@
 #   cp packaging/platform/.env.example packaging/platform/.env   # then edit it
 #   docker compose -f packaging/platform/docker-compose.yml --env-file packaging/platform/.env up -d --build
 #
+# Or, on a server without internet: build a bundle with bundle.sh and run its
+# install.sh (docs/platform-spec/one-click-install.md).
+#
 # Ports published on the host:
 #   8790  control: sign-in, admin console and API
 #   8793  control: each employee's own workspace app (same host, its own port)
@@ -33,17 +36,24 @@ services:
       retries: 20
 
   vllm:
-    image: vllm/vllm-openai:v0.11.0
+    # Some models need a newer vLLM (Inkling 2 Mini: the nightly image), so the image is a setting.
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:v0.11.0}
     restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    # The agent calls tools, so vLLM needs a parser that matches the model family.
+    # VLLM_EXTRA_ARGS adds the flags a model's recipe asks for (e.g. a reasoning parser).
     command:
-      - --model=/models/${MODEL_DIR:?set MODEL_DIR}
-      - --served-model-name=${MODEL_ALIAS:-main}
-      - --max-model-len=${MODEL_CONTEXT_LENGTH:-16384}
-      - --gpu-memory-utilization=${GPU_MEMORY_UTILIZATION:-0.85}
-      # The agent calls tools; vLLM needs a parser that matches the model family.
-      - --enable-auto-tool-choice
-      - --tool-call-parser=${MODEL_TOOL_PARSER:-hermes}
+      - >-
+        exec vllm serve "/models/$$MODEL_DIR" --served-model-name "$$MODEL_ALIAS"
+        --max-model-len "$$MODEL_CONTEXT_LENGTH" --gpu-memory-utilization "$$GPU_MEMORY_UTILIZATION"
+        --enable-auto-tool-choice --tool-call-parser "$$MODEL_TOOL_PARSER" $$VLLM_EXTRA_ARGS
     environment:
+      MODEL_DIR: ${MODEL_DIR:?set MODEL_DIR}
+      MODEL_ALIAS: ${MODEL_ALIAS:-main}
+      MODEL_CONTEXT_LENGTH: ${MODEL_CONTEXT_LENGTH:-16384}
+      GPU_MEMORY_UTILIZATION: ${GPU_MEMORY_UTILIZATION:-0.85}
+      MODEL_TOOL_PARSER: ${MODEL_TOOL_PARSER:-hermes}
+      VLLM_EXTRA_ARGS: ${VLLM_EXTRA_ARGS:-}
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
     volumes:
@@ -119,9 +129,11 @@ services:
       MODELS: *models
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    # CONTROL_BIND=127.0.0.1 keeps both ports on the host only, behind a TLS proxy
+    # (the one-click install's proxy reaches control over the edge network).
     ports:
-      - "${CONTROL_PORT:-8790}:8790"
-      - "${WORKSPACE_PORT:-8793}:8793"
+      - "${CONTROL_BIND:-0.0.0.0}:${CONTROL_PORT:-8790}:8790"
+      - "${CONTROL_BIND:-0.0.0.0}:${WORKSPACE_PORT:-8793}:8793"
     depends_on:
       postgres: { condition: service_healthy }
     networks: [internal, edge]
