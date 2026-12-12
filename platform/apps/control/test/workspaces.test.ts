@@ -339,6 +339,45 @@ test("a team's rules add to the organization's for its members only, and follow 
   expect((await h.call("DELETE", `/v1/settings/workspace-policy/teams/${team}`, { token: owner })).status).toBe(204);
   expect((await json(await h.call("GET", "/v1/settings/workspace-policy/teams", { token: owner }))).teams).toEqual([]);
 });
+
+test("commands an admin marks for approval reach workspaces as ask, and Test a command explains what a workspace would do", async () => {
+  await h.call("POST", "/scim/v2/Users", { scim, body: { userName: "ada@example.test" } });
+  const ada = sessionFrom(await h.oidcSignIn({ sub: "a", email: "ada@example.test", name: "Ada" }));
+  const adaId = String((await json(await h.call("GET", "/v1/me", { token: ada }))).id);
+  await h.call("POST", "/v1/me/workspace", { token: owner });
+  deliveries = [];
+  const policy = { commands: "allow", blockedCommands: ["git push --force*"], approvalCommands: ["git push*", "rm -rf *"], browserOrigins: null, blockBrowserUploads: false };
+  expect((await h.call("PUT", "/v1/settings/workspace-policy", { token: owner, body: policy })).status).toBe(200);
+  expect(deliveries[0]?.body).toEqual({ policy: { execution: { commands: "allow", blockedCommands: ["git push --force*"], approvalCommands: ["git push*", "rm -rf *"], blockBrowserUploads: false } } });
+
+  const test = async (command: string, memberId?: string) => (await json(await h.call("POST", "/v1/settings/workspace-policy/test", { token: owner, body: { command, ...(memberId ? { memberId } : {}) } }))).verdict;
+  expect(await test("git push origin main")).toEqual({ outcome: "needs_approval", pattern: "git push*" });
+  expect(await test("GIT PUSH --force origin main")).toEqual({ outcome: "blocked", reason: "blocked_pattern", pattern: "git push --force*" });
+  expect(await test("ls -la")).toEqual({ outcome: "allowed" });
+
+  // A team that turns commands off makes every command blocked for its members only.
+  const team = String(((await json(await h.call("POST", "/v1/teams", { token: owner, body: { name: "Finance" } }))).team as { id: string }).id);
+  await h.call("PUT", `/v1/teams/${team}/members`, { token: owner, body: { memberIds: [adaId] } });
+  await h.call("PUT", `/v1/settings/workspace-policy/teams/${team}`, { token: owner, body: { ...policy, commands: "deny", approvalCommands: [] } });
+  expect(await test("ls -la", adaId)).toEqual({ outcome: "blocked", reason: "commands_off" });
+  expect(await test("ls -la")).toEqual({ outcome: "allowed" });
+
+  expect((await h.call("POST", "/v1/settings/workspace-policy/test", { token: owner, body: { command: "ls", memberId: "mem_missing" } })).status).toBe(404);
+  expect((await h.call("POST", "/v1/settings/workspace-policy/test", { token: owner, body: { command: " " } })).status).toBe(400);
+  expect((await h.call("POST", "/v1/settings/workspace-policy/test", { token: ada, body: { command: "ls" } })).status).toBe(403);
+});
+
+test("admins see every workspace with its state, last use and newest checkpoint", async () => {
+  await h.call("POST", "/v1/me/workspace", { token: owner });
+  const before = (await json(await h.call("GET", "/v1/workspaces", { token: owner }))).workspaces;
+  expect(before).toEqual([expect.objectContaining({ email: "owner@example.test", status: "running", active: true, lastCheckpointAt: null })]);
+  await createWorkspaceService(h.db, createDocker(fakeDocker), settings, () => new Date(), deliverFetch, 0).checkpointAll(2);
+  const after = (await json(await h.call("GET", "/v1/workspaces", { token: owner }))).workspaces;
+  expect(after).toEqual([expect.objectContaining({ lastCheckpointAt: expect.any(String) })]);
+  await h.call("POST", "/scim/v2/Users", { scim, body: { userName: "ada@example.test" } });
+  const ada = sessionFrom(await h.oidcSignIn({ sub: "a", email: "ada@example.test", name: "Ada" }));
+  expect((await h.call("GET", "/v1/workspaces", { token: ada })).status).toBe(403);
+});
 test("admins see every workspace with its state, last use and newest checkpoint", async () => {
   await h.call("POST", "/v1/me/workspace", { token: owner });
   const before = (await json(await h.call("GET", "/v1/workspaces", { token: owner }))).workspaces;

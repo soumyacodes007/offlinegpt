@@ -6,7 +6,10 @@ import { access, fail, readJson, SESSION_COOKIE, type AppEnv } from "../http";
 import { resolveSession, type Member } from "../sessions";
 import { desc, eq, max } from "drizzle-orm";
 import { members, teams, workspaceCheckpoints, workspaces } from "@offlinegpt-platform/db";
-import { membersOfTeams, readTeamPolicies, readWorkspacePolicy, workspacePolicySchema, writeTeamPolicy, writeWorkspacePolicy } from "../workspaces/policy";
+import { z } from "zod";
+import { judgeCommand, memberWorkspacePolicy, membersOfTeams, readTeamPolicies, readWorkspacePolicy, workspacePolicySchema, writeTeamPolicy, writeWorkspacePolicy } from "../workspaces/policy";
+
+const testCommandSchema = z.object({ command: z.string().trim().min(1, "Type a command to test.").max(2000), memberId: z.string().min(1).optional() });
 import { WORKSPACE_PORT, type WorkspaceService } from "../workspaces/service";
 
 /** Request headers the container must never see: the member's own credentials and hop-by-hop headers. */
@@ -60,6 +63,17 @@ export function registerWorkspaceRoutes(app: Hono<AppEnv>, deps: Deps) {
     return c.json({ policy, missed });
   });
 
+  /** What a workspace would do with a command: under the organization's rules, or everything that applies to one member. */
+  app.post("/v1/settings/workspace-policy/test", access(deps, { permission: "access" }), async (c) => {
+    const body = await readJson(c, testCommandSchema);
+    if (body.memberId) {
+      const [member] = await deps.db.select({ id: members.id }).from(members).where(eq(members.id, body.memberId)).limit(1);
+      if (!member) fail(404, "member_not_found", "That person doesn't exist.");
+    }
+    const policy = body.memberId ? await memberWorkspacePolicy(deps.db, body.memberId) : await readWorkspacePolicy(deps.db);
+    return c.json({ verdict: judgeCommand(policy, body.command) });
+  });
+
   /** Teams with extra rules on top of the organization's; the strictest setting wins for each member. */
   app.get("/v1/settings/workspace-policy/teams", access(deps, { permission: "access" }), async (c) => {
     const [policies, rows] = await Promise.all([readTeamPolicies(deps.db), deps.db.select({ id: teams.id, name: teams.name }).from(teams)]);
@@ -86,6 +100,19 @@ export function registerWorkspaceRoutes(app: Hono<AppEnv>, deps: Deps) {
     await audit(deps, c.get("member").id, "workspace.team_policy_removed", { teamId });
     if (deps.workspaces) await deps.workspaces.applyPolicy(await membersOfTeams(deps.db, [teamId]));
     return c.body(null, 204);
+  });
+
+  /** Every workspace with its state, when it was last used and its newest checkpoint, for spotting ones that aren't backed up. */
+  app.get("/v1/workspaces", access(deps, { permission: "people" }), async (c) => {
+    if (!service) return c.json({ workspaces: [] });
+    const latest = deps.db.select({ memberId: workspaceCheckpoints.memberId, at: max(workspaceCheckpoints.createdAt).as("at") }).from(workspaceCheckpoints).groupBy(workspaceCheckpoints.memberId).as("latest");
+    const rows = await deps.db
+      .select({ memberId: workspaces.memberId, email: members.email, name: members.name, active: members.active, status: workspaces.status, lastActiveAt: workspaces.lastActiveAt, lastCheckpointAt: latest.at })
+      .from(workspaces)
+      .innerJoin(members, eq(members.id, workspaces.memberId))
+      .leftJoin(latest, eq(latest.memberId, workspaces.memberId))
+      .orderBy(desc(workspaces.lastActiveAt));
+    return c.json({ workspaces: rows });
   });
 
   /** Every workspace with its state, when it was last used and its newest checkpoint, for spotting ones that aren't backed up. */
