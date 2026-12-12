@@ -76,7 +76,7 @@ def run(lab: Lab, results: LaneResults) -> None:
                     summary, per_replica = _measure(replicas, replicas, policy, workload, results, label=f"policy-{policy}")
                     policy_rows.append(summary)
                     heat_rows += per_replica
-                results.save("e06_router_policies", "Cache hits and time to first token by balancing policy", policy_rows, model=model, **workload)
+                results.save("e06_router_policies", "Cache hits and time to first token by balancing policy", policy_rows, **workload)
                 results.save("s06_replica_heatmap", "Prefix cache hits per replica, per policy", heat_rows, model=model)
 
                 scale_rows = []
