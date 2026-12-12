@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
-import { api, apiAll, decisionSchema, describeCause, empty, KINDS, memberSchema, policySchema, requestSchema, ruleSchema, teamSchema, type AccessRule, type Me, type WorkspacePolicy } from "../api";
+import { api, apiAll, decisionSchema, describeCause, empty, KINDS, memberSchema, policySchema, requestSchema, ruleSchema, teamSchema, verdictSchema, type AccessRule, type CommandVerdict, type Me, type WorkspacePolicy } from "../api";
 import { Badge, Button, Card, Empty, ErrorText, Field, formatDate, inputClass } from "../ui";
 
 const membersQuery = { queryKey: ["members"], queryFn: async () => ({ members: await apiAll(z.object({ members: z.array(memberSchema), next: z.string().nullable() }), "/v1/members", (page) => page.members) }) };
@@ -145,13 +145,14 @@ export function Access({ me }: { me: Me }) {
       {me.permissions.includes("requests") ? <PendingRequests /> : null}
       {rules ? <WorkspacePolicy /> : null}
       {rules ? <TeamWorkspacePolicies /> : null}
+      {rules ? <TestCommand /> : null}
+      {rules ? <TeamWorkspacePolicies /> : null}
       {rules ? <CheckAccess /> : null}
       {rules ? <NewRule /> : null}
       {rules ? <RuleList /> : null}
     </div>
   );
 }
-
 const EMPTY_POLICY: WorkspacePolicy = { commands: "allow", blockedCommands: [], approvalCommands: [], browserOrigins: null, blockBrowserUploads: false };
 
 type PolicyDraft = { commands: "allow" | "deny"; blocked: string; approval: string; limitBrowser: boolean; origins: string; blockUploads: boolean };
@@ -171,6 +172,7 @@ function PolicyForm({ policy, saveLabel, onSave, saving, extra }: { policy: Work
       {form.commands === "allow" ? (
         <>
           <Field label="Commands it may never run" hint="One per line, * as a wildcard, e.g. curl *"><textarea className={`${inputClass} h-24 font-mono`} value={form.blocked} onChange={(event) => set({ blocked: event.target.value })} /></Field>
+          <Field label="Commands that need the person to approve them first" hint="One per line, e.g. git push*. The assistant stops and asks in the chat before running them."><textarea className={`${inputClass} h-24 font-mono`} value={form.approval} onChange={(event) => set({ approval: event.target.value })} /></Field>
         </>
       ) : null}
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.limitBrowser} onChange={(event) => set({ limitBrowser: event.target.checked })} />Only let the browser open these sites (turns off web search)</label>
@@ -186,7 +188,89 @@ function PolicyForm({ policy, saveLabel, onSave, saving, extra }: { policy: Work
 function Missed({ count }: { count: number | undefined }) {
   return count ? <span className="text-sm text-amber-700">{count} workspaces didn't answer; they'll follow the rules when they next start.</span> : null;
 }
+const EMPTY_POLICY: WorkspacePolicy = { commands: "allow", blockedCommands: [], approvalCommands: [], browserOrigins: null, blockBrowserUploads: false };
 
+type PolicyDraft = { commands: "allow" | "deny"; blocked: string; approval: string; limitBrowser: boolean; origins: string; blockUploads: boolean };
+
+/** The rule fields, shared by the organization's rules and each team's. */
+    mutationFn: (policy: WorkspacePolicy) => api(z.object({ missed: z.number() }), "/v1/settings/workspace-policy", { method: "PUT", body: policy }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["workspace-policy"] }),
+    <form className="grid gap-3" onSubmit={(event: FormEvent) => { event.preventDefault(); onSave(fromDraft(form)); setDraft(null); }}>
+  if (!current.data) return null;
+        <>
+          <Field label="Commands it may never run" hint="One per line, * as a wildcard, e.g. curl *"><textarea className={`${inputClass} h-24 font-mono`} value={form.blocked} onChange={(event) => set({ blocked: event.target.value })} /></Field>
+      <PolicyForm key={JSON.stringify(current.data.policy)} policy={current.data.policy} saveLabel="Save workspace rules" saving={save.isPending} onSave={(policy) => save.mutate(policy)} extra={<><Missed count={save.data?.missed} /><ErrorText error={save.error} /></>} />
+    </Card>
+  );
+}
+
+const teamPoliciesSchema = z.object({ teams: z.array(z.object({ teamId: z.string(), name: z.string(), policy: policySchema })) });
+
+/** Extra rules for one team, on top of everyone's; the strictest setting wins. */
+function TeamWorkspacePolicies() {
+  const queryClient = useQueryClient();
+  const teams = useQuery(teamsQuery);
+  const policies = useQuery({ queryKey: ["team-policies"], queryFn: () => api(teamPoliciesSchema, "/v1/settings/workspace-policy/teams") });
+  const [teamId, setTeamId] = useState("");
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["team-policies"] });
+  const save = useMutation({
+    mutationFn: (policy: WorkspacePolicy) => api(z.object({ missed: z.number() }), `/v1/settings/workspace-policy/teams/${encodeURIComponent(teamId)}`, { method: "PUT", body: policy }),
+    onSuccess: refresh,
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api(empty, `/v1/settings/workspace-policy/teams/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    onSuccess: refresh,
+  });
+  const existing = policies.data?.teams.find((entry) => entry.teamId === teamId);
+  return (
+    <Card title="Team workspace rules" description="Give a team stricter rules than everyone else, for example no commands for Finance. A person gets the strictest of their organization's and teams' rules.">
+      {policies.data?.teams.length ? (
+        <ul className="mb-4 grid gap-2 text-sm">
+          {policies.data.teams.map((entry) => (
+            <li key={entry.teamId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2">
+              <span className="font-medium">{entry.name}</span>
+              <span className="flex gap-2"><Button tone="secondary" onClick={() => setTeamId(entry.teamId)}>Edit</Button><Button tone="danger" onClick={() => remove.mutate(entry.teamId)} disabled={remove.isPending}>Remove</Button></span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <Field label="Team">
+        <select className={inputClass} value={teamId} onChange={(event) => setTeamId(event.target.value)}>
+          <option value="">Choose a team…</option>
+          {teams.data?.teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+        </select>
+      </Field>
+      {teamId ? (
+        <div className="mt-3">
+          <PolicyForm key={`${teamId}:${JSON.stringify(existing?.policy ?? null)}`} policy={existing?.policy ?? EMPTY_POLICY} saveLabel="Save team rules" saving={save.isPending} onSave={(policy) => save.mutate(policy)} extra={<><Missed count={save.data?.missed} /><ErrorText error={save.error ?? remove.error} /></>} />
+        </div>
+      ) : null}
+    </Card>
+  );
+}
+
+function describeVerdict(verdict: CommandVerdict): { tone: "green" | "red" | "amber"; label: string; detail: string } {
+  if (verdict.outcome === "allowed") return { tone: "green", label: "Runs", detail: "No rule stops it." };
+  if (verdict.outcome === "needs_approval") return { tone: "amber", label: "Asks first", detail: `It matches ${verdict.pattern}, so the assistant asks the person before running it.` };
+  if (verdict.reason === "commands_off") return { tone: "red", label: "Blocked", detail: "Commands are turned off for this person." };
+  return { tone: "red", label: "Blocked", detail: `It matches ${verdict.pattern}.` };
+}
+
+/** Try a command against the rules before saving them or when someone asks why one was stopped. */
+function TestCommand() {
+  const { members } = usePeopleNames();
+  const [form, setForm] = useState({ command: "", memberId: "" });
+  const test = useMutation({ mutationFn: () => api(z.object({ verdict: verdictSchema }), "/v1/settings/workspace-policy/test", { method: "POST", body: { command: form.command, ...(form.memberId ? { memberId: form.memberId } : {}) } }) });
+  const result = test.data ? describeVerdict(test.data.verdict) : null;
+  return (
+    <Card title="Test a command" description="See what a workspace would do with a command under the saved rules: run it, ask first, or block it.">
+      <form className="grid gap-3 sm:grid-cols-[2fr_1fr_auto]" onSubmit={(event: FormEvent) => { event.preventDefault(); test.mutate(); }}>
+        <Field label="Command"><input className={`${inputClass} font-mono`} value={form.command} onChange={(event) => setForm({ ...form, command: event.target.value })} placeholder="git push origin main" required /></Field>
+        <Field label="For"><select className={inputClass} value={form.memberId} onChange={(event) => setForm({ ...form, memberId: event.target.value })}><option value="">Everyone (organization rules)</option>{members.map((member) => <option key={member.id} value={member.id}>{member.email}</option>)}</select></Field>
+        <div className="flex items-end"><Button type="submit" disabled={test.isPending}>Test</Button></div>
+      </form>
+      <ErrorText error={test.error} />
+      {result ? <p className="mt-3 text-sm"><Badge tone={result.tone}>{result.label}</Badge> {result.detail}</p> : null}
 function WorkspacePolicy() {
   const queryClient = useQueryClient();
   const current = useQuery({ queryKey: ["workspace-policy"], queryFn: () => api(z.object({ policy: policySchema }), "/v1/settings/workspace-policy") });
