@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
-import { api, apiAll, decisionSchema, describeCause, KINDS, memberSchema, requestSchema, ruleSchema, teamSchema, type AccessRule, type Me } from "../api";
+import { api, apiAll, decisionSchema, describeCause, empty, KINDS, memberSchema, policySchema, requestSchema, ruleSchema, teamSchema, type AccessRule, type Me, type WorkspacePolicy } from "../api";
 import { Badge, Button, Card, Empty, ErrorText, Field, formatDate, inputClass } from "../ui";
 
 const membersQuery = { queryKey: ["members"], queryFn: async () => ({ members: await apiAll(z.object({ members: z.array(memberSchema), next: z.string().nullable() }), "/v1/members", (page) => page.members) }) };
@@ -144,6 +144,7 @@ export function Access({ me }: { me: Me }) {
     <div className="grid gap-5">
       {me.permissions.includes("requests") ? <PendingRequests /> : null}
       {rules ? <WorkspacePolicy /> : null}
+      {rules ? <TeamWorkspacePolicies /> : null}
       {rules ? <CheckAccess /> : null}
       {rules ? <NewRule /> : null}
       {rules ? <RuleList /> : null}
@@ -151,42 +152,101 @@ export function Access({ me }: { me: Me }) {
   );
 }
 
-const policySchema = z.object({ commands: z.enum(["allow", "deny"]), blockedCommands: z.array(z.string()), browserOrigins: z.array(z.string()).nullable(), blockBrowserUploads: z.boolean() });
+const EMPTY_POLICY: WorkspacePolicy = { commands: "allow", blockedCommands: [], approvalCommands: [], browserOrigins: null, blockBrowserUploads: false };
+
+type PolicyDraft = { commands: "allow" | "deny"; blocked: string; approval: string; limitBrowser: boolean; origins: string; blockUploads: boolean };
+
+const toDraft = (policy: WorkspacePolicy): PolicyDraft => ({ commands: policy.commands, blocked: policy.blockedCommands.join("\n"), approval: policy.approvalCommands.join("\n"), limitBrowser: policy.browserOrigins !== null, origins: (policy.browserOrigins ?? []).join("\n"), blockUploads: policy.blockBrowserUploads });
+const lines = (text: string) => text.split("\n").map((line) => line.trim()).filter(Boolean);
+const fromDraft = (draft: PolicyDraft): WorkspacePolicy => ({ commands: draft.commands, blockedCommands: lines(draft.blocked), approvalCommands: lines(draft.approval), browserOrigins: draft.limitBrowser ? lines(draft.origins) : null, blockBrowserUploads: draft.blockUploads });
+
+/** The rule fields, shared by the organization's rules and each team's. */
+function PolicyForm({ policy, saveLabel, onSave, saving, extra }: { policy: WorkspacePolicy; saveLabel: string; onSave: (policy: WorkspacePolicy) => void; saving: boolean; extra?: ReactNode }) {
+  const [draft, setDraft] = useState<PolicyDraft | null>(null);
+  const form = draft ?? toDraft(policy);
+  const set = (patch: Partial<PolicyDraft>) => setDraft({ ...form, ...patch });
+  return (
+    <form className="grid gap-3" onSubmit={(event: FormEvent) => { event.preventDefault(); onSave(fromDraft(form)); setDraft(null); }}>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.commands === "deny"} onChange={(event) => set({ commands: event.target.checked ? "deny" : "allow" })} />Don't let the assistant run commands</label>
+      {form.commands === "allow" ? (
+        <>
+          <Field label="Commands it may never run" hint="One per line, * as a wildcard, e.g. curl *"><textarea className={`${inputClass} h-24 font-mono`} value={form.blocked} onChange={(event) => set({ blocked: event.target.value })} /></Field>
+        </>
+      ) : null}
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.limitBrowser} onChange={(event) => set({ limitBrowser: event.target.checked })} />Only let the browser open these sites (turns off web search)</label>
+      {form.limitBrowser ? (
+        <Field label="Allowed sites" hint="One per line, e.g. https://intranet.example.gov"><textarea className={`${inputClass} h-24 font-mono`} value={form.origins} onChange={(event) => set({ origins: event.target.value })} /></Field>
+      ) : null}
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.blockUploads} onChange={(event) => set({ blockUploads: event.target.checked })} />Don't let the browser upload files</label>
+      <div className="flex flex-wrap items-center gap-3"><Button type="submit" disabled={saving}>{saveLabel}</Button>{extra}</div>
+    </form>
+  );
+}
+
+function Missed({ count }: { count: number | undefined }) {
+  return count ? <span className="text-sm text-amber-700">{count} workspaces didn't answer; they'll follow the rules when they next start.</span> : null;
+}
 
 function WorkspacePolicy() {
   const queryClient = useQueryClient();
   const current = useQuery({ queryKey: ["workspace-policy"], queryFn: () => api(z.object({ policy: policySchema }), "/v1/settings/workspace-policy") });
-  const [draft, setDraft] = useState<{ commands: "allow" | "deny"; blocked: string; limitBrowser: boolean; origins: string; blockUploads: boolean } | null>(null);
-  const loaded = current.data?.policy;
-  const form = draft ?? (loaded ? { commands: loaded.commands, blocked: loaded.blockedCommands.join("\n"), limitBrowser: loaded.browserOrigins !== null, origins: (loaded.browserOrigins ?? []).join("\n"), blockUploads: loaded.blockBrowserUploads } : null);
-  const lines = (text: string) => text.split("\n").map((line) => line.trim()).filter(Boolean);
   const save = useMutation({
-    mutationFn: () => {
-      if (!form) throw new Error("Still loading.");
-      return api(z.object({ missed: z.number() }), "/v1/settings/workspace-policy", { method: "PUT", body: { commands: form.commands, blockedCommands: lines(form.blocked), browserOrigins: form.limitBrowser ? lines(form.origins) : null, blockBrowserUploads: form.blockUploads } });
-    },
-    onSuccess: async () => { setDraft(null); await queryClient.invalidateQueries({ queryKey: ["workspace-policy"] }); },
+    mutationFn: (policy: WorkspacePolicy) => api(z.object({ missed: z.number() }), "/v1/settings/workspace-policy", { method: "PUT", body: policy }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["workspace-policy"] }),
   });
-  if (!form) return null;
-  const set = (patch: Partial<typeof form>) => setDraft({ ...form, ...patch });
+  if (!current.data) return null;
   return (
     <Card title="Workspace rules" description="What everyone's assistant may do inside their workspace. Running workspaces follow a change at once.">
-      <form className="grid gap-3" onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate(); }}>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.commands === "deny"} onChange={(event) => set({ commands: event.target.checked ? "deny" : "allow" })} />Don't let the assistant run commands</label>
-        {form.commands === "allow" ? (
-          <Field label="Commands it may never run" hint="One per line, * as a wildcard, e.g. curl *"><textarea className={`${inputClass} h-24 font-mono`} value={form.blocked} onChange={(event) => set({ blocked: event.target.value })} /></Field>
-        ) : null}
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.limitBrowser} onChange={(event) => set({ limitBrowser: event.target.checked })} />Only let the browser open these sites (turns off web search)</label>
-        {form.limitBrowser ? (
-          <Field label="Allowed sites" hint="One per line, e.g. https://intranet.example.gov"><textarea className={`${inputClass} h-24 font-mono`} value={form.origins} onChange={(event) => set({ origins: event.target.value })} /></Field>
-        ) : null}
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.blockUploads} onChange={(event) => set({ blockUploads: event.target.checked })} />Don't let the browser upload files</label>
-        <div className="flex items-center gap-3">
-          <Button type="submit" disabled={save.isPending}>Save workspace rules</Button>
-          {save.data && save.data.missed > 0 ? <span className="text-sm text-amber-700">{save.data.missed} workspaces didn't answer; they'll follow the rules when they next start.</span> : null}
-          <ErrorText error={save.error} />
+      <PolicyForm key={JSON.stringify(current.data.policy)} policy={current.data.policy} saveLabel="Save workspace rules" saving={save.isPending} onSave={(policy) => save.mutate(policy)} extra={<><Missed count={save.data?.missed} /><ErrorText error={save.error} /></>} />
+    </Card>
+  );
+}
+
+const teamPoliciesSchema = z.object({ teams: z.array(z.object({ teamId: z.string(), name: z.string(), policy: policySchema })) });
+
+/** Extra rules for one team, on top of everyone's; the strictest setting wins. */
+function TeamWorkspacePolicies() {
+  const queryClient = useQueryClient();
+  const teams = useQuery(teamsQuery);
+  const policies = useQuery({ queryKey: ["team-policies"], queryFn: () => api(teamPoliciesSchema, "/v1/settings/workspace-policy/teams") });
+  const [teamId, setTeamId] = useState("");
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["team-policies"] });
+  const save = useMutation({
+    mutationFn: (policy: WorkspacePolicy) => api(z.object({ missed: z.number() }), `/v1/settings/workspace-policy/teams/${encodeURIComponent(teamId)}`, { method: "PUT", body: policy }),
+    onSuccess: refresh,
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api(empty, `/v1/settings/workspace-policy/teams/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    onSuccess: refresh,
+  });
+  const existing = policies.data?.teams.find((entry) => entry.teamId === teamId);
+  return (
+    <Card title="Team workspace rules" description="Give a team stricter rules than everyone else, for example no commands for Finance. A person gets the strictest of their organization's and teams' rules.">
+      {policies.data?.teams.length ? (
+        <ul className="mb-4 grid gap-2 text-sm">
+          {policies.data.teams.map((entry) => (
+            <li key={entry.teamId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2">
+              <span className="font-medium">{entry.name}</span>
+              <span className="flex gap-2"><Button tone="secondary" onClick={() => setTeamId(entry.teamId)}>Edit</Button><Button tone="danger" onClick={() => remove.mutate(entry.teamId)} disabled={remove.isPending}>Remove</Button></span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <Field label="Team">
+        <select className={inputClass} value={teamId} onChange={(event) => setTeamId(event.target.value)}>
+          <option value="">Choose a team…</option>
+          {teams.data?.teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+        </select>
+      </Field>
+      {teamId ? (
+        <div className="mt-3">
+          <PolicyForm key={`${teamId}:${JSON.stringify(existing?.policy ?? null)}`} policy={existing?.policy ?? EMPTY_POLICY} saveLabel="Save team rules" saving={save.isPending} onSave={(policy) => save.mutate(policy)} extra={<><Missed count={save.data?.missed} /><ErrorText error={save.error ?? remove.error} /></>} />
         </div>
-      </form>
+      ) : null}
+    </Card>
+  );
+}
+
     </Card>
   );
 }
