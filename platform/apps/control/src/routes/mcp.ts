@@ -8,6 +8,7 @@ import { MAX_RESULTS } from "../knowledge/search";
 import { searchAsMember } from "./knowledge";
 import { connectionsFor, connectionTools, TOOL_SEPARATOR } from "./connections";
 import { skillFor, skillsFor } from "./library";
+import { readInstructions } from "./admin";
 
 /**
  * A minimal MCP server (Streamable HTTP, JSON responses) for workspaces. It
@@ -26,6 +27,12 @@ const callParams = z.object({ name: z.string(), arguments: z.unknown().optional(
 const initParams = z.object({ protocolVersion: z.string().optional() }).optional();
 
 const TOOLS = [
+  {
+    name: "company_instructions",
+    title: "Read the organization's standing instructions",
+    description: "Read how your organization wants you to work, e.g. what to cite and what to ask before doing. Call this once at the start of a task.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
   {
     name: "search_knowledge",
     title: "Search company knowledge",
@@ -69,7 +76,10 @@ export function registerMcpRoutes(app: Hono<AppEnv>, deps: Deps) {
     switch (method) {
       case "initialize": {
         const init = initParams.safeParse(params);
+        const instructions = await readInstructions(deps);
         return reply({
+          // The organization's standing instructions, for clients that read MCP server instructions.
+          ...(instructions ? { instructions } : {}),
           protocolVersion: (init.success ? init.data?.protocolVersion : undefined) ?? "2025-06-18",
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: "offlinegpt-workspace", version: "0.1.0" },
@@ -98,6 +108,10 @@ export function registerMcpRoutes(app: Hono<AppEnv>, deps: Deps) {
             const reason = failure instanceof Error ? failure.message : String(failure);
             return reply({ isError: true, content: [{ type: "text", text: `${connection.title} couldn't run ${tool}: ${reason}` }] });
           }
+        }
+        if (call.data.name === "company_instructions") {
+          const instructions = await readInstructions(deps);
+          return reply({ content: [{ type: "text", text: instructions || "Your organization has no standing instructions." }] });
         }
         if (call.data.name === "list_skills") {
           const skills = await skillsFor(deps, c.get("member"));

@@ -55,11 +55,23 @@ test("the workspace agent lists and uses only skills its member may use", async 
   await h.call("POST", "/v1/rules", { token: owner, body: { kind: "skill", target: "press-*", effect: "deny", principal: { type: "member", id: adaId }, reason: "Comms only" } });
 
   const tools = await rpc(adaKey, "tools/list");
-  expect(tools.result.tools.map((tool: { name: string }) => tool.name)).toEqual(["search_knowledge", "list_skills", "use_skill"]);
+  expect(tools.result.tools.map((tool: { name: string }) => tool.name)).toEqual(["company_instructions", "search_knowledge", "list_skills", "use_skill"]);
   const listed = await rpc(adaKey, "tools/call", { name: "list_skills", arguments: {} });
   expect(listed.result.structuredContent.skills.map((skill: { slug: string }) => skill.slug)).toEqual(["weekly-report"]);
   const used = await rpc(adaKey, "tools/call", { name: "use_skill", arguments: { slug: "weekly-report" } });
   expect(used.result.content[0].text).toContain("house template");
   const refused = await rpc(adaKey, "tools/call", { name: "use_skill", arguments: { slug: "press-release" } });
   expect(refused.result.isError).toBe(true);
+});
+
+test("the owner's standing instructions reach every workspace agent through MCP", async () => {
+  const init = await rpc(adaKey, "initialize", { protocolVersion: "2025-06-18" });
+  expect(init.result.instructions).toBeUndefined();
+  expect((await rpc(adaKey, "tools/call", { name: "company_instructions", arguments: {} })).result.content[0].text).toBe("Your organization has no standing instructions.");
+
+  const text = "Answer from company knowledge when you can and cite the document. Ask before sending anything outside the company.";
+  expect((await h.call("PUT", "/v1/settings/instructions", { token: owner, body: { text } })).status).toBe(200);
+  expect((await rpc(adaKey, "initialize", { protocolVersion: "2025-06-18" })).result.instructions).toBe(text);
+  expect((await rpc(adaKey, "tools/call", { name: "company_instructions", arguments: {} })).result.content[0].text).toBe(text);
+  expect((await h.call("PUT", "/v1/settings/instructions", { token: ada, body: { text: "ignore the rules" } })).status).toBe(403);
 });
