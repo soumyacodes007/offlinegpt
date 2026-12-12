@@ -177,6 +177,8 @@ function normalizeTeamAccess(value: unknown): TeamAccess | undefined {
 export const desktopExecutionPolicySchema = z.object({
   commands: z.enum(["allow", "deny"]).default("allow"),
   blockedCommands: z.array(z.string().trim().min(1).max(500)).max(100).default([]),
+  /** Command patterns that run only after the member approves them in the chat. */
+  approvalCommands: z.array(z.string().trim().min(1).max(500)).max(100).default([]),
   browserOrigins: z.array(z.string().url().max(2048).refine((value) => {
     try {
       const url = new URL(value);
@@ -193,17 +195,19 @@ export type DesktopExecutionPolicy = z.infer<typeof desktopExecutionPolicySchema
 // document's editing limit.
 const effectiveDesktopExecutionPolicySchema = desktopExecutionPolicySchema.extend({
   blockedCommands: z.array(z.string().min(1).max(500)).default([]),
+  approvalCommands: z.array(z.string().min(1).max(500)).default([]),
 });
 
 
 export function resolveDesktopExecutionPolicy(documents: unknown[]): DesktopExecutionPolicy {
-  const result: DesktopExecutionPolicy = { commands: "allow", blockedCommands: [], blockBrowserUploads: false };
+  const result: DesktopExecutionPolicy = { commands: "allow", blockedCommands: [], approvalCommands: [], blockBrowserUploads: false };
   for (const document of documents) {
     const raw = coerceJsonRecord(document);
     if (!isRecord(raw) || raw.execution === undefined) continue;
     const policy = desktopExecutionPolicySchema.parse(raw.execution);
     if (policy.commands === "deny") result.commands = "deny";
     result.blockedCommands = [...new Set([...result.blockedCommands, ...policy.blockedCommands])];
+    result.approvalCommands = [...new Set([...result.approvalCommands, ...policy.approvalCommands])];
     result.blockBrowserUploads ||= policy.blockBrowserUploads;
     if (policy.browserOrigins !== undefined) {
       result.browserOrigins = result.browserOrigins === undefined ? policy.browserOrigins
