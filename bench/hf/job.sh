@@ -26,13 +26,13 @@ install_bun() {
 }
 config_value() { (cd "$lab_dir" && python3 -c "import config; print(config.$1)"); }
 
-# Python 3.14 starts process pools through a forkserver, which fails in HF Jobs containers ("Connection reset
-# by peer"); AIPerf's prompt builder uses such a pool. Processes started with LAB_MP_FORK=1 use plain fork.
-cat > "$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/lab_mp_fork.pth" <<'PTH'
-import os; exec("import multiprocessing; multiprocessing.set_start_method('fork', force=True)") if os.environ.get("LAB_MP_FORK") == "1" else None
-PTH
 # Pinned to what the Modal dry run resolved: left free, uv picked aiperf 0.5.0, whose Pillow has no Python 3.14 build.
 install_py "huggingface_hub[hf_transfer]" "datasets==5.2.0" "aiperf==0.15.0" "httpx==0.29.0" numpy
+# AIPerf builds trace prompts in a process pool, and its workers die in HF Jobs containers (BrokenProcessPool,
+# with forkserver or fork alike). It already decodes small batches in-process; make it do that always.
+decode_py="$(python3 -c 'import aiperf.dataset.generator.parallel_decode as m; print(m.__file__)')"
+grep -q "if len(token_sequences) < 10:" "$decode_py"
+sed -i 's/if len(token_sequences) < 10:/if True:  # lab: in-process decode (see bench\/hf\/job.sh)/' "$decode_py"
 mkdir -p /lab
 case "$lane" in
   b) install_py "lmcache==0.5.8" ;;
