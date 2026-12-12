@@ -11,15 +11,20 @@ Results land on the `lab-results` volume under /<run-id>/; fetch them with
 
 from __future__ import annotations
 
-import importlib
-import json
 import os
 import time
 from pathlib import Path
 
 import modal
 
-from config import DATASETS, DRY_GPU, LAB_PIP, LANE_GPU, LANE_MINUTES, POLYGLOT_COMMIT, POLYGLOT_REPO, VLLM_IMAGE
+from config import (
+    DRY_GPU,
+    LANE_GPU,
+    LANE_MINUTES,
+    POLYGLOT_COMMIT,
+    POLYGLOT_REPO,
+    VLLM_IMAGE,
+)
 
 HERE = Path(__file__).parent
 PLATFORM = HERE.parent.parent / "platform"
@@ -94,61 +99,14 @@ cpu_image = _with_source(
     .run_commands("python -m spacy download en_core_web_lg")
 )
 
-MODULES = {"a": "lanes.a_serving", "b": "lanes.b_caching", "c": "lanes.c_speed", "d": "lanes.d_gpu_manager",
-           "e": "lanes.e_router", "f": "lanes.f_pd", "g": "lanes.g_docs", "h": "lanes.h_cpu"}
-
-
-def _traces(dry: bool) -> dict[str, Path]:
-    """Every *.jsonl on the traces volume, plus Moonshot's public tool-agent trace; a dry run replays only the first calls."""
-    from config import lab as make_lab
-
-    lab = make_lab(dry)
-    found: dict[str, Path] = {}
-    for path in sorted(Path("/traces").glob("*.jsonl")):
-        short = Path("/tmp") / path.name
-        short.write_text("\n".join(path.read_text().splitlines()[: lab.trace_requests]) + "\n")
-        found[path.stem] = short
-    found["mooncake-toolagent"] = _mooncake(lab.trace_requests, lab.max_model_len)
-    return found
-
-
-def _mooncake(requests: int, max_model_len: int) -> Path:
-    """The first `requests` calls of the public Mooncake tool-agent trace that fit the context window, as AIPerf reads them."""
-    from datasets import load_dataset
-
-    repo, config = DATASETS["traces"]
-    path = Path("/tmp/mooncake-toolagent.jsonl")
-    rows = []
-    for row in load_dataset(repo, config, split="train"):
-        if row["input_length"] + row["output_length"] > max_model_len:
-            continue
-        rows.append(json.dumps({"timestamp": row["timestamp"], "input_length": row["input_length"],
-                                "output_length": row["output_length"], "hash_ids": row["hash_ids"]}))
-        if len(rows) == requests:
-            break
-    path.write_text("\n".join(rows) + "\n")
-    return path
-
-
 def _run_lane(name: str, run_id: str, dry: bool) -> dict[str, object]:
-    from config import lab as make_lab
-    from lab.recorders import gpu_name
-    from lab.results import LaneResults
+    from lab.runner import run_lane
 
-    started = time.monotonic()
-    lab = make_lab(dry)
-    results = LaneResults(run_id, name, gpu_name(), dry)
-    module = importlib.import_module(MODULES[name])
     try:
-        if name == "b":
-            module.run(lab, results, _traces(dry))
-        else:
-            module.run(lab, results)
+        return run_lane(name, run_id, dry)
     finally:
-        results.finish(started)
         results_volume.commit()
         vllm_cache.commit()
-    return {"lane": name, "minutes": round((time.monotonic() - started) / 60, 1), "notes": results.notes}
 
 
 def _options(name: str, memory_gb: int = 64) -> dict[str, object]:
@@ -222,20 +180,9 @@ def download(dry: bool = False) -> list[str]:
 
 @app.function(image=gpu_image, volumes=VOLUMES, timeout=600)
 def write_manifest(run_id: str, dry: bool, lanes: list[str]) -> dict[str, object]:
-    from config import lab as make_lab
-    from lab.results import ROOT, installed_versions
+    from lab import runner
 
-    lab = make_lab(dry)
-    manifest = {
-        "run": run_id, "dry": dry, "lanes": lanes, "vllm_image": VLLM_IMAGE, "datasets": DATASETS,
-        "polyglot": f"{POLYGLOT_REPO}@{POLYGLOT_COMMIT}",
-        "packages": installed_versions(["vllm", "aiperf", "torch", "transformers", "datasets", *LAB_PIP]),
-        "models": lab.models.__dict__, "gpus": {lane: (DRY_GPU.get(lane, "L4") if dry else LANE_GPU[lane]) for lane in lanes},
-        "expected_minutes": {lane: LANE_MINUTES[lane] for lane in lanes},
-        "settings": {key: value for key, value in lab.__dict__.items() if key != "models"},
-    }
-    (ROOT / run_id).mkdir(parents=True, exist_ok=True)
-    (ROOT / run_id / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    manifest = runner.write_manifest(run_id, dry, lanes, {lane: (DRY_GPU.get(lane, "L4") if dry else LANE_GPU[lane]) for lane in lanes})
     results_volume.commit()
     return manifest
 
