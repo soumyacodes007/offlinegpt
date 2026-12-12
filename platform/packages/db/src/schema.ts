@@ -227,9 +227,45 @@ export const mcpConnections = pgTable("mcp_connections", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** People the identity provider knows but this workspace doesn't, asking an admin to let them in. */
+export const joinRequests = pgTable("join_requests", {
+  id: text("id").primaryKey(),
+  /** Stored lowercased, as the identity provider asserted it. */
+  email: text("email").notNull(),
+  name: text("name").notNull(),
+  /** The identity provider's id for them, kept on the member if approved. */
+  externalId: text("external_id"),
+  /** SHA-256 of the browser token that lets the refused person send the request without signing in again. */
+  tokenHash: text("token_hash").notNull().unique(),
+  /** Short code shown on the refusal screen, so the helpdesk can find this attempt. */
+  ref: text("ref").notNull(),
+  note: text("note"),
+  /** `draft` until the person presses Ask for access. */
+  status: text("status", { enum: ["draft", "pending", "approved", "declined"] }).notNull().default("draft"),
+  createdAt: createdAt(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  decidedBy: text("decided_by"),
+  decidedAt: timestamp("decided_at", { withTimezone: true }),
+}, (table) => [index("join_requests_status_idx").on(table.status), index("join_requests_ref_idx").on(table.ref)]);
+
+/** An admin's invitation: the named person may sign in through the identity provider even without an account. */
+export const invites = pgTable("invites", {
+  id: text("id").primaryKey(),
+  /** SHA-256 of the link's token; the link is shown to the admin once. */
+  tokenHash: text("token_hash").notNull().unique(),
+  email: text("email").notNull(),
+  role: text("role", { enum: ["admin", "member"] }).notNull().default("member"),
+  teamId: text("team_id").references(() => teams.id, { onDelete: "set null" }),
+  createdBy: text("created_by").notNull(),
+  createdAt: createdAt(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+}, (table) => [index("invites_email_idx").on(table.email)]);
+
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").$type<unknown>().notNull(),
 });
 
-export const schema = { customRoles, members, teams, teamMembers, sessions, accessRules, auditEvents, accessRequests, inferenceKeys, usageRecords, workspaces, workspaceCheckpoints, knowledgeDocuments, knowledgeSections, libraryPlugins, librarySkills, mcpConnections, settings };
+export const schema = { customRoles, members, teams, teamMembers, sessions, accessRules, auditEvents, accessRequests, inferenceKeys, usageRecords, workspaces, workspaceCheckpoints, knowledgeDocuments, knowledgeSections, libraryPlugins, librarySkills, mcpConnections, joinRequests, invites, settings };
