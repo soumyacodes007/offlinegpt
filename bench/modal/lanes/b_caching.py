@@ -24,9 +24,9 @@ from lab.vllm_proc import VllmServer
 
 LMCACHE = ["--kv-transfer-config", json.dumps({"kv_connector": "LMCacheConnectorV1", "kv_role": "kv_both"})]
 LMCACHE_ENV = {"LMCACHE_LOCAL_CPU": "True", "LMCACHE_MAX_LOCAL_CPU_SIZE": "60", "LMCACHE_CHUNK_SIZE": "256"}
-# vLLM's built-in CPU offload (OffloadingConnector); check the name and options in the dry run.
+# vLLM's built-in CPU offload (OffloadingConnector), 32 GiB of host memory.
 NATIVE_OFFLOAD = ["--kv-transfer-config", json.dumps({"kv_connector": "OffloadingConnector", "kv_role": "kv_both",
-                                                       "kv_connector_extra_config": {"num_cpu_blocks": 40000}})]
+                                                       "kv_connector_extra_config": {"cpu_bytes_to_use": 32 * 1024**3}})]
 
 
 def run(lab: Lab, results: LaneResults, traces: dict[str, Path]) -> None:
