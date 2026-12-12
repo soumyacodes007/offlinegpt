@@ -46,11 +46,11 @@ def _pushed_commit() -> tuple[str, str]:
     return commit, url
 
 
-def launch(api: HfApi, lanes: list[str], dry: bool, setup_only: bool = False) -> None:
+def launch(api: HfApi, lanes: list[str], dry: bool, setup_only: bool = False, run_id: str | None = None) -> None:
     namespace = api.whoami()["name"]
     api.create_bucket(f"{namespace}/{BUCKET}", private=True, exist_ok=True)
     commit, url = _pushed_commit()
-    run_id = time.strftime("%Y%m%d-%H%M%S") + ("-dry" if dry else "") + ("-setup" if setup_only else "") + "-hf"
+    run_id = run_id or time.strftime("%Y%m%d-%H%M%S") + ("-dry" if dry else "") + ("-setup" if setup_only else "") + "-hf"
     token = get_token()
     if not token:
         raise SystemExit("Set HF_TOKEN (or log in with `hf auth login`): the jobs need it to download models and save results.")
@@ -90,6 +90,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--lanes", default=",".join(FLAVORS))
     parser.add_argument("--dry", action="store_true")
+    parser.add_argument("--run-id", help="add lanes to an earlier run (e.g. to re-run one that failed)")
     parser.add_argument("--setup-only", action="store_true", help="only install each lane's tools, on cheap CPU jobs")
     parser.add_argument("--status", metavar="RUN_ID")
     parser.add_argument("--collect", metavar="RUN_ID")
@@ -103,7 +104,7 @@ def main() -> None:
     unknown = [lane for lane in lanes if lane not in FLAVORS]
     if unknown:
         raise SystemExit(f"Lanes {unknown} do not run on HF Jobs; choose from {sorted(FLAVORS)}.")
-    launch(api, lanes, args.dry, args.setup_only)
+    launch(api, lanes, args.dry, args.setup_only, args.run_id)
 
 
 if __name__ == "__main__":
