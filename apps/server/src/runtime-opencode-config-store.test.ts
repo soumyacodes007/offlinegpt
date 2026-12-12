@@ -78,7 +78,7 @@ async function expectMissing(path: string): Promise<void> {
 describe("runtime OpenCode config store", () => {
   test("ordinary concurrent config writes preserve the verified policy in every workspace", async () => {
     await withWorkspace(async ({ config }) => {
-      const policy: import("@offlinegpt/types/den/desktop-policies").DesktopConfig = { allowManageExtensions: false, execution: { commands: "deny", blockedCommands: [], blockBrowserUploads: true } };
+      const policy: import("@offlinegpt/types/den/desktop-policies").DesktopConfig = { allowManageExtensions: false, execution: { commands: "deny", blockedCommands: [], approvalCommands: [], blockBrowserUploads: true } };
       await writeManagedDesktopPolicy(config, policy);
       await Promise.all(Array.from({ length: 12 }, (_, index) => writeGlobalRuntimeOpencodeConfig(config, (current) => ({
         ...current, provider: { ...current.provider, [`provider-${index}`]: { name: `Provider ${index}` } },
@@ -332,7 +332,7 @@ describe("runtime OpenCode config store", () => {
 });
 
 describe("host-managed policy", () => {
-  const hostPolicy: import("@offlinegpt/types/den/desktop-policies").DesktopConfig = { execution: { commands: "deny", blockedCommands: [], blockBrowserUploads: false } };
+  const hostPolicy: import("@offlinegpt/types/den/desktop-policies").DesktopConfig = { execution: { commands: "deny", blockedCommands: [], approvalCommands: [], blockBrowserUploads: false } };
 
   test("is enforced without a Den sign-in, survives ordinary writes, and reaches the engine", async () => {
     await withWorkspace(async ({ config }) => {
