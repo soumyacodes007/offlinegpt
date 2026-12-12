@@ -223,7 +223,7 @@ test("the admin's workspace policy reaches running workspaces at once and every 
   expect(saved.status).toBe(200);
   expect((await json(saved)).missed).toBe(0);
   expect(deliveries.map((delivery) => new URL(delivery.url).pathname)).toEqual(["/runtime-config/managed-policy"]);
-  expect(deliveries[0]?.body).toEqual({ policy: { execution: { commands: "allow", blockedCommands: ["curl *", "scp *"], browserOrigins: ["https://intranet.example.gov"], blockBrowserUploads: true } } });
+  expect(deliveries[0]?.body).toEqual({ policy: { execution: { commands: "allow", blockedCommands: ["curl *", "scp *"], approvalCommands: [], browserOrigins: ["https://intranet.example.gov"], blockBrowserUploads: true } } });
 
   // A stopped workspace gets the current policy when it starts again.
   const [row] = await h.db.select().from(workspaceRows);
@@ -235,7 +235,7 @@ test("the admin's workspace policy reaches running workspaces at once and every 
   expect(JSON.stringify(deliveries[0]?.body)).toContain("curl *");
 
   expect((await h.call("PUT", "/v1/settings/workspace-policy", { token: owner, body: { ...policy, browserOrigins: ["https://intranet.example.gov/path"] } })).status).toBe(400);
-  expect((await json(await h.call("GET", "/v1/settings/workspace-policy", { token: owner }))).policy).toEqual({ ...policy, browserOrigins: ["https://intranet.example.gov"] });
+  expect((await json(await h.call("GET", "/v1/settings/workspace-policy", { token: owner }))).policy).toEqual({ ...policy, approvalCommands: [], browserOrigins: ["https://intranet.example.gov"] });
 });
 
 test("a failed checkpoint names whose files went unprotected and why", async () => {
@@ -322,9 +322,9 @@ test("a team's rules add to the organization's for its members only, and follow 
   expect(saved.status).toBe(200);
   // Only Ada's workspace changes, and the strictest of each setting applies.
   expect(deliveries.map((delivery) => new URL(delivery.url).hostname)).toEqual([adaContainer]);
-  expect(deliveries[0]?.body).toEqual({ policy: { execution: { commands: "deny", blockedCommands: ["curl *", "scp *"], browserOrigins: ["https://wiki.example.gov"], blockBrowserUploads: true } } });
+  expect(deliveries[0]?.body).toEqual({ policy: { execution: { commands: "deny", blockedCommands: ["curl *", "scp *"], approvalCommands: [], browserOrigins: ["https://wiki.example.gov"], blockBrowserUploads: true } } });
   expect((await json(await h.call("GET", "/v1/settings/workspace-policy/teams", { token: owner }))).teams).toEqual([
-    { teamId: team, name: "Finance", policy: { commands: "deny", blockedCommands: ["scp *"], browserOrigins: ["https://wiki.example.gov"], blockBrowserUploads: true } },
+    { teamId: team, name: "Finance", policy: { commands: "deny", blockedCommands: ["scp *"], approvalCommands: [], browserOrigins: ["https://wiki.example.gov"], blockBrowserUploads: true } },
   ]);
   expect((await h.call("PUT", "/v1/settings/workspace-policy/teams/team_missing", { token: owner, body: open })).status).toBe(404);
   expect((await h.call("PUT", `/v1/settings/workspace-policy/teams/${team}`, { token: ada, body: open })).status).toBe(403);
@@ -334,10 +334,21 @@ test("a team's rules add to the organization's for its members only, and follow 
   await h.call("PUT", `/v1/teams/${team}/members`, { token: owner, body: { memberIds: [] } });
   for (let wait = 0; wait < 50 && !deliveries.length; wait += 1) await new Promise((resolve) => setTimeout(resolve, 20));
   expect(deliveries.map((delivery) => new URL(delivery.url).hostname)).toEqual([adaContainer]);
-  expect(deliveries[0]?.body).toEqual({ policy: { execution: { commands: "allow", blockedCommands: ["curl *"], browserOrigins: ["https://intranet.example.gov", "https://wiki.example.gov"], blockBrowserUploads: false } } });
+  expect(deliveries[0]?.body).toEqual({ policy: { execution: { commands: "allow", blockedCommands: ["curl *"], approvalCommands: [], browserOrigins: ["https://intranet.example.gov", "https://wiki.example.gov"], blockBrowserUploads: false } } });
 
   expect((await h.call("DELETE", `/v1/settings/workspace-policy/teams/${team}`, { token: owner })).status).toBe(204);
   expect((await json(await h.call("GET", "/v1/settings/workspace-policy/teams", { token: owner }))).teams).toEqual([]);
+});
+test("admins see every workspace with its state, last use and newest checkpoint", async () => {
+  await h.call("POST", "/v1/me/workspace", { token: owner });
+  const before = (await json(await h.call("GET", "/v1/workspaces", { token: owner }))).workspaces;
+  expect(before).toEqual([expect.objectContaining({ email: "owner@example.test", status: "running", active: true, lastCheckpointAt: null })]);
+  await createWorkspaceService(h.db, createDocker(fakeDocker), settings, () => new Date(), deliverFetch, 0).checkpointAll(2);
+  const after = (await json(await h.call("GET", "/v1/workspaces", { token: owner }))).workspaces;
+  expect(after).toEqual([expect.objectContaining({ lastCheckpointAt: expect.any(String) })]);
+  await h.call("POST", "/scim/v2/Users", { scim, body: { userName: "ada@example.test" } });
+  const ada = sessionFrom(await h.oidcSignIn({ sub: "a", email: "ada@example.test", name: "Ada" }));
+  expect((await h.call("GET", "/v1/workspaces", { token: ada })).status).toBe(403);
 });
 test("admins see every workspace with its state, last use and newest checkpoint", async () => {
   await h.call("POST", "/v1/me/workspace", { token: owner });
