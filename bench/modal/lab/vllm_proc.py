@@ -10,13 +10,15 @@ from pathlib import Path
 
 import httpx
 
+from config import MODEL_ARGS
+
 
 class VllmServer:
     def __init__(self, model: str, *, port: int = 8000, args: list[str] | None = None, gpus: str | None = None,
                  env: dict[str, str] | None = None, log_dir: Path, name: str | None = None) -> None:
         self.model = model
         self.port = port
-        self.args = args or []
+        self.args = [*MODEL_ARGS.get(model, []), *(args or [])]
         self.gpus = gpus
         self.env = env or {}
         self.name = name or f"vllm-{port}"
