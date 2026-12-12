@@ -182,4 +182,4 @@ def _injections(lab: Lab, results: LaneResults) -> None:
                      "examples": len(predictions)})
     results.save("e25_injection_detection", "Prompt-injection detection on CPU", rows, dataset=f"{repo} {split}",
                  note=None if len(rows) > 1 else "Prompt Guard 2 is gated; it runs only with an HF token whose account accepted Meta's license.",
-                 skipped=skipped)
+                 not_run=skipped)
