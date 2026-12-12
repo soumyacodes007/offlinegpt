@@ -54,7 +54,7 @@ function Shell({ me }: { me: Me }) {
         {current === "people" ? <People me={me} /> : null}
         {current === "knowledge" ? <Knowledge /> : null}
         {current === "library" ? <Library /> : null}
-        {current === "usage" ? <Usage /> : null}
+        {current === "usage" ? <Usage me={me} /> : null}
         {current === "audit" ? <Audit /> : null}
       </main>
     </div>
