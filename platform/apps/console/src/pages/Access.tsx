@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
-import { api, apiAll, decisionSchema, describeCause, empty, KINDS, memberSchema, policySchema, requestSchema, ruleSchema, teamSchema, type AccessRule, type Me, type WorkspacePolicy } from "../api";
+import { api, apiAll, decisionSchema, describeCause, empty, KINDS, memberSchema, policySchema, requestSchema, ruleSchema, teamSchema, verdictSchema, type AccessRule, type CommandVerdict, type Me, type WorkspacePolicy } from "../api";
 import { Badge, Button, Card, Empty, ErrorText, Field, formatDate, inputClass } from "../ui";
 
 const membersQuery = { queryKey: ["members"], queryFn: async () => ({ members: await apiAll(z.object({ members: z.array(memberSchema), next: z.string().nullable() }), "/v1/members", (page) => page.members) }) };
@@ -145,6 +145,7 @@ export function Access({ me }: { me: Me }) {
       {me.permissions.includes("requests") ? <PendingRequests /> : null}
       {rules ? <WorkspacePolicy /> : null}
       {rules ? <TeamWorkspacePolicies /> : null}
+      {rules ? <TestCommand /> : null}
       {rules ? <CheckAccess /> : null}
       {rules ? <NewRule /> : null}
       {rules ? <RuleList /> : null}
@@ -171,6 +172,7 @@ function PolicyForm({ policy, saveLabel, onSave, saving, extra }: { policy: Work
       {form.commands === "allow" ? (
         <>
           <Field label="Commands it may never run" hint="One per line, * as a wildcard, e.g. curl *"><textarea className={`${inputClass} h-24 font-mono`} value={form.blocked} onChange={(event) => set({ blocked: event.target.value })} /></Field>
+          <Field label="Commands that need the person to approve them first" hint="One per line, e.g. git push*. The assistant stops and asks in the chat before running them."><textarea className={`${inputClass} h-24 font-mono`} value={form.approval} onChange={(event) => set({ approval: event.target.value })} /></Field>
         </>
       ) : null}
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.limitBrowser} onChange={(event) => set({ limitBrowser: event.target.checked })} />Only let the browser open these sites (turns off web search)</label>
@@ -247,6 +249,28 @@ function TeamWorkspacePolicies() {
   );
 }
 
+function describeVerdict(verdict: CommandVerdict): { tone: "green" | "red" | "amber"; label: string; detail: string } {
+  if (verdict.outcome === "allowed") return { tone: "green", label: "Runs", detail: "No rule stops it." };
+  if (verdict.outcome === "needs_approval") return { tone: "amber", label: "Asks first", detail: `It matches ${verdict.pattern}, so the assistant asks the person before running it.` };
+  if (verdict.reason === "commands_off") return { tone: "red", label: "Blocked", detail: "Commands are turned off for this person." };
+  return { tone: "red", label: "Blocked", detail: `It matches ${verdict.pattern}.` };
+}
+
+/** Try a command against the rules before saving them or when someone asks why one was stopped. */
+function TestCommand() {
+  const { members } = usePeopleNames();
+  const [form, setForm] = useState({ command: "", memberId: "" });
+  const test = useMutation({ mutationFn: () => api(z.object({ verdict: verdictSchema }), "/v1/settings/workspace-policy/test", { method: "POST", body: { command: form.command, ...(form.memberId ? { memberId: form.memberId } : {}) } }) });
+  const result = test.data ? describeVerdict(test.data.verdict) : null;
+  return (
+    <Card title="Test a command" description="See what a workspace would do with a command under the saved rules: run it, ask first, or block it.">
+      <form className="grid gap-3 sm:grid-cols-[2fr_1fr_auto]" onSubmit={(event: FormEvent) => { event.preventDefault(); test.mutate(); }}>
+        <Field label="Command"><input className={`${inputClass} font-mono`} value={form.command} onChange={(event) => setForm({ ...form, command: event.target.value })} placeholder="git push origin main" required /></Field>
+        <Field label="For"><select className={inputClass} value={form.memberId} onChange={(event) => setForm({ ...form, memberId: event.target.value })}><option value="">Everyone (organization rules)</option>{members.map((member) => <option key={member.id} value={member.id}>{member.email}</option>)}</select></Field>
+        <div className="flex items-end"><Button type="submit" disabled={test.isPending}>Test</Button></div>
+      </form>
+      <ErrorText error={test.error} />
+      {result ? <p className="mt-3 text-sm"><Badge tone={result.tone}>{result.label}</Badge> {result.detail}</p> : null}
     </Card>
   );
 }

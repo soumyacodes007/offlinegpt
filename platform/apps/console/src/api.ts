@@ -110,6 +110,13 @@ export type UsageLimits = z.infer<typeof usageLimitsSchema>;
 export const policySchema = z.object({ commands: z.enum(["allow", "deny"]), blockedCommands: z.array(z.string()), approvalCommands: z.array(z.string()), browserOrigins: z.array(z.string()).nullable(), blockBrowserUploads: z.boolean() });
 export type WorkspacePolicy = z.infer<typeof policySchema>;
 export const workspaceRowSchema = z.object({ memberId: z.string(), email: z.string(), name: z.string(), active: z.boolean(), status: z.enum(["running", "stopped"]), lastActiveAt: z.string(), lastCheckpointAt: z.string().nullable() });
+export const verdictSchema = z.discriminatedUnion("outcome", [
+  z.object({ outcome: z.literal("blocked"), reason: z.literal("commands_off") }),
+  z.object({ outcome: z.literal("blocked"), reason: z.literal("blocked_pattern"), pattern: z.string() }),
+  z.object({ outcome: z.literal("needs_approval"), pattern: z.string() }),
+  z.object({ outcome: z.literal("allowed") }),
+]);
+export type CommandVerdict = z.infer<typeof verdictSchema>;
 export const auditSchema = z.object({ id: z.number(), at: z.string(), actor: z.string(), action: z.string(), details: z.record(z.string(), z.unknown()) });
 
 export function describeCause(cause: z.infer<typeof decisionSchema>["cause"]): string {
