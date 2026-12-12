@@ -19,14 +19,20 @@ export function People({ me }: { me: Me }) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["members"] }),
   });
   const teamName = (id: string) => teams.data?.teams.find((team) => team.id === id)?.name ?? id;
+  const [filter, setFilter] = useState("");
+  const needle = filter.trim().toLowerCase();
+  const shown = (members.data?.members ?? []).filter((member) => !needle || `${member.name} ${member.email} ${member.teamIds.map(teamName).join(" ")}`.toLowerCase().includes(needle));
   return (
     <div className="grid gap-5">
-      <Card title="People" description="People come from your directory (SCIM). Deactivate people there; they lose access at once.">
+      <Card title="People" description="People come from your directory (SCIM). Deactivate people there; they lose access at once." actions={
+        <input className={inputClass} placeholder="Find by name, email or team" value={filter} onChange={(event) => setFilter(event.target.value)} />
+      }>
         <ErrorText error={setRole.error ?? setCustomRole.error} />
+        {members.data && needle ? <p className="mb-2 text-xs text-slate-500">{shown.length} of {members.data.members.length} people</p> : null}
         <table className="w-full text-left text-sm">
           <thead className="text-xs text-slate-500"><tr><th className="py-2">Person</th><th>Teams</th><th>Status</th><th>Role</th><th>Extra permissions</th></tr></thead>
           <tbody>
-            {members.data?.members.map((member) => (
+            {shown.map((member) => (
               <tr key={member.id} className="border-t border-slate-100">
                 <td className="py-2"><p className="font-medium">{member.name}</p><p className="text-xs text-slate-500">{member.email}</p></td>
                 <td className="text-xs">{member.teamIds.map(teamName).join(", ") || "—"}</td>
