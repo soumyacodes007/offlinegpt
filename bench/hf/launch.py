@@ -46,11 +46,11 @@ def _pushed_commit() -> tuple[str, str]:
     return commit, url
 
 
-def launch(api: HfApi, lanes: list[str], dry: bool) -> None:
+def launch(api: HfApi, lanes: list[str], dry: bool, setup_only: bool = False) -> None:
     namespace = api.whoami()["name"]
     api.create_bucket(f"{namespace}/{BUCKET}", private=True, exist_ok=True)
     commit, url = _pushed_commit()
-    run_id = time.strftime("%Y%m%d-%H%M%S") + ("-dry" if dry else "") + "-hf"
+    run_id = time.strftime("%Y%m%d-%H%M%S") + ("-dry" if dry else "") + ("-setup" if setup_only else "") + "-hf"
     token = get_token()
     if not token:
         raise SystemExit("Set HF_TOKEN (or log in with `hf auth login`): the jobs need it to download models and save results.")
@@ -58,13 +58,14 @@ def launch(api: HfApi, lanes: list[str], dry: bool) -> None:
     for lane in lanes:
         script = (f"apt-get update -qq && apt-get install -y -qq git >/dev/null && git clone -q {url} /src && "
                   f"git -C /src checkout -q {commit} && bash /src/bench/hf/job.sh {lane} {run_id} {'--dry' if dry else ''}")
+        flavor = "cpu-upgrade" if setup_only else (DRY_FLAVORS if dry else FLAVORS)[lane]
         job = api.run_job(
-            image=IMAGE, command=["bash", "-c", script], flavor=(DRY_FLAVORS if dry else FLAVORS)[lane],
+            image=IMAGE, command=["bash", "-c", script], flavor=flavor, env={"LAB_SETUP_ONLY": "1"} if setup_only else None,
             secrets={"HF_TOKEN": token}, timeout=(LANE_MINUTES[lane] + 45) * 60,
             volumes=[Volume(type="bucket", source=f"{namespace}/{BUCKET}", mount_path="/bucket")],
             labels={"lab-run": run_id, "lane": lane}, name=f"lab-{lane}-{run_id}",
         )
-        print(f"  lane {lane}: job {job.id} on {(DRY_FLAVORS if dry else FLAVORS)[lane]}  {job.url}")
+        print(f"  lane {lane}: job {job.id} on {flavor}  {job.url}")
     print(f"\nstatus:  python bench/hf/launch.py --status {run_id}\ncollect: python bench/hf/launch.py --collect {run_id}")
 
 
@@ -89,6 +90,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--lanes", default=",".join(FLAVORS))
     parser.add_argument("--dry", action="store_true")
+    parser.add_argument("--setup-only", action="store_true", help="only install each lane's tools, on cheap CPU jobs")
     parser.add_argument("--status", metavar="RUN_ID")
     parser.add_argument("--collect", metavar="RUN_ID")
     args = parser.parse_args()
@@ -101,7 +103,7 @@ def main() -> None:
     unknown = [lane for lane in lanes if lane not in FLAVORS]
     if unknown:
         raise SystemExit(f"Lanes {unknown} do not run on HF Jobs; choose from {sorted(FLAVORS)}.")
-    launch(api, lanes, args.dry)
+    launch(api, lanes, args.dry, args.setup_only)
 
 
 if __name__ == "__main__":
