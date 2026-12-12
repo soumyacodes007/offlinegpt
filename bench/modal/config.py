@@ -39,6 +39,10 @@ DATASETS = {
     "hindi_gov": ("jinaai/hindi-gov-vqa_beir", "test"),
     # Lane G #23, #31, #40, #44: English baseline.
     "scifact": ("BeIR/scifact", "test"),
+    # Lane G #45: expert-written Hindi reading questions, about a third with no answer in the passage (CC BY 4.0).
+    "rag_hindi": ("ai4bharat/IndicQA", "data/indicqa.hi.json"),
+    # Lane G #46: Indian market-regulator circulars with replacement links, and questions incl. ones to refuse (CC BY 4.0).
+    "rag_circulars": ("opnsrcntrbtrian/sebi-circulars", "eval/eval.jsonl,corpus/corpus.parquet"),
     # Lane H #17: held-out domain sets of the vLLM Semantic Router's signal suite (rows it never trains on).
     "router": ("vllm-sr/router-signal-suite", "text/arena-expert/domain/hold-arena-expert.jsonl,text/mmlu-pro/domain/hold-mmlu-pro.jsonl"),
     # Lane H #24: Indian PII with hard negatives (ID-like numbers that are not IDs).
@@ -97,6 +101,7 @@ class Lab:
     day_minutes: float
     effort_questions: int
     retrieval_queries: int
+    rag_questions: int
     ocr_pages: int
     gov_pages: int
     trace_requests: int
@@ -112,14 +117,14 @@ def lab(dry: bool) -> Lab:
         tiny = Models(small=TINY, vision=TINY, replica=TINY, quant_bf16=TINY, quant_fp8=TINY, quant_awq=TINY)
         return Lab(dry=True, models=tiny, max_model_len=8192, concurrency_sweep=[1, 4], prompt_lengths=[512, 2048],
                    requests_per_point=8, pauses_seconds=[2], spec_concurrency=[1, 4], quality_tasks=["gsm8k"], quality_limit=10,
-                   sessions=3, turns=3, day_minutes=2, effort_questions=5, retrieval_queries=20, ocr_pages=4, gov_pages=12,
+                   sessions=3, turns=3, day_minutes=2, effort_questions=5, retrieval_queries=20, rag_questions=20, ocr_pages=4, gov_pages=12,
                    trace_requests=30, polyglot_exercises=3, router_examples=40, pii_examples=200, kill_after_seconds=10,
                    router_policies=["round_robin", "consistent_hash"])
     # On H100 the Inkling recipe caps context at 262,144 tokens.
     return Lab(dry=False, models=Models(), max_model_len=262144, concurrency_sweep=[1, 2, 4, 8, 16, 32, 64, 128, 256],
                prompt_lengths=[1024, 4096, 16384, 32768, 65536, 131072, 250000], requests_per_point=32, pauses_seconds=[5, 30, 120],
                spec_concurrency=[1, 4, 16, 64], quality_tasks=["gsm8k", "ifeval"], quality_limit=250, sessions=20, turns=8,
-               day_minutes=30, effort_questions=100, retrieval_queries=300, ocr_pages=60, gov_pages=337, trace_requests=600,
+               day_minutes=30, effort_questions=100, retrieval_queries=300, rag_questions=300, ocr_pages=60, gov_pages=337, trace_requests=600,
                polyglot_exercises=34, router_examples=1000, pii_examples=10000, kill_after_seconds=60)
 
 
@@ -135,4 +140,4 @@ LANE_GPU = {
     "h": None,  # CPU only
 }
 DRY_GPU = {"a": "L40S", "b": "L40S", "c": "L40S", "d": "L40S", "e": "L4:3", "f": "L40S:2", "g": "L40S", "h": None}
-LANE_MINUTES = {"a": 60, "b": 55, "c": 55, "d": 70, "e": 55, "f": 25, "g": 55, "h": 40}
+LANE_MINUTES = {"a": 60, "b": 55, "c": 55, "d": 70, "e": 55, "f": 25, "g": 70, "h": 40}
