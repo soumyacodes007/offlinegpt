@@ -46,7 +46,7 @@ GPU_MANAGER_DIR = Path("/lab/gpu-manager")
 
 def run(lab: Lab, results: LaneResults) -> None:
     memory_gb = _gpu_memory_gb()
-    # The coder is Inkling 2 Mini (about 20 GB of weights) even in a dry run, so it needs over half the 48 GB.
+    # The coder is Inkling 2 Mini (about 20 GB of weights plus a large KV cache) even in a dry run: 0.55 of an 80 GB H100.
     shares = {"small": 0.12, "coder": 0.55, "vision": 0.55}
     models = {"small": lab.models.small, "coder": lab.models.coder, "vision": lab.models.vision}
     ports = {"small": 8001, "coder": 8002, "vision": 8003}
