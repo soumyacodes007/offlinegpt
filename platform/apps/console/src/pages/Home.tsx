@@ -44,7 +44,10 @@ function SearchCard() {
         {search.data?.results.length === 0 ? <Empty>Nothing you can read matches that search.</Empty> : null}
         {search.data?.results.map((hit) => (
           <article key={hit.section} className="rounded-lg border border-slate-200 p-3">
-            <p className="text-xs text-slate-500">{hit.title} · {hit.path} {hit.sensitivity !== "ordinary" ? <Badge tone="amber">{hit.sensitivity}</Badge> : null}</p>
+            <p className="text-xs text-slate-500">
+              {hit.title} · {hit.path}{hit.page === null ? "" : ` · page ${hit.page}`} {hit.sensitivity !== "ordinary" ? <Badge tone="amber">{hit.sensitivity}</Badge> : null}
+              {hit.supersededBy ? <> <Badge tone="slate">Superseded by {hit.supersededBy}</Badge></> : null}
+            </p>
             <h3 className="mt-1 text-sm font-semibold">{hit.heading}</h3>
             <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{hit.text}</p>
           </article>

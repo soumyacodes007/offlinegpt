@@ -94,7 +94,7 @@ export const teamSchema = z.object({ id: z.string(), name: z.string(), source: z
 
 export const documentSchema = z.object({ id: z.string(), path: z.string(), title: z.string(), sections: z.number(), createdAt: z.string() });
 export const sectionSchema = z.object({ id: z.string(), position: z.number(), heading: z.string(), body: z.string(), sensitivity: z.enum(["ordinary", "sensitive", "restricted"]), resourceId: z.string() });
-export const hitSchema = z.object({ path: z.string(), title: z.string(), section: z.string(), heading: z.string(), text: z.string(), sensitivity: z.string() });
+export const hitSchema = z.object({ path: z.string(), title: z.string(), section: z.string(), heading: z.string(), text: z.string(), sensitivity: z.string(), page: z.number().nullable(), supersededBy: z.string().nullable() });
 
 export const decisionSchema = z.object({
   allowed: z.boolean(),

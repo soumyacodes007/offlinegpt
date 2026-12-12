@@ -88,17 +88,20 @@ function DocumentSections({ id }: { id: string }) {
   );
 }
 
+const FILE_FORMATS = ["pdf", "docx", "xlsx", "pptx", "eml"] as const;
+type FileFormat = (typeof FILE_FORMATS)[number];
+
 export function Knowledge() {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState<string | null>(null);
-  const [form, setForm] = useState({ path: "", title: "", content: "", everyone: true });
-  const [file, setFile] = useState<{ name: string; format: "pdf" | "docx"; base64: string } | null>(null);
+  const [form, setForm] = useState({ path: "", title: "", content: "", everyone: true, supersedes: "" });
+  const [file, setFile] = useState<{ name: string; format: FileFormat; base64: string } | null>(null);
   const reindex = useMutation({ mutationFn: () => api(z.object({ embedded: z.number() }), "/v1/knowledge/reindex", { method: "POST", body: {} }) });
   const documents = useQuery({ queryKey: ["documents"], queryFn: async () => ({ documents: await apiAll(z.object({ documents: z.array(documentSchema), next: z.string().nullable() }), "/v1/knowledge/documents", (page) => page.documents) }) });
   const upload = useMutation({
-    mutationFn: () => api(z.unknown(), "/v1/knowledge/documents", { method: "POST", body: { path: form.path, title: form.title, ...(file ? { file: { format: file.format, base64: file.base64 } } : { content: form.content }), audience: form.everyone ? [{ type: "role", id: "member" }, { type: "role", id: "admin" }, { type: "role", id: "owner" }] : [] } }),
+    mutationFn: () => api(z.unknown(), "/v1/knowledge/documents", { method: "POST", body: { path: form.path, title: form.title, ...(file ? { file: { format: file.format, base64: file.base64 } } : { content: form.content }), audience: form.everyone ? [{ type: "role", id: "member" }, { type: "role", id: "admin" }, { type: "role", id: "owner" }] : [], supersedes: form.supersedes.split(/[\s,]+/).filter(Boolean) } }),
     onSuccess: async () => {
-      setForm({ path: "", title: "", content: "", everyone: true });
+      setForm({ path: "", title: "", content: "", everyone: true, supersedes: "" });
       setFile(null);
       await queryClient.invalidateQueries({ queryKey: ["documents"] });
     },
@@ -110,9 +113,9 @@ export function Knowledge() {
   const readFile = async (picked: File | undefined) => {
     if (!picked) return;
     const title = picked.name.replace(/\.[^.]+$/, "");
-    const extension = picked.name.split(".").pop()?.toLowerCase();
-    if (extension === "pdf" || extension === "docx") {
-      setFile({ name: picked.name, format: extension, base64: await fileToBase64(picked) });
+    const format = FILE_FORMATS.find((candidate) => candidate === picked.name.split(".").pop()?.toLowerCase());
+    if (format) {
+      setFile({ name: picked.name, format, base64: await fileToBase64(picked) });
       setForm((current) => ({ ...current, content: "", title: current.title || title }));
       return;
     }
@@ -122,14 +125,15 @@ export function Knowledge() {
   };
   return (
     <div className="grid gap-5">
-      <Card title="Add a document" description="PDF, Word, Markdown or plain text. Documents are private until you choose who can read them; add more readers with rules on the Access page.">
+      <Card title="Add a document" description="PDF (scans are read by OCR), Word, Excel, PowerPoint, email, Markdown or plain text. Documents are private until you choose who can read them; add more readers with rules on the Access page.">
         <form className="grid gap-3" onSubmit={(event: FormEvent) => { event.preventDefault(); upload.mutate(); }}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Path" hint="Its id for rules, e.g. policies/hr/leave"><input className={inputClass} value={form.path} onChange={(event) => setForm({ ...form, path: event.target.value })} required /></Field>
             <Field label="Title"><input className={inputClass} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} required /></Field>
           </div>
-          <Field label="File" hint="PDF, Word (.docx), Markdown or text."><input type="file" accept=".pdf,.docx,.md,.txt,text/markdown,text/plain" onChange={(event) => void readFile(event.target.files?.[0])} /></Field>
+          <Field label="File" hint="PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), email (.eml), Markdown or text."><input type="file" accept=".pdf,.docx,.xlsx,.pptx,.eml,.md,.txt,text/markdown,text/plain" onChange={(event) => void readFile(event.target.files?.[0])} /></Field>
           {file ? <p className="text-sm text-slate-600">{file.name} will be converted to text when you add it.</p> : <Field label="Text"><textarea className={`${inputClass} h-40 font-mono`} value={form.content} onChange={(event) => setForm({ ...form, content: event.target.value })} required /></Field>}
+          <Field label="Replaces" hint="Optional: paths of documents this one supersedes, e.g. the old circular. Search will show this one first."><input className={inputClass} value={form.supersedes} onChange={(event) => setForm({ ...form, supersedes: event.target.value })} placeholder="circulars/ta-2024" /></Field>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.everyone} onChange={(event) => setForm({ ...form, everyone: event.target.checked })} /> Everyone in the organization can read it</label>
           <div className="flex items-center gap-3"><Button type="submit" disabled={upload.isPending}>Add document</Button><ErrorText error={upload.error} /></div>
         </form>
