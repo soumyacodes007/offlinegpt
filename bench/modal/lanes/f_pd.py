@@ -25,9 +25,9 @@ from lab.results import LaneResults
 from lab.vllm_proc import VllmServer
 
 NIXL = ["--kv-transfer-config", json.dumps({"kv_connector": "NixlConnector", "kv_role": "kv_both"})]
-# Modal's sandbox blocks UCX's default GPU-to-GPU paths ("Destination is unreachable"), so the KV moves over
-# loopback TCP with CUDA copies. On a real server with NVLink or InfiniBand the split would transfer faster.
-NIXL_ENV = {"UCX_TLS": "self,tcp,cuda_copy", "UCX_NET_DEVICES": "lo"}
+# In Modal's sandbox UCX's default transport set fails ("Destination is unreachable") and it has no TCP;
+# shared memory plus CUDA IPC leaves out cross-memory attach (cma), which sandboxes usually block.
+NIXL_ENV = {"UCX_TLS": "self,posix,sysv,cuda_copy,cuda_ipc"}
 
 
 def run(lab: Lab, results: LaneResults) -> None:
@@ -57,7 +57,7 @@ def run(lab: Lab, results: LaneResults) -> None:
             prefill.stop()
             decode.stop()
     results.save("e12_pd_split", "Chat smoothness under long prompts: split vs replicas", rows, model=model,
-                 transport="NIXL over loopback TCP (Modal blocks UCX GPU paths); NVLink would be faster")
+                 transport=f"NIXL, UCX_TLS={NIXL_ENV['UCX_TLS']} (Modal sandbox)")
 
 
 def _start_pair(model: str, args: list[str], env: dict[str, str], results: LaneResults, name: str,
