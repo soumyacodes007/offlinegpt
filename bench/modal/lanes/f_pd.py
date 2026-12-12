@@ -101,7 +101,7 @@ def _mixed_load(setup: str, sender: Any, model: str, max_len: int, lab: Lab) -> 
         longs = [{"model": model, "max_tokens": 8, "messages": [{"role": "user", "content": agent_client.filler(max_len - 1024, 50_000 + index)}]}
                  for index in range(4 if not lab.dry else 1)]
 
-        async def dispatch(client: httpx.AsyncClient, body: dict[str, Any], record: agent_client.Record) -> str:
+        async def dispatch(client: httpx.AsyncClient, body: dict[str, Any], _headers: dict[str, str], record: agent_client.Record) -> str:
             return await sender()(client, body, {}, record)
 
         chat_task = asyncio.create_task(agent_client.run_flat(dispatch, chats, concurrency=16 if not lab.dry else 4))
