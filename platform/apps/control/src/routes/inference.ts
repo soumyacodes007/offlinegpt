@@ -7,6 +7,7 @@ import { audit } from "../audit";
 import { newId, randomToken, sha256 } from "../crypto";
 import type { Deps } from "../deps";
 import { access, fail, readJson, type AppEnv } from "../http";
+import { costOf, modelPricesSchema, readModelPrices, writeModelPrices } from "../usage/prices";
 
 const usageQuery = z.object({ days: z.coerce.number().int().min(1).max(366).default(7) });
 
@@ -44,7 +45,8 @@ export function registerInferenceRoutes(app: Hono<AppEnv>, deps: Deps) {
       .where(gte(usageRecords.at, since))
       .groupBy(usageRecords.memberId, members.email, usageRecords.model)
       .orderBy(members.email, usageRecords.model);
-    return c.json({ since: since.toISOString(), usage: rows });
+    const prices = await readModelPrices(deps.db);
+    return c.json({ since: since.toISOString(), currency: prices.currency, usage: rows.map((row) => ({ ...row, cost: costOf(prices, row.model, row.promptTokens, row.completionTokens) })) });
   });
   /** Daily token limits per team and per model, on top of the deployment-wide per-member limit. */
   app.get("/v1/settings/usage-limits", access(deps, { permission: "usage" }), async (c) => c.json({ limits: await readUsageLimits(deps.db) }));
@@ -80,6 +82,39 @@ export function registerInferenceRoutes(app: Hono<AppEnv>, deps: Deps) {
       .where(gte(usageRecords.at, since))
       .groupBy(teams.id, teams.name, usageRecords.model)
       .orderBy(teams.name, usageRecords.model);
-    return c.json({ since: since.toISOString(), usage: rows });
+    const prices = await readModelPrices(deps.db);
+    return c.json({ since: since.toISOString(), currency: prices.currency, usage: rows.map((row) => ({ ...row, cost: costOf(prices, row.model, row.promptTokens, row.completionTokens) })) });
+  });
+
+  /** Calls, tokens and cost per UTC day and model, for the spend chart. Days without use are left out. */
+  app.get("/v1/usage/daily", access(deps, { permission: "usage" }), async (c) => {
+    const query = usageQuery.safeParse(c.req.query());
+    if (!query.success) fail(400, "invalid_query", "`days` must be between 1 and 366.");
+    const since = new Date(deps.now().getTime() - query.data.days * 24 * 60 * 60 * 1000);
+    const day = sql<string>`to_char(${usageRecords.at} at time zone 'UTC', 'YYYY-MM-DD')`;
+    const rows = await deps.db
+      .select({
+        day,
+        model: usageRecords.model,
+        calls: sql<number>`count(*)::int`,
+        failed: sql<number>`count(*) filter (where ${usageRecords.status} = 'failed')::int`,
+        promptTokens: sql<number>`coalesce(sum(${usageRecords.promptTokens}), 0)::int`,
+        completionTokens: sql<number>`coalesce(sum(${usageRecords.completionTokens}), 0)::int`,
+      })
+      .from(usageRecords)
+      .where(gte(usageRecords.at, since))
+      .groupBy(day, usageRecords.model)
+      .orderBy(day, usageRecords.model);
+    const prices = await readModelPrices(deps.db);
+    return c.json({ since: since.toISOString(), currency: prices.currency, days: rows.map((row) => ({ ...row, cost: costOf(prices, row.model, row.promptTokens, row.completionTokens) })) });
+  });
+
+  /** What each model costs per million tokens; spend reports use it. */
+  app.get("/v1/settings/model-prices", access(deps, { permission: "usage" }), async (c) => c.json({ prices: await readModelPrices(deps.db) }));
+  app.put("/v1/settings/model-prices", access(deps, { permission: "access" }), async (c) => {
+    const prices = await readJson(c, modelPricesSchema);
+    await writeModelPrices(deps.db, prices);
+    await audit(deps, c.get("member").id, "usage.prices_changed", prices);
+    return c.json({ prices });
   });
 }
