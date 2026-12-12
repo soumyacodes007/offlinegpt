@@ -57,6 +57,7 @@ export function People({ me }: { me: Me }) {
           </tbody>
         </table>
       </Card>
+      <Workspaces canLook={me.permissions.includes("audit")} />
       <Teams people={members.data?.members ?? []} />
       {me.role === "owner" ? <Roles /> : null}
       {me.role === "owner" ? (
@@ -466,6 +467,36 @@ function Plugins() {
         </div>
       </Card>
     </>
+  );
+}
+
+/** Every workspace, flagging ones not backed up for over two days. */
+function Workspaces({ canLook }: { canLook: boolean }) {
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState<string | null>(null);
+  const rows = useQuery({ queryKey: ["workspaces"], queryFn: () => api(z.object({ workspaces: z.array(workspaceRowSchema) }), "/v1/workspaces") });
+  const restore = useMutation({
+    mutationFn: (memberId: string) => api(z.unknown(), `/v1/workspaces/${encodeURIComponent(memberId)}/restore`, { method: "POST" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["workspaces"] }),
+  });
+  if (!rows.data?.workspaces.length) return null;
+  const stale = (value: string | null) => !value || Date.now() - new Date(value).getTime() > 2 * 24 * 60 * 60 * 1000;
+  return (
+    <Card title="Workspaces" description="Each person's workspace, when it was last used and its newest backup. Restore puts a person's files back as they were at that backup.">
+      <ErrorText error={restore.error} />
+      <table className="w-full text-left text-sm">
+        <thead className="text-xs text-slate-500"><tr><th className="py-2">Person</th><th>State</th><th>Last used</th><th>Newest backup</th><th /></tr></thead>
+        <tbody>{rows.data.workspaces.map((row) => [
+          <tr key={row.memberId} className="border-t border-slate-100">
+            <td className="py-2"><p className="font-medium">{row.name}</p><p className="text-xs text-slate-500">{row.email}{row.active ? "" : " · left"}</p></td>
+            <td><Badge tone={row.status === "running" ? "green" : "slate"}>{row.status === "running" ? "Running" : "Stopped"}</Badge></td>
+            <td className="text-xs">{formatDate(row.lastActiveAt)}</td>
+            <td className="text-xs">{stale(row.lastCheckpointAt) ? <Badge tone="amber">{row.lastCheckpointAt ? formatDate(row.lastCheckpointAt) : "None yet"}</Badge> : formatDate(row.lastCheckpointAt)}</td>
+            <td className="text-right"><span className="flex justify-end gap-2">{canLook ? <Button tone="secondary" onClick={() => setOpen(open === row.memberId ? null : row.memberId)}>{open === row.memberId ? "Close" : "Look inside"}</Button> : null}{row.lastCheckpointAt ? <Button tone="secondary" disabled={restore.isPending} onClick={() => { if (window.confirm(`Put ${row.name}'s files back as they were at ${formatDate(row.lastCheckpointAt)}? Changes since then are lost.`)) restore.mutate(row.memberId); }}>Restore</Button> : null}</span></td>
+          </tr>,
+        ])}</tbody>
+      </table>
+    </Card>
   );
 }
 

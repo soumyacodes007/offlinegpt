@@ -339,3 +339,14 @@ test("a team's rules add to the organization's for its members only, and follow 
   expect((await h.call("DELETE", `/v1/settings/workspace-policy/teams/${team}`, { token: owner })).status).toBe(204);
   expect((await json(await h.call("GET", "/v1/settings/workspace-policy/teams", { token: owner }))).teams).toEqual([]);
 });
+test("admins see every workspace with its state, last use and newest checkpoint", async () => {
+  await h.call("POST", "/v1/me/workspace", { token: owner });
+  const before = (await json(await h.call("GET", "/v1/workspaces", { token: owner }))).workspaces;
+  expect(before).toEqual([expect.objectContaining({ email: "owner@example.test", status: "running", active: true, lastCheckpointAt: null })]);
+  await createWorkspaceService(h.db, createDocker(fakeDocker), settings, () => new Date(), deliverFetch, 0).checkpointAll(2);
+  const after = (await json(await h.call("GET", "/v1/workspaces", { token: owner }))).workspaces;
+  expect(after).toEqual([expect.objectContaining({ lastCheckpointAt: expect.any(String) })]);
+  await h.call("POST", "/scim/v2/Users", { scim, body: { userName: "ada@example.test" } });
+  const ada = sessionFrom(await h.oidcSignIn({ sub: "a", email: "ada@example.test", name: "Ada" }));
+  expect((await h.call("GET", "/v1/workspaces", { token: ada })).status).toBe(403);
+});
