@@ -1,0 +1,17 @@
+{
+  "experiment": "s03_kv_survives_sleep",
+  "title": "Same prompt before and after a sleep/wake cycle",
+  "lane": "b",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:43:42Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "context_tokens": 16000,
+  "rows": [
+    {
+      "setup": "no_lmcache",
+      "ttft_before_sleep_s": 0.6971431950005353,
+      "ttft_after_wake_s": 0.6388891699971282
+    }
+  ]
+}
