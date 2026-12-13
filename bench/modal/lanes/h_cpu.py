@@ -142,8 +142,10 @@ def _presidio(lab: Lab, results: LaneResults) -> None:
             hard_negative_alarms += bool(found)
     rows = []
     for (dataset, kind), tally in sorted(counts.items()):
-        rows.append({"dataset": dataset, "id_type": kind, "precision": tally["tp"] / max(1, tally["tp"] + tally["fp"]),
-                     "recall": tally["tp"] / max(1, tally["tp"] + tally["fn"]), **tally})
+        # None, not 0, when a dataset has nothing to score (e.g. no GSTINs at all).
+        found, present = tally["tp"] + tally["fp"], tally["tp"] + tally["fn"]
+        rows.append({"dataset": dataset, "id_type": kind, "precision": tally["tp"] / found if found else None,
+                     "recall": tally["tp"] / present if present else None, **tally})
     results.save("e24_presidio", "Indian ID detection (Presidio + Verhoeff): precision and recall", rows,
                  hard_negatives=hard_negatives, hard_negative_false_alarm_rate=hard_negative_alarms / max(1, hard_negatives),
                  p50_ms=float(np.percentile(timings, 50)) * 1000, p95_ms=float(np.percentile(timings, 95)) * 1000, messages=len(timings),
