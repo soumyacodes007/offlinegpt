@@ -87,7 +87,7 @@ def collect(api: HfApi, run_id: str) -> None:
     manifests = sorted(out.glob("manifest-*.json"))
     if manifests and not (out / "manifest.json").exists():
         shutil.copy(manifests[0], out / "manifest.json")  # the charts read one manifest for the vLLM version
-    print(f"results in {out}\ncharts:  python bench/modal/charts/make_charts.py {out}")
+    print(f"results in {out}\ncharts:  python bench/modal/charts/make_charts.py {out}\nreport:  python bench/modal/charts/make_report.py {out}")
 
 
 def main() -> None:
