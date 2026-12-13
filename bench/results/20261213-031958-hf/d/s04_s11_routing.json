@@ -1,0 +1,411 @@
+{
+  "experiment": "s04_s11_routing",
+  "title": "Mixed traffic through the stand-in router, per team",
+  "lane": "d",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:09:45Z",
+  "forbidden_routes": 0,
+  "rows": [
+    {
+      "team": "engineering",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "short greeting",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "short greeting",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "coder",
+      "routed_to": "coder",
+      "effort": "low",
+      "reason": "code keywords",
+      "served": "coder",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "coder",
+      "routed_to": "coder",
+      "effort": "low",
+      "reason": "code keywords",
+      "served": "coder",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "coder",
+      "routed_to": "coder",
+      "effort": "low",
+      "reason": "code keywords",
+      "served": "coder",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "coder",
+      "routed_to": "coder",
+      "effort": "low",
+      "reason": "code keywords",
+      "served": "coder",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "coder",
+      "routed_to": "coder",
+      "effort": "low",
+      "reason": "code keywords",
+      "served": "coder",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "vision",
+      "routed_to": "vision",
+      "effort": "low",
+      "reason": "has image",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "vision",
+      "routed_to": "vision",
+      "effort": "low",
+      "reason": "has image",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "vision",
+      "routed_to": "vision",
+      "effort": "low",
+      "reason": "has image",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "high",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "high",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "high",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "high",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "short greeting",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "coder",
+      "routed_to": "coder",
+      "effort": "low",
+      "reason": "code keywords",
+      "served": "coder",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "engineering",
+      "prompt_kind": "vision",
+      "routed_to": "vision",
+      "effort": "low",
+      "reason": "has image",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "short greeting",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "short greeting",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "coder",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "code keywords; coder not allowed for this team",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "coder",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "code keywords; coder not allowed for this team",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "coder",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "code keywords; coder not allowed for this team",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "coder",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "code keywords; coder not allowed for this team",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "coder",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "code keywords; coder not allowed for this team",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "vision",
+      "routed_to": "vision",
+      "effort": "low",
+      "reason": "has image",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "vision",
+      "routed_to": "vision",
+      "effort": "low",
+      "reason": "has image",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "vision",
+      "routed_to": "vision",
+      "effort": "low",
+      "reason": "has image",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "high",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "high",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "high",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "high",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "short greeting",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "small",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "default",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "coder",
+      "routed_to": "small",
+      "effort": "low",
+      "reason": "code keywords; coder not allowed for this team",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    },
+    {
+      "team": "interns",
+      "prompt_kind": "vision",
+      "routed_to": "vision",
+      "effort": "low",
+      "reason": "has image",
+      "served": "small",
+      "status": 200,
+      "forbidden": false
+    }
+  ]
+}
