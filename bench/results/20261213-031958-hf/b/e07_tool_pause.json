@@ -4,46 +4,58 @@
   "lane": "b",
   "gpu": "1x NVIDIA H200",
   "dry": false,
-  "saved_at": "2026-12-12T22:40:21Z",
+  "saved_at": "2026-12-13T16:34:00Z",
   "model": "thinkingmachines/Inkling-2-Mini",
   "context_tokens": 20000,
   "rows": [
     {
       "setup": "dropped",
       "pause_s": 5,
-      "first_turn_ttft_s": 0.8835487850010395,
-      "after_pause_ttft_s": 2.1342726980001316
+      "noise_prompts": 3,
+      "gpu_kv_tokens": 33416.0,
+      "first_turn_ttft_s": 3.3488658720016247,
+      "after_pause_ttft_s": 0.7868325540002843
     },
     {
       "setup": "dropped",
       "pause_s": 30,
-      "first_turn_ttft_s": 0.787501289996726,
-      "after_pause_ttft_s": 0.09531769600289408
+      "noise_prompts": 3,
+      "gpu_kv_tokens": 33416.0,
+      "first_turn_ttft_s": 0.7909768949975842,
+      "after_pause_ttft_s": 0.7876434310019249
     },
     {
       "setup": "dropped",
       "pause_s": 120,
-      "first_turn_ttft_s": 0.7966384289975394,
-      "after_pause_ttft_s": 0.0826046740039601
+      "noise_prompts": 3,
+      "gpu_kv_tokens": 33416.0,
+      "first_turn_ttft_s": 0.7901045920007164,
+      "after_pause_ttft_s": 0.7871246590002556
     },
     {
       "setup": "native_offload",
       "pause_s": 5,
-      "first_turn_ttft_s": 0.8534622379957,
-      "after_pause_ttft_s": 0.07800845999736339
+      "noise_prompts": 3,
+      "gpu_kv_tokens": 33416.0,
+      "first_turn_ttft_s": 0.8269629729984445,
+      "after_pause_ttft_s": 2.1643767969981127
     },
     {
       "setup": "native_offload",
       "pause_s": 30,
-      "first_turn_ttft_s": 0.7920412419989589,
-      "after_pause_ttft_s": 0.08101173400063999
+      "noise_prompts": 3,
+      "gpu_kv_tokens": 33416.0,
+      "first_turn_ttft_s": 0.7860251460006111,
+      "after_pause_ttft_s": 0.1550480920013797
     },
     {
       "setup": "native_offload",
       "pause_s": 120,
-      "first_turn_ttft_s": 0.7954019059980055,
-      "after_pause_ttft_s": 0.08018654300394701
+      "noise_prompts": 3,
+      "gpu_kv_tokens": 33416.0,
+      "first_turn_ttft_s": 0.7904453839983034,
+      "after_pause_ttft_s": 0.10551364099956118
     }
   ],
-  "note": "First full run. Eight 20K-token prompts never filled the H200's 1.17M-token KV cache, so the paused agent was not evicted and 'dropped' looks as fast as offload after 30 s. The re-run with a 16 GiB KV budget could not start Inkling at its 262K context; e07_tool_pause_qwen3_8b answers the question on a stand-in."
+  "note": "Inkling with a 16 GiB KV budget and a 32K context. The LMCache row is missing: the LMCache server never answered Inkling's KV registration (300 s timeout), at any size tried."
 }
