@@ -1,0 +1,29 @@
+{
+  "experiment": "e12_pd_split",
+  "title": "Chat smoothness under long prompts: split vs replicas",
+  "lane": "f",
+  "gpu": "2x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-13T13:30:09Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "transport": "NIXL over UCX, transports chosen by UCX; prefill on GPU 0, decode on GPU 1 of one machine",
+  "rows": [
+    {
+      "setup": "two_replicas",
+      "chat_time_between_tokens_p50_ms": 8.903618929755579,
+      "chat_time_between_tokens_p99_ms": 18.452602185907974,
+      "chat_ttft_p99_ms": 1128.16167800338,
+      "long_prompt_ttft_p50_s": 1.5909796229971107,
+      "errors": 0
+    },
+    {
+      "setup": "prefill_decode_split",
+      "chat_time_between_tokens_p50_ms": 9.578767688459385,
+      "chat_time_between_tokens_p99_ms": 9.673532839290022,
+      "chat_ttft_p99_ms": 143.91475799493492,
+      "long_prompt_ttft_p50_s": 0.11978548401384614,
+      "errors": 0
+    }
+  ],
+  "note": "Compare time between tokens only: for the split, the first-token clock starts at the decode server, after the prefill step, so its first-token times leave out prefill."
+}
