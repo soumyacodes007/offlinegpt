@@ -192,7 +192,7 @@ def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[st
 def _lmcache_server(results: LaneResults, name: str) -> Iterator[None]:
     """LMCache's server (default port 5555, where LMCacheMPConnector looks), with LMCACHE_GB of CPU memory."""
     with (results.raw / f"lmcache-server-{name}.log").open("wb") as log:
-        process = subprocess.Popen(["lmcache", "server", "--l1-size-gb", str(LMCACHE_GB)], stdout=log, stderr=subprocess.STDOUT)
+        process = subprocess.Popen(["lmcache", "server", "--l1-size-gb", str(LMCACHE_GB), "--eviction-policy", "LRU"], stdout=log, stderr=subprocess.STDOUT)
         try:
             time.sleep(LMCACHE_START_SECONDS)
             if process.poll() is not None:
