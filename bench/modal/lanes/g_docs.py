@@ -16,7 +16,8 @@
     questions, names the right circular, never relies on a replaced (superseded) one
 #32 cross-permission cache: does a cached prompt speed up a user in another `cache_salt`?
 #39 ingestion throughput (OCR), #40 embedding batch size, #44 rerank depth
-#22 (drawings) is not built: it needs real DXF files.
+#22 drawings: a drawing's dimensions read by the DXF tool, by Inkling from the whole sheet, and from
+    tiles (seeded synthetic plates; no public DXF set has known dimensions; see lab/drawings.py)
 """
 
 from __future__ import annotations
@@ -38,7 +39,7 @@ from pathlib import Path
 import httpx
 import numpy as np
 from config import DATASETS, Lab
-from lab import agent_client, rag
+from lab import agent_client, drawings, rag
 from lab.recorders import GpuSampler
 from lab.results import LaneResults
 from lab.vllm_proc import VllmServer
@@ -63,14 +64,16 @@ class Page:
 def run(lab: Lab, results: LaneResults) -> None:
     with GpuSampler(results.raw / "gpu.csv"):
         gov_pages, gov_queries, gov_qrels = _hindi_gov(lab)
-        if results.wants("ocr"):
-            graded = _ocr_blocks(lab) + _ocr_documents(lab)
+        if results.wants("ocr") or results.wants("drawings"):
             with VllmServer(lab.models.ocr, args=["--max-model-len", "32768", "--gpu-memory-utilization", "0.6", "--limit-mm-per-prompt", '{"image": 1}'],
                             log_dir=results.raw, name="ocr") as ocr:
-                _ocr(lab, results, ocr, graded, gov_pages)
-                _cache_salt(lab, results, ocr)
-                _rag_hindi(lab, results, ocr)
-                _rag_circulars(lab, results, ocr)
+                if results.wants("ocr"):
+                    _ocr(lab, results, ocr, _ocr_blocks(lab) + _ocr_documents(lab), gov_pages)
+                    _cache_salt(lab, results, ocr)
+                    _rag_hindi(lab, results, ocr)
+                    _rag_circulars(lab, results, ocr)
+                if results.wants("drawings"):
+                    _drawings(lab, results, ocr)
         if not results.wants("search"):
             return
         for engine in ("tesseract", "inkling"):
@@ -79,7 +82,6 @@ def run(lab: Lab, results: LaneResults) -> None:
                     data=f"jinaai/hindi-gov-vqa_beir: page scans read by {engine}, Hindi questions")
         corpus, queries, qrels = _scifact(lab)
         _search(lab, results, "scifact", corpus, queries, qrels, full=True, data="BEIR SciFact test")
-    results.skip("e22_drawings", "Needs real engineering drawings (DXF); none are in the lab yet.")
 
 
 def _jpeg(image: object) -> bytes:
@@ -222,6 +224,50 @@ def _ocr(lab: Lab, results: LaneResults, server: VllmServer, graded: list[Page],
     results.save("e39_ingestion_ocr", "OCR pages per minute (the ingestion bottleneck)", speed, model=lab.models.ocr)
     for engine, texts in gov_text.items():
         (results.raw / f"hindi-gov-{engine}.json").write_text(json.dumps(texts, ensure_ascii=False), encoding="utf-8")
+
+
+DRAWINGS = 40
+DRAWINGS_DRY = 4
+
+
+def _drawings(lab: Lab, results: LaneResults, server: VllmServer) -> None:
+    """#22: the same dimensions read by the DXF tool (CPU), by Inkling from the whole sheet, and from four tiles."""
+    sheets = [drawings.make(seed) for seed in range(DRAWINGS_DRY if lab.dry else DRAWINGS)]
+
+    def ask(images: list[bytes], prompt: str) -> tuple[list[str], float]:
+        bodies = [{"model": lab.models.ocr, "max_tokens": 2048, "temperature": 0, "reasoning_effort": "low", "messages": [{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{base64.b64encode(image).decode()}"}},
+            {"type": "text", "text": prompt}]}]} for image in images]
+        began = time.monotonic()
+        records = asyncio.run(agent_client.run_flat(agent_client.to_url(server.url), bodies, concurrency=8))
+        answers = {record.session: str(record.extra.get("answer", "")) for record in records}
+        return [answers.get(f"req-{index}", "") for index in range(len(images))], time.monotonic() - began
+
+    began = time.monotonic()
+    answers = {"dxf": [drawings.parse_dxf(sheet.dxf) for sheet in sheets]}
+    seconds = {"dxf": time.monotonic() - began}
+    answers["image"], seconds["image"] = ask([sheet.png for sheet in sheets], drawings.PROMPT)
+    tile_answers, seconds["tiles"] = ask([tile for sheet in sheets for tile in drawings.tiles(sheet.png)], drawings.TILE_PROMPT)
+    answers["tiles"] = ["\n".join(tile_answers[index * 4:index * 4 + 4]) for index in range(len(sheets))]
+    rows = []
+    for method, said in answers.items():
+        graded = [drawings.grade(sheet, answer) for sheet, answer in zip(sheets, said)]
+        for slice_name, keep in (("all plates", lambda sheet: True), ("large plates (small text)", lambda sheet: sheet.large),
+                                 ("small plates", lambda sheet: not sheet.large)):
+            chosen = [grade for sheet, grade in zip(sheets, graded) if keep(sheet)]
+            if chosen:
+                rows.append({"method": method, "slice": slice_name, "drawings": len(chosen),
+                             "recall": float(np.mean([grade["recall"] for grade in chosen])),
+                             "precision": float(np.mean([grade["precision"] for grade in chosen])),
+                             "all_found": float(np.mean([grade["all_found"] for grade in chosen])),
+                             "seconds_per_drawing": seconds[method] / len(sheets)})
+    (results.raw / "drawings.jsonl").write_text("\n".join(
+        json.dumps({"id": sheet.id, "values": sorted(sheet.values), **{method: said[index] for method, said in answers.items()}})
+        for index, sheet in enumerate(sheets)), encoding="utf-8")
+    results.save("e22_drawings", "Reading a drawing's dimensions: DXF tool vs the whole sheet vs tiles", rows, model=lab.models.ocr,
+                 data=f"{len(sheets)} synthetic plates drawn with ezdxf (seeded; no public DXF set has known dimensions)",
+                 sheet_pixels=drawings.SHEET_PIXELS, large_plate_mm=drawings.LARGE_PLATE_MM,
+                 note="Recall: share of the sheet's dimension values found. Model calls run 8 at a time.")
 
 
 def _cache_salt(lab: Lab, results: LaneResults, server: VllmServer) -> None:
