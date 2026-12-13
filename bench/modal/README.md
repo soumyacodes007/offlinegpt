@@ -6,8 +6,10 @@ eight lanes that run in parallel on Modal, a GPU manager under test
 (`platform/apps/gpu-manager`), a trace recorder for our own agent sessions
 (`bench/traces/record.ts`), and a chart script.
 
-**Status:** written and checked locally. Nothing has run on Modal yet, so start
-with the dry run.
+**Status:** the full run finished on Hugging Face Jobs (run `20261213-031958-hf`).
+Its report, charts and data are in
+[`bench/results/20261213-031958-hf/`](../results/20261213-031958-hf/REPORT.md).
+Lane F did not run: neither Modal nor HF Jobs lets two GPUs reach each other.
 
 **Main model:** Inkling 2 Mini (`thinkingmachines/Inkling-2-Mini`), served from
 vLLM's nightly image as its recipe requires. Every dataset is public and is
@@ -76,6 +78,27 @@ python bench/modal/charts/make_charts.py ./lab-results/<run-id>
 
 If money runs short, drop lane F first, then the quality half of lane C.
 
+## Or on Hugging Face Jobs (paid with HF credits)
+
+`bench/hf/launch.py` runs the same lanes, one job per lane, in the same vLLM image.
+HF has no H100, so an H200 runs in its place. Each job saves to a private bucket
+on your account every five minutes, so a job that times out still keeps what it
+measured.
+
+```sh
+export HF_TOKEN=hf_...                                   # job.write + repo.write
+python bench/hf/launch.py --lanes a,b,c,d,e,g            # lane H needs no GPU: run it on Modal
+python bench/hf/launch.py --status <run-id>
+python bench/hf/launch.py --lanes g --parts search --run-id <run-id>   # re-run part of a lane
+python bench/hf/launch.py --collect <run-id>             # -> lab-results/<run-id>
+python bench/modal/charts/make_charts.py lab-results/<run-id>
+python bench/modal/charts/make_report.py lab-results/<run-id>          # REPORT.md (+ FINDINGS.md on top)
+```
+
+Lanes with parts: C has `spec`, `speed` and `quality`; D has `manager` and
+`coding`; G has `ocr` and `search` (search reads the OCR text that `ocr` saved).
+To publish a run, copy its folder without `raw/` to `bench/results/<run-id>/`.
+
 ## What each lane runs
 
 | Lane | GPU | Built | Data | Not built yet |
@@ -126,12 +149,14 @@ bench/modal/
                       aiperf_run, agent_client (sessions, pauses, session ids),
                       router (stand-in), rag (RAG loaders and scoring), results (layout + manifest)
   lanes/              a_serving b_caching c_speed d_gpu_manager e_router f_pd g_docs h_cpu
-  charts/make_charts.py
+  charts/make_charts.py   one PNG per experiment
+  charts/make_report.py   REPORT.md: setup, every experiment's numbers and chart, what did not run
+bench/hf/                      launch.py (HF Jobs launcher, status, collect) and job.sh (one lane in a job)
+bench/results/<run-id>/        published runs: REPORT.md, FINDINGS.md, charts/, one JSON per experiment
 bench/traces/record.ts         OpenCode sessions -> Mooncake JSONL (numbers only)
 platform/apps/gpu-manager/     the GPU manager lane D runs and we ship
 platform/apps/control/scripts/knowledge-lab.ts   the shipped knowledge search, driven by lane G
 ```
 
 Lane G's search runs were smoke-tested locally against `pgvector/pgvector:0.8.1-pg17`
-with a small synthetic corpus; the SciFact numbers (recall, latency at 5k documents,
-the GPU embedding and rerank steps) need the Modal run.
+with a small synthetic corpus before the full run.
