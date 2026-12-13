@@ -173,7 +173,7 @@ CHARTS: dict[str, Callable[[plt.Axes, Rows], None]] = {
     "e25_injection_detection": bars("model", "detection_rate", "injections caught"),
     "e32_cache_salt": cache_salt,
     "e39_ingestion_ocr": bars("engine", "pages_per_minute", "pages / minute"),
-    "e22_drawings": grouped("slice", "method", "recall", "share of dimension values found"),
+    "e22_drawings": grouped("slice", "method", "all_found", "sheets read exactly right (recall in the JSON)"),
     "e23_search": lines("k", "recall", "method", "k", "recall@k", log_x=True),
     "e31_filtered_retrieval": lines("allowed_share_percent", "p95_ms", "allowed_share_percent", "documents the user may see (%)", "p95 (ms)", log_x=True),
     "e40_embedding_batch": bars("batch_size", "chunks_per_second", "chunks / s"),
