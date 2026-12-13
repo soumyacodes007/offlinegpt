@@ -22,7 +22,9 @@ from lab.recorders import GpuSampler, MetricsScraper, metric_sum, read_metrics
 from lab.results import LaneResults
 from lab.vllm_proc import VllmServer
 
-LMCACHE = ["--kv-transfer-config", json.dumps({"kv_connector": "LMCacheConnectorV1", "kv_role": "kv_both"})]
+# LMCache no longer ships its vLLM adapter (lmcache.integration.vllm.vllm_v1_adapter); vLLM carries it as the "native" one.
+LMCACHE = ["--kv-transfer-config", json.dumps({"kv_connector": "LMCacheConnectorV1", "kv_role": "kv_both",
+                                               "kv_connector_extra_config": {"use_native": True}})]
 LMCACHE_ENV = {"LMCACHE_LOCAL_CPU": "True", "LMCACHE_MAX_LOCAL_CPU_SIZE": "96", "LMCACHE_CHUNK_SIZE": "256"}
 # vLLM's built-in CPU offload (OffloadingConnector), 96 GiB of host memory (as much as LMCache gets): #7 sends more
 # than a GPU of KV through it, and a smaller CPU tier would evict the paused agent too.
