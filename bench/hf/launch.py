@@ -4,6 +4,7 @@ results are copied into a private bucket on your account and fetched with --coll
 
     HF_TOKEN=hf_... python bench/hf/launch.py --dry                 # every GPU lane, small sweeps
     HF_TOKEN=hf_... python bench/hf/launch.py --lanes a,b,c,d,e,g   # the real thing
+    HF_TOKEN=hf_... python bench/hf/launch.py --lanes g --parts search --run-id <run-id>   # re-run part of a lane
     HF_TOKEN=hf_... python bench/hf/launch.py --status <run-id>
     HF_TOKEN=hf_... python bench/hf/launch.py --collect <run-id>    # -> lab-results/<run-id>, then charts
 
@@ -46,7 +47,7 @@ def _pushed_commit() -> tuple[str, str]:
     return commit, url
 
 
-def launch(api: HfApi, lanes: list[str], dry: bool, setup_only: bool = False, run_id: str | None = None) -> None:
+def launch(api: HfApi, lanes: list[str], dry: bool, setup_only: bool = False, run_id: str | None = None, parts: str | None = None) -> None:
     namespace = api.whoami()["name"]
     api.create_bucket(f"{namespace}/{BUCKET}", private=True, exist_ok=True)
     commit, url = _pushed_commit()
@@ -54,16 +55,19 @@ def launch(api: HfApi, lanes: list[str], dry: bool, setup_only: bool = False, ru
     token = get_token()
     if not token:
         raise SystemExit("Set HF_TOKEN (or log in with `hf auth login`): the jobs need it to download models and save results.")
-    print(f"run {run_id}: lanes {lanes}{' (dry)' if dry else ''} at {commit[:8]}")
+    env = {"LAB_SETUP_ONLY": "1"} if setup_only else {}
+    if parts:
+        env["LAB_PARTS"] = parts
+    print(f"run {run_id}: lanes {lanes}{' (dry)' if dry else ''}{f' parts {parts}' if parts else ''} at {commit[:8]}")
     for lane in lanes:
         script = (f"apt-get update -qq && apt-get install -y -qq git >/dev/null && git clone -q {url} /src && "
                   f"git -C /src checkout -q {commit} && bash /src/bench/hf/job.sh {lane} {run_id} {'--dry' if dry else ''}")
         flavor = "cpu-upgrade" if setup_only else (DRY_FLAVORS if dry else FLAVORS)[lane]
         job = api.run_job(
-            image=IMAGE, command=["bash", "-c", script], flavor=flavor, env={"LAB_SETUP_ONLY": "1"} if setup_only else None,
+            image=IMAGE, command=["bash", "-c", script], flavor=flavor, env=env or None,
             secrets={"HF_TOKEN": token}, timeout=(LANE_MINUTES[lane] + 45) * 60,
             volumes=[Volume(type="bucket", source=f"{namespace}/{BUCKET}", mount_path="/bucket")],
-            labels={"lab-run": run_id, "lane": lane}, name=f"lab-{lane}-{run_id}",
+            labels={"lab-run": run_id, "lane": lane}, name=f"lab-{lane}{f'-{parts}' if parts else ''}-{run_id}",
         )
         print(f"  lane {lane}: job {job.id} on {flavor}  {job.url}")
     print(f"\nstatus:  python bench/hf/launch.py --status {run_id}\ncollect: python bench/hf/launch.py --collect {run_id}")
@@ -91,6 +95,7 @@ def main() -> None:
     parser.add_argument("--lanes", default=",".join(FLAVORS))
     parser.add_argument("--dry", action="store_true")
     parser.add_argument("--run-id", help="add lanes to an earlier run (e.g. to re-run one that failed)")
+    parser.add_argument("--parts", help="only these parts of the lanes (comma-separated), beside the run's saved results; needs --run-id")
     parser.add_argument("--setup-only", action="store_true", help="only install each lane's tools, on cheap CPU jobs")
     parser.add_argument("--status", metavar="RUN_ID")
     parser.add_argument("--collect", metavar="RUN_ID")
@@ -104,7 +109,9 @@ def main() -> None:
     unknown = [lane for lane in lanes if lane not in FLAVORS]
     if unknown:
         raise SystemExit(f"Lanes {unknown} do not run on HF Jobs; choose from {sorted(FLAVORS)}.")
-    launch(api, lanes, args.dry, args.setup_only, args.run_id)
+    if args.parts and not args.run_id:
+        raise SystemExit("--parts adds to an earlier run: pass its --run-id.")
+    launch(api, lanes, args.dry, args.setup_only, args.run_id, args.parts)
 
 
 if __name__ == "__main__":
