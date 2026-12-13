@@ -1,0 +1,23 @@
+{
+  "experiment": "e25_injection_detection",
+  "title": "Prompt-injection detection on CPU",
+  "lane": "h",
+  "gpu": "cpu",
+  "dry": false,
+  "saved_at": "2026-12-12T21:33:11Z",
+  "dataset": "deepset/prompt-injections test",
+  "note": "Prompt Guard 2 is gated; it runs only with an HF token whose account accepted Meta's license.",
+  "rows": [
+    {
+      "model": "protectai/deberta-v3-base-prompt-injection-v2",
+      "detection_rate": 0.36666666666666664,
+      "false_alarm_rate": 0.0,
+      "p50_ms": 123.29448599999893,
+      "p95_ms": 203.41856849999473,
+      "examples": 116
+    }
+  ],
+  "not_run": [
+    "meta-llama/Llama-Prompt-Guard-2-22M"
+  ]
+}
