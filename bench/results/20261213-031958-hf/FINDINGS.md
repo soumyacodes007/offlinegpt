@@ -29,8 +29,9 @@ sections that follow, with its chart and the JSON it came from.
 - LMCache, run as its own server (vLLM's in-process LMCache adapters no longer match LMCache
   0.5.8), matches native offload on the stand-in: **0.19 s** after a pause vs 1.66 s to
   recompute. It adds nothing over native offload, and it did not bring a prompt back after a
-  sleep/wake cycle. With Inkling the LMCache server never answers the KV registration, so
-  Inkling has no LMCache rows. Native offload is the one to ship.
+  sleep/wake cycle. LMCache cannot cache Inkling at all: Inkling has a 4-token sliding-window
+  KV group and LMCache needs windows in multiples of its 16-token block ("sliding window size 4
+  must be a multiple of tokens_per_block 16"). Native offload is the one to ship.
 
 ### Prefill / decode split (lane F, 2x H200 in one job)
 
@@ -129,8 +130,8 @@ sections that follow, with its chart and the JSON it came from.
 
 ### What did not run, and stand-ins
 
-- **LMCache with Inkling (#7, S3)**: the LMCache server never answers Inkling's KV registration;
-  the LMCache rows are on the Qwen3-8B stand-in only (see lane B).
+- **LMCache with Inkling (#7, S3)**: not possible with LMCache 0.5.8, which rejects Inkling's
+  4-token sliding-window KV group; the LMCache rows are on the Qwen3-8B stand-in (see lane B).
 - **Prompt Guard 2 (#25)**: gated by Meta's license and left out by choice; only the protectai
   classifier ran.
 - Stand-ins, stated on each chart: H200 for H100; Qwen3-8B for the weight-format tests and the
