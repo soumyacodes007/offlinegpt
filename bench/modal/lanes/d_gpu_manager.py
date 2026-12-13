@@ -42,6 +42,15 @@ MANAGER = f"http://127.0.0.1:{MANAGER_PORT}"
 MANAGER_TOKEN = secrets.token_urlsafe(32)
 AUTH = {"authorization": f"Bearer {MANAGER_TOKEN}"}
 GPU_MANAGER_DIR = Path("/lab/gpu-manager")
+# #18 / #19: room for a whole file after a short think. Left to think freely, Inkling spent every one of
+# 8,192 (and 32,768) tokens reasoning and wrote no code, so each model is asked to keep its reasoning short.
+# Greedy decoding also made Inkling loop until the cap on some exercises; sampled at 1.0 it finished every one.
+CODING_TOKENS = 16384
+CODING_SETTINGS: dict[str, dict[str, object]] = {
+    "small": {"temperature": 0, "chat_template_kwargs": {"enable_thinking": False}},  # Qwen3 switches thinking off this way
+    "coder": {"temperature": 1.0, "reasoning_effort": "low"},  # Inkling
+    "vision": {"temperature": 0},  # an Instruct model: no reasoning phase
+}
 
 
 def run(lab: Lab, results: LaneResults) -> None:
@@ -50,16 +59,20 @@ def run(lab: Lab, results: LaneResults) -> None:
     shares = {"small": 0.12, "coder": 0.55, "vision": 0.55}
     models = {"small": lab.models.small, "coder": lab.models.coder, "vision": lab.models.vision}
     ports = {"small": 8001, "coder": 8002, "vision": 8003}
-    max_len = min(lab.max_model_len, 16384)
+    max_len = min(lab.max_model_len, 32768)
     with GpuSampler(results.raw / "gpu.csv"):
         servers = _start_sleepable(models, ports, shares, max_len, results)
         manager = _start_manager(servers, models, shares, memory_gb, lab, results)
         try:
             with MetricsScraper({"manager": MANAGER, **{role: server.url for role, server in servers.items()}}, results.raw / "metrics.jsonl"):
-                _s1_s2(lab, results)
-                _effort(lab, results)
-                _routing(lab, results)
-                _coding(lab, results, models)
+                if results.wants("manager"):
+                    _s1_s2(lab, results)
+                    _effort(lab, results)
+                    _routing(lab, results)
+                if results.wants("coding"):
+                    _coding(lab, results, models)
+                if not results.wants("manager"):
+                    return
                 day_manager = asyncio.run(_day(lab, mode="manager", targets={role: MANAGER for role in models}, models=None))
                 results.save("e13_day_manager", "Compressed day through the GPU manager", day_manager, minutes=lab.day_minutes)
                 results.save("e14_wake_latency", "Wake latency per role (GPU manager)", _wake_rows())
@@ -217,15 +230,17 @@ def _coding(lab: Lab, results: LaneResults, models: dict[str, str]) -> None:
     """#19 every model on the same graded exercises; #18 the routing policies priced from those runs."""
     chosen = polyglot.exercises(lab.polyglot_exercises)
     by_role: dict[str, list[dict[str, object]]] = {}
+    capped: dict[str, list[bool]] = {role: [] for role in ("small", "coder", "vision")}
     for role in ("small", "coder", "vision"):
         def send(messages: list[dict[str, str]], role: str = role) -> tuple[str, float, int]:
             began = time.monotonic()
-            # Inkling's recipe warns of reasoning loops: cap the answer, as a deployment would.
-            response = httpx.post(f"{MANAGER}/v1/chat/completions", timeout=900, headers={**AUTH, "x-session-id": f"coding-{role}"},
-                                  json={"model": role, "max_tokens": 8192, "temperature": 0, "messages": messages})
+            response = httpx.post(f"{MANAGER}/v1/chat/completions", timeout=1800, headers={**AUTH, "x-session-id": f"coding-{role}"},
+                                  json={"model": role, "max_tokens": CODING_TOKENS, "messages": messages, **CODING_SETTINGS[role]})
             response.raise_for_status()
             body = response.json()
-            return str(body["choices"][0]["message"].get("content") or ""), time.monotonic() - began, int(body.get("usage", {}).get("completion_tokens", 0))
+            choice = body["choices"][0]
+            capped[role].append(choice.get("finish_reason") == "length")
+            return str(choice["message"].get("content") or ""), time.monotonic() - began, int(body.get("usage", {}).get("completion_tokens", 0))
 
         by_role[role] = polyglot.run_all(send, chosen, concurrency=4 if lab.dry else 8)
         httpx.post(f"{MANAGER}/release", json={"session": f"coding-{role}"}, headers=AUTH, timeout=10)
@@ -235,9 +250,10 @@ def _coding(lab: Lab, results: LaneResults, models: dict[str, str]) -> None:
                            "pass_1": sum(bool(row["pass_1"]) for row in rows) / len(rows),
                            "pass_2": sum(bool(row["pass_2"]) for row in rows) / len(rows),
                            "gpu_seconds": sum(float(row["seconds"]) for row in rows),
-                           "completion_tokens": sum(int(row["completion_tokens"]) for row in rows)})
+                           "completion_tokens": sum(int(row["completion_tokens"]) for row in rows),
+                           "replies_cut_at_cap": sum(capped[role]) / max(1, len(capped[role]))})
     results.save("e19_model_comparison", "Aider polyglot (Python): solved within two tries, by model", comparison,
-                 dataset="Aider-AI/polyglot-benchmark python", per_exercise=by_role)
+                 dataset="Aider-AI/polyglot-benchmark python", max_tokens=CODING_TOKENS, settings=CODING_SETTINGS, per_exercise=by_role)
     small = {str(row["exercise"]): row for row in by_role["small"]}
     coder = {str(row["exercise"]): row for row in by_role["coder"]}
     policies = []
