@@ -1,0 +1,48 @@
+{
+  "experiment": "e07_tool_pause",
+  "title": "Time to first token after a tool pause, by where the KV waited",
+  "lane": "b",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:40:21Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "context_tokens": 20000,
+  "rows": [
+    {
+      "setup": "dropped",
+      "pause_s": 5,
+      "first_turn_ttft_s": 0.8835487850010395,
+      "after_pause_ttft_s": 2.1342726980001316
+    },
+    {
+      "setup": "dropped",
+      "pause_s": 30,
+      "first_turn_ttft_s": 0.787501289996726,
+      "after_pause_ttft_s": 0.09531769600289408
+    },
+    {
+      "setup": "dropped",
+      "pause_s": 120,
+      "first_turn_ttft_s": 0.7966384289975394,
+      "after_pause_ttft_s": 0.0826046740039601
+    },
+    {
+      "setup": "native_offload",
+      "pause_s": 5,
+      "first_turn_ttft_s": 0.8534622379957,
+      "after_pause_ttft_s": 0.07800845999736339
+    },
+    {
+      "setup": "native_offload",
+      "pause_s": 30,
+      "first_turn_ttft_s": 0.7920412419989589,
+      "after_pause_ttft_s": 0.08101173400063999
+    },
+    {
+      "setup": "native_offload",
+      "pause_s": 120,
+      "first_turn_ttft_s": 0.7954019059980055,
+      "after_pause_ttft_s": 0.08018654300394701
+    }
+  ]
+}
