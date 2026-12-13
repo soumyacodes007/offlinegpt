@@ -19,11 +19,23 @@ sections that follow, with its chart and the JSON it came from.
 
 - Replaying the public Mooncake tool-agent trace, the prefix cache cuts median first-token time
   from **293 ms to 173 ms** (29% of prompt tokens hit the cache).
-- After a tool pause, vLLM's native CPU offload keeps the session warm: about **80 ms** to first
-  token after 5, 30 or 120 s pauses.
+- Tool pauses: when other users push a paused agent's KV out of the GPU, its next turn recomputes
+  the whole 20K-token prompt (**1.65 s**). vLLM's native CPU offload brings it back in
+  **0.19 s**, 8.7x faster, after 5, 30 or 120 s pauses alike (Qwen3-8B stand-in with a 16 GiB GPU
+  KV budget). On Inkling at full H200 size the test never filled the 1.17M-token cache, so
+  nothing was evicted (about 80 ms either way): at that size, eviction needs far more traffic.
 - Cold start takes **64 s**; waking from sleep level 1 takes 0.96 s and level 2 takes 3.8 s.
-- LMCache 0.5.8 does not start with Inkling ("Failed to promote local KV cache specs"), so its
-  tool-pause and survive-sleep rows are missing.
+- LMCache does not load: with Inkling it cannot hold the KV layout ("Failed to promote local KV
+  cache specs"), and with any model this vLLM nightly's LMCache paths import code LMCache has
+  since removed or moved. Its tool-pause and survive-sleep rows are missing.
+
+### Prefill / decode split (lane F, 2x H200 in one job)
+
+- Splitting prefill (GPU 0) from decode (GPU 1) over NIXL keeps chat smooth while 31K-token
+  prompts arrive: the slowest 1% of gaps between tokens are **9.7 ms vs 18.5 ms** for two ordinary
+  replicas on the same GPUs, with no errors. (First-token times are not compared: for the split
+  the clock starts after the prefill step.)
+- It ran on HF Jobs, not on Modal: Modal's sandbox blocks the GPU-to-GPU transport NIXL needs.
 
 ### Speed (lane C, H200)
 
@@ -90,6 +102,11 @@ sections that follow, with its chart and the JSON it came from.
   the right circular is found 96% of the time and cited 89%; the answer has the required facts
   84% of the time; it refuses 91% of questions it should refuse; it **never cites a replaced
   circular**.
+- Drawings (40 seeded synthetic plates; no public DXF set has known dimensions): parsing the DXF
+  gets **every dimension in 16 ms**. Without the DXF, Inkling reading the whole sheet gets 95% of
+  sheets exactly right (91% when the text prints small), about 1 s each. Cutting the sheet into
+  four tiles finds every value but adds numbers cut at tile edges, so only 82.5% of sheets come
+  out exactly right, at twice the time. Use the DXF when it exists; otherwise the whole sheet.
 
 ### CPU (lane H)
 
@@ -104,18 +121,19 @@ sections that follow, with its chart and the JSON it came from.
 
 ### What did not run, and stand-ins
 
-- **Lane F (prefill/decode split, #12/S12)**: needs two GPUs that reach each other over
-  NIXL/UCX; neither Modal nor HF Jobs containers allow that transport.
-- **#22 drawings**: no public DXF engineering drawings to test on.
-- **LMCache rows (#7, S3)**: LMCache does not start with Inkling.
-- **Prompt Guard 2 (#25)**: gated by Meta's license; only the protectai classifier ran.
-- Stand-ins, stated on each chart: H200 for H100; Qwen3-8B for the weight-format tests;
-  Qwen3-4B for the replica tests; a stand-in router where the semantic router is not wired.
+- **LMCache rows (#7, S3)**: LMCache does not load with this vLLM nightly (see lane B).
+- **Prompt Guard 2 (#25)**: gated by Meta's license and left out by choice; only the protectai
+  classifier ran.
+- Stand-ins, stated on each chart: H200 for H100; Qwen3-8B for the weight-format tests and the
+  tool-pause test; Qwen3-4B for the replica tests; a stand-in router where the semantic router
+  is not wired; synthetic plates for the drawings test.
 
 ### Fixed during the run
 
-The first pass produced invalid numbers in four places, each fixed in code and re-run:
+The first pass produced invalid numbers in several places, each fixed in code and re-run:
 coding (Inkling spent its budget reasoning), weight-format quality (the parser read the
 question count, and Qwen3 thought past lm-eval's 256-token budget), search (an 8,192-token
-reranker input hit the job's time limit), and the replica-kill test (sessions outgrew the
-context window, so refused requests looked like failover errors).
+reranker input hit the job's time limit), the replica-kill test (sessions outgrew the context
+window, so refused requests looked like failover errors), the tool-pause test (other users'
+prompts never filled the GPU, so nothing was evicted), and lane F (a UCX setting written for
+Modal left NIXL without a usable transport).
