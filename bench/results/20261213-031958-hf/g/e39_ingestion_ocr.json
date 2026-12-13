@@ -1,0 +1,21 @@
+{
+  "experiment": "e39_ingestion_ocr",
+  "title": "OCR pages per minute (the ingestion bottleneck)",
+  "lane": "g",
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "saved_at": "2026-12-12T23:22:12Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "rows": [
+    {
+      "engine": "tesseract",
+      "pages_per_minute": 386.1639050850758,
+      "hardware": "8 CPU cores"
+    },
+    {
+      "engine": "inkling",
+      "pages_per_minute": 15.669458526214678,
+      "hardware": "1x NVIDIA L40S"
+    }
+  ]
+}
