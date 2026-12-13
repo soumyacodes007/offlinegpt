@@ -16,6 +16,15 @@ export const modelSchema = z.object({
    * `shared` lets members reuse each other's cached prefixes (faster, less private).
    */
   promptCache: z.enum(["member", "shared"]).default("member"),
+  /**
+   * Prometheus endpoints of the model's servers (vLLM's /metrics, one per
+   * replica). When set, a request that would wait behind more than `maxQueued`
+   * queued requests is answered "busy" at once instead of waiting, as happens
+   * when a replica is lost and the others run out of KV cache memory.
+   */
+  metricsUrls: z.array(z.url()).default([]),
+  /** Queued requests tolerated across the model's servers; a short queue is normal in a burst. */
+  maxQueued: z.number().int().min(0).default(4),
 });
 export type ModelConfig = z.infer<typeof modelSchema>;
 
