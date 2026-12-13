@@ -67,7 +67,7 @@ def launch(api: HfApi, lanes: list[str], dry: bool, setup_only: bool = False, ru
             image=IMAGE, command=["bash", "-c", script], flavor=flavor, env=env or None,
             secrets={"HF_TOKEN": token}, timeout=(LANE_MINUTES[lane] + 45) * 60,
             volumes=[Volume(type="bucket", source=f"{namespace}/{BUCKET}", mount_path="/bucket")],
-            labels={"lab-run": run_id, "lane": lane}, name=f"lab-{lane}{f'-{parts}' if parts else ''}-{run_id}",
+            labels={"lab-run": run_id, "lane": lane}, name=f"lab-{lane}{'-' + parts.replace(',', '-') if parts else ''}-{run_id}",
         )
         print(f"  lane {lane}: job {job.id} on {flavor}  {job.url}")
     print(f"\nstatus:  python bench/hf/launch.py --status {run_id}\ncollect: python bench/hf/launch.py --collect {run_id}")
