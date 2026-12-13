@@ -36,6 +36,9 @@ STAND_IN_SUFFIX = "_qwen3_8b"
 # #7: the other users' prompts must outgrow the GPU's KV memory, or the paused agent's KV is never evicted
 # (8 prompts of 20K tokens fit in an H200 many times over). Sized from what the server reports.
 MAX_NOISE_PROMPTS = 120
+# #7 gives the GPU a fixed 16 GiB of KV, so the other users' prompts overflow it while everything still fits in
+# the 96 GiB CPU tier: the test then asks only "evicted vs kept on the CPU", whatever the GPU's size.
+PAUSE_KV = ["--kv-cache-memory-bytes", str(16 * 1024**3)]
 
 
 def run(lab: Lab, results: LaneResults, traces: dict[str, Path]) -> None:
@@ -81,7 +84,8 @@ def _prefix_cache(lab: Lab, results: LaneResults, traces: dict[str, Path], model
 def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str], suffix: str = "") -> None:
     """One agent pauses for a tool while other traffic fills the GPU's KV memory; how slow is its next turn?"""
     rows = []
-    setups = (("dropped", base, {}), ("lmcache_cpu", [*base, *LMCACHE], LMCACHE_ENV), ("native_offload", [*base, *NATIVE_OFFLOAD], {}))
+    setups = (("dropped", [*base, *PAUSE_KV], {}), ("lmcache_cpu", [*base, *PAUSE_KV, *LMCACHE], LMCACHE_ENV),
+              ("native_offload", [*base, *PAUSE_KV, *NATIVE_OFFLOAD], {}))
     context = min(20000, lab.max_model_len // 2)
     for setup, args, env in setups:
         try:
