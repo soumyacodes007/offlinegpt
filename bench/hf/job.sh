@@ -57,7 +57,7 @@ case "$lane" in
     apt-get update -qq
     apt-get install -y -qq postgresql-17 postgresql-17-pgvector poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin >/dev/null
     install_bun
-    install_py sentence-transformers rapidfuzz pillow
+    install_py sentence-transformers rapidfuzz pillow ezdxf matplotlib
     # Lane G runs the platform's own knowledge search (control service + db/policy/access packages).
     cp -r "$src/platform" /lab/platform
     rm -rf /lab/platform/apps/console /lab/platform/apps/model-gateway /lab/platform/apps/gpu-manager
