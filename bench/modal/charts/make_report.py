@@ -80,7 +80,7 @@ def main(run_dir: Path) -> None:
             info = json.loads(notes.read_text(encoding="utf-8"))
             parts = f" ({', '.join(info['parts'])} re-run)" if info.get("parts") else ""
             lines.append(f"| {lane}{parts} | {title} | {info['gpu']} | {info['minutes']} | {_cell('; '.join(info['notes']))} |")
-        if lane in NOT_RUN:
+        if lane in NOT_RUN and not (run_dir / lane).exists():
             lines.append(f"| {lane} | {title} | not run | | {NOT_RUN[lane]} |")
     skipped = []
     for lane, title in LANES.items():
