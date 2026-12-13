@@ -1,0 +1,33 @@
+{
+  "experiment": "e16_effort_routing",
+  "title": "Task success vs GPU time for reasoning-effort policies (stand-in router)",
+  "lane": "d",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:09:41Z",
+  "dataset": "gsm8k test",
+  "model_role": "coder",
+  "rows": [
+    {
+      "policy": "always_high",
+      "accuracy": 0.97,
+      "gpu_seconds": 260.39842284307815,
+      "completion_tokens": 43193,
+      "questions": 100
+    },
+    {
+      "policy": "always_low",
+      "accuracy": 0.97,
+      "gpu_seconds": 132.87082249800733,
+      "completion_tokens": 21825,
+      "questions": 100
+    },
+    {
+      "policy": "routed",
+      "accuracy": 0.98,
+      "gpu_seconds": 176.1008030380035,
+      "completion_tokens": 28527,
+      "questions": 100
+    }
+  ]
+}
