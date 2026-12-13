@@ -22,12 +22,15 @@ sections that follow, with its chart and the JSON it came from.
 - Tool pauses: when other users push a paused agent's KV out of the GPU, its next turn recomputes
   the whole 20K-token prompt (**1.65 s**). vLLM's native CPU offload brings it back in
   **0.19 s**, 8.7x faster, after 5, 30 or 120 s pauses alike (Qwen3-8B stand-in with a 16 GiB GPU
-  KV budget). On Inkling at full H200 size the test never filled the 1.17M-token cache, so
-  nothing was evicted (about 80 ms either way): at that size, eviction needs far more traffic.
+  KV budget). Inkling with the same 16 GiB budget (33K tokens): recompute after eviction costs
+  **0.79 s**; native offload brings it back in **0.15 s** after a 30 s pause and **0.10 s** after
+  120 s. After a 5 s pause it is 2.2 s, because the other users' prompts are still running.
 - Cold start takes **64 s**; waking from sleep level 1 takes 0.96 s and level 2 takes 3.8 s.
-- LMCache does not load: with Inkling it cannot hold the KV layout ("Failed to promote local KV
-  cache specs"), and with any model this vLLM nightly's LMCache paths import code LMCache has
-  since removed or moved. Its tool-pause and survive-sleep rows are missing.
+- LMCache, run as its own server (vLLM's in-process LMCache adapters no longer match LMCache
+  0.5.8), matches native offload on the stand-in: **0.19 s** after a pause vs 1.66 s to
+  recompute. It adds nothing over native offload, and it did not bring a prompt back after a
+  sleep/wake cycle. With Inkling the LMCache server never answers the KV registration, so
+  Inkling has no LMCache rows. Native offload is the one to ship.
 
 ### Prefill / decode split (lane F, 2x H200 in one job)
 
@@ -75,7 +78,9 @@ sections that follow, with its chart and the JSON it came from.
   out of KV memory (about 80K tokens each on an L4, roughly five long sessions): their cache
   fills to 80-96%, requests queue, and **median first token goes from 0.3 s to about 20 s for
   four minutes** until sessions end. Failover works; capacity needs one replica's worth of
-  headroom (N+1) to make it invisible.
+  headroom (N+1) to make it invisible. After the run the gateway learned to read each server's
+  vLLM queue and answer "busy, retry in 5 s" at once when it is full, instead of a silent 20 s
+  wait (same branch); it adds no capacity.
 
 ### Documents: OCR, search and RAG (lane G, L40S)
 
@@ -90,7 +95,10 @@ sections that follow, with its chart and the JSON it came from.
   with the reranker); scan quality, not search, is the ceiling.
 - **Keyword search is broken for real questions.** The shipped `websearch_to_tsquery` requires
   every word of the question to appear, so it finds 2% on SciFact and 0% on Hindi, and
-  "hybrid" adds nothing over vector. This is a product bug, reported, not fixed here.
+  "hybrid" adds nothing over vector. **Fixed after the run** (branch
+  `fix/knowledge-search-and-failover`): any shared word makes a candidate, rare words count for
+  more, and keyword ranks count half in the fusion. Re-run through the same lab script on the
+  same SciFact embeddings: keyword **2% -> 75%**, hybrid **83% -> 86%** in the top 10.
 - The permission filter holds up: with access narrowed to 1% of documents, search still finds
   **99.8%** of what an exact search finds, at 9 ms median.
 - Permission-scoped caching (`cache_salt`) isolates users: a cached prompt answers in 57 ms
@@ -121,7 +129,8 @@ sections that follow, with its chart and the JSON it came from.
 
 ### What did not run, and stand-ins
 
-- **LMCache rows (#7, S3)**: LMCache does not load with this vLLM nightly (see lane B).
+- **LMCache with Inkling (#7, S3)**: the LMCache server never answers Inkling's KV registration;
+  the LMCache rows are on the Qwen3-8B stand-in only (see lane B).
 - **Prompt Guard 2 (#25)**: gated by Meta's license and left out by choice; only the protectai
   classifier ran.
 - Stand-ins, stated on each chart: H200 for H100; Qwen3-8B for the weight-format tests and the
