@@ -185,7 +185,7 @@ def main(run_dir: Path) -> None:
     out.mkdir(exist_ok=True)
     drawn, skipped = [], []
     for path in sorted(run_dir.glob("*/*.json")):
-        if path.name == "lane.json":
+        if path.name.startswith("lane"):  # lane.json, or lane-<parts>.json from a partial re-run
             continue
         result = json.loads(path.read_text())
         name = result["experiment"]
