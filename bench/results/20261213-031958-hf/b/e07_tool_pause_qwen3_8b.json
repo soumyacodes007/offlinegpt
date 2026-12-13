@@ -4,7 +4,7 @@
   "lane": "b",
   "gpu": "1x NVIDIA H200",
   "dry": false,
-  "saved_at": "2026-12-13T13:39:38Z",
+  "saved_at": "2026-12-13T16:55:29Z",
   "model": "Qwen/Qwen3-8B",
   "context_tokens": 20000,
   "rows": [
@@ -13,49 +13,73 @@
       "pause_s": 5,
       "noise_prompts": 7,
       "gpu_kv_tokens": 116480.0,
-      "first_turn_ttft_s": 1.7577474300051108,
-      "after_pause_ttft_s": 1.6832930509990547
+      "first_turn_ttft_s": 1.6800480730016716,
+      "after_pause_ttft_s": 1.6789114070015785
     },
     {
       "setup": "dropped",
       "pause_s": 30,
       "noise_prompts": 7,
       "gpu_kv_tokens": 116480.0,
-      "first_turn_ttft_s": 1.674101623997558,
-      "after_pause_ttft_s": 1.655448298988631
+      "first_turn_ttft_s": 1.6728988889990433,
+      "after_pause_ttft_s": 1.655468742002995
     },
     {
       "setup": "dropped",
       "pause_s": 120,
       "noise_prompts": 7,
       "gpu_kv_tokens": 116480.0,
-      "first_turn_ttft_s": 1.6641838649957208,
-      "after_pause_ttft_s": 1.6518553869973402
+      "first_turn_ttft_s": 1.665018693998718,
+      "after_pause_ttft_s": 1.6544255680018978
+    },
+    {
+      "setup": "lmcache_cpu",
+      "pause_s": 5,
+      "noise_prompts": 10,
+      "gpu_kv_tokens": 162816.0,
+      "first_turn_ttft_s": 1.6941856169978564,
+      "after_pause_ttft_s": 0.18963010199877317
+    },
+    {
+      "setup": "lmcache_cpu",
+      "pause_s": 30,
+      "noise_prompts": 10,
+      "gpu_kv_tokens": 162816.0,
+      "first_turn_ttft_s": 1.6902922150002269,
+      "after_pause_ttft_s": 0.1969472130003851
+    },
+    {
+      "setup": "lmcache_cpu",
+      "pause_s": 120,
+      "noise_prompts": 10,
+      "gpu_kv_tokens": 162816.0,
+      "first_turn_ttft_s": 1.6579271310001786,
+      "after_pause_ttft_s": 0.19603605599695584
     },
     {
       "setup": "native_offload",
       "pause_s": 5,
       "noise_prompts": 7,
       "gpu_kv_tokens": 116480.0,
-      "first_turn_ttft_s": 1.6853151000104845,
-      "after_pause_ttft_s": 0.18848857899138238
+      "first_turn_ttft_s": 1.683255583000573,
+      "after_pause_ttft_s": 0.18858563500180026
     },
     {
       "setup": "native_offload",
       "pause_s": 30,
       "noise_prompts": 7,
       "gpu_kv_tokens": 116480.0,
-      "first_turn_ttft_s": 1.6558443529938813,
-      "after_pause_ttft_s": 0.18952815199736506
+      "first_turn_ttft_s": 1.6600175160019717,
+      "after_pause_ttft_s": 0.18024720399989747
     },
     {
       "setup": "native_offload",
       "pause_s": 120,
       "noise_prompts": 7,
       "gpu_kv_tokens": 116480.0,
-      "first_turn_ttft_s": 1.6506240849994356,
-      "after_pause_ttft_s": 0.20611946099961642
+      "first_turn_ttft_s": 1.6554582409989962,
+      "after_pause_ttft_s": 0.18138028999965172
     }
   ],
-  "note": "Qwen3-8B stands in for Inkling. LMCache rows are missing. With Inkling, LMCache cannot hold its KV layout ('Failed to promote local KV cache specs'). With any model, this vLLM nightly's two LMCache paths import code LMCache has since removed (integration.vllm.vllm_v1_adapter) or moved (CudaIPCWrapper), so LMCache 0.5.8 does not load."
+  "note": "Qwen3-8B stands in for Inkling. LMCache runs as its own server (lmcache server, LMCacheMPConnector); its connector refuses vLLM's KV-size flags, so its setup is sized by GPU memory share and got 163K KV tokens instead of 116K, with the noise sized to match."
 }
