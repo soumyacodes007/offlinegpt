@@ -1,0 +1,74 @@
+{
+  "experiment": "e02_prompt_length",
+  "title": "Time to first token vs prompt length",
+  "lane": "a",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:11:23Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "rows": [
+    {
+      "input_tokens": 1024,
+      "ttft_p50_ms": 88.649153,
+      "ttft_p99_ms": 1907.2068291599992,
+      "itl_p50_ms": 5.939086204918032,
+      "itl_p99_ms": 5.951115176721311,
+      "output_tokens_per_s": 89.55761547524452,
+      "requests_per_s": 1.4444776689555567
+    },
+    {
+      "input_tokens": 4096,
+      "ttft_p50_ms": 166.57473249999998,
+      "ttft_p99_ms": 170.50919887,
+      "itl_p50_ms": 6.018106245901638,
+      "itl_p99_ms": 6.035292009016392,
+      "output_tokens_per_s": 122.67037148863648,
+      "requests_per_s": 1.9785543788489752
+    },
+    {
+      "input_tokens": 16384,
+      "ttft_p50_ms": 632.4313205,
+      "ttft_p99_ms": 643.62200957,
+      "itl_p50_ms": 6.16288200819672,
+      "itl_p99_ms": 6.16692856114754,
+      "output_tokens_per_s": 71.07067448542227,
+      "requests_per_s": 1.1463012013777787
+    },
+    {
+      "input_tokens": 32768,
+      "ttft_p50_ms": 1383.0846075,
+      "ttft_p99_ms": 1387.5070851199998,
+      "itl_p50_ms": 6.32669387704918,
+      "itl_p99_ms": 6.336641226885246,
+      "output_tokens_per_s": 42.65451030150409,
+      "requests_per_s": 0.6893658230546116
+    },
+    {
+      "input_tokens": 65536,
+      "ttft_p50_ms": 3356.7269189999997,
+      "ttft_p99_ms": 3373.17576643,
+      "itl_p50_ms": 6.684876999999999,
+      "itl_p99_ms": 6.70048433409836,
+      "output_tokens_per_s": 20.782532227284108,
+      "requests_per_s": 0.3358793087237835
+    },
+    {
+      "input_tokens": 131072,
+      "ttft_p50_ms": 9344.328015,
+      "ttft_p99_ms": 9434.832119969999,
+      "itl_p50_ms": 7.400601754098361,
+      "itl_p99_ms": 7.417514274426229,
+      "output_tokens_per_s": 8.199594184259622,
+      "requests_per_s": 0.13225151910096164
+    },
+    {
+      "input_tokens": 250000,
+      "ttft_p50_ms": 27268.194472,
+      "ttft_p99_ms": 27375.41030091,
+      "itl_p50_ms": 8.713557967213115,
+      "itl_p99_ms": 8.730456904590165,
+      "output_tokens_per_s": 2.9378545274803005,
+      "requests_per_s": 0.0471944502406474
+    }
+  ]
+}
