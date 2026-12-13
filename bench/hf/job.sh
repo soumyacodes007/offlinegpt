@@ -76,11 +76,16 @@ if [ "${LAB_SETUP_ONLY:-}" = 1 ]; then
 fi
 
 mkdir -p /results /bucket/results
+# Re-running some parts of a lane (LAB_PARTS): start from what the lane already saved, which the parts may read.
+if [ -n "${LAB_PARTS:-}" ] && [ -d "/bucket/results/$run_id/$lane" ]; then
+  mkdir -p "/results/$run_id"
+  cp -r "/bucket/results/$run_id/$lane" "/results/$run_id/"
+fi
 save() { cp -r /results/. /bucket/results/ 2>/dev/null || true; }
 (while sleep 300; do save; done) &
 saver=$!
 
-echo "== lane $lane, run $run_id ${dry}"
+echo "== lane $lane, run $run_id ${dry} ${LAB_PARTS:+parts $LAB_PARTS}"
 status=0
 (cd "$lab_dir" && python3 - "$lane" "$run_id" "$dry" <<'PY') || status=$?
 import json
