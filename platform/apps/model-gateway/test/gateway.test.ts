@@ -7,13 +7,15 @@ import { createGateway } from "../src/app";
 import type { ModelConfig } from "../src/config";
 
 const models: ModelConfig[] = [
-  { alias: "main", displayName: "Qwen 7B", upstreamUrl: "http://vllm.internal:8000/v1", upstreamModel: "Qwen/Qwen2.5-7B-Instruct", contextLength: 16384, promptCache: "member" },
-  { alias: "large", displayName: "Qwen 32B", upstreamUrl: "http://vllm-large.internal:8000/v1", upstreamModel: "Qwen/Qwen2.5-32B-Instruct", contextLength: 32768, promptCache: "shared" },
+  { alias: "main", displayName: "Qwen 7B", upstreamUrl: "http://vllm.internal:8000/v1", upstreamModel: "Qwen/Qwen2.5-7B-Instruct", contextLength: 16384, promptCache: "member", metricsUrls: ["http://vllm-a.internal:8000/metrics", "http://vllm-b.internal:8000/metrics"], maxQueued: 4 },
+  { alias: "large", displayName: "Qwen 32B", upstreamUrl: "http://vllm-large.internal:8000/v1", upstreamModel: "Qwen/Qwen2.5-32B-Instruct", contextLength: 32768, promptCache: "shared", metricsUrls: [], maxQueued: 4 },
 ];
 
 let database: DatabaseHandle;
 let upstreamCalls: Array<{ url: string; body: Record<string, unknown>; sessionId: string | null }>;
 let upstreamDown = false;
+/** Requests each replica of "main" reports queued; a missing entry is a replica that doesn't answer. */
+let queuedOn: Record<string, number> = {};
 /** When set, the upstream waits this long before answering, honouring the abort signal. */
 let upstreamDelayMs = 0;
 let upstreamTimeoutMs = 5_000;
@@ -35,6 +37,14 @@ async function upstream(input: string | URL | Request, init?: RequestInit): Prom
     });
   }
   const url = input instanceof Request ? input.url : input.toString();
+  if (url.endsWith("/metrics")) {
+    const queued = queuedOn[new URL(url).hostname];
+    if (queued === undefined) throw new TypeError("fetch failed");
+    return new Response(`# TYPE vllm:num_requests_waiting gauge
+vllm:num_requests_waiting{engine="0",model_name="qwen"} ${queued}.0
+vllm:num_requests_running{engine="0",model_name="qwen"} 9.0
+`);
+  }
   const body: Record<string, unknown> = JSON.parse(typeof init?.body === "string" ? init.body : "{}");
   upstreamCalls.push({ url, body, sessionId: new Headers(init?.headers).get("x-session-id") });
   if (body.stream === true) {
@@ -63,6 +73,7 @@ beforeEach(async () => {
   await database.migrate();
   upstreamCalls = [];
   upstreamDown = false;
+  queuedOn = { "vllm-a.internal": 0, "vllm-b.internal": 0 };
   upstreamDelayMs = 0;
   upstreamTimeoutMs = 5_000;
   limit = null;
@@ -174,6 +185,23 @@ test("the daily token limit refuses requests once it is used up", async () => {
   const third = await call("key-bob", "/v1/chat/completions", { model: "main", messages: [] });
   expect(third.status).toBe(429);
   expect((await call("key-ada", "/v1/chat/completions", { model: "main", messages: [] })).status).toBe(200);
+});
+
+test("when the model's servers are queueing, a request is answered busy at once instead of waiting", async () => {
+  // A replica was lost: it stops answering and the survivor's queue grows past what the model tolerates.
+  queuedOn = { "vllm-b.internal": 5 };
+  const busy = await call("key-bob", "/v1/chat/completions", { model: "main", messages: [] });
+  expect(busy.status).toBe(503);
+  expect(busy.headers.get("retry-after")).toBe("5");
+  expect((await busy.json()).error.code).toBe("model_busy");
+  expect(upstreamCalls).toEqual([]);
+  expect(await database.db.select({ status: usageRecords.status }).from(usageRecords)).toEqual([{ status: "failed" }]);
+
+  // A short queue is normal in a burst, and models without metrics are never held back.
+  queuedOn = { "vllm-a.internal": 2, "vllm-b.internal": 2 };
+  expect((await call("key-bob", "/v1/chat/completions", { model: "main", messages: [] })).status).toBe(200);
+  queuedOn = {};
+  expect((await call("key-ada", "/v1/chat/completions", { model: "large", messages: [] })).status).toBe(200);
 });
 
 test("the model catalog lists the configured models for OpenCode, without a key", async () => {
