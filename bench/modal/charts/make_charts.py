@@ -121,6 +121,12 @@ def confusion(ax: plt.Axes, rows: Rows) -> None:
     ax.set_ylabel("should go to")
 
 
+def cache_salt(ax: plt.Axes, rows: Rows) -> None:
+    measures = {"cold_s": "cold", "same_salt_warm_s": "same salt (cached)", "other_salt_s": "another salt"}
+    ax.bar(list(measures.values()), [sum(row[key] for row in rows) / len(rows) * 1000 for key in measures])
+    ax.set_ylabel(f"time to first token, mean of {len(rows)} (ms)")
+
+
 def heatmap(row_key: str, col_key: str, value: str) -> Callable[[plt.Axes, Rows], None]:
     def draw(ax: plt.Axes, rows: Rows) -> None:
         row_names = sorted({str(row[row_key]) for row in rows})
@@ -161,6 +167,7 @@ CHARTS: dict[str, Callable[[plt.Axes, Rows], None]] = {
     "e21_ocr_quality": grouped("slice", "engine", "accuracy", "1 - character error rate"),
     "e24_presidio": grouped("id_type", "dataset", "recall", "recall (precision in the JSON)"),
     "e25_injection_detection": bars("model", "detection_rate", "injections caught"),
+    "e32_cache_salt": cache_salt,
     "e39_ingestion_ocr": bars("engine", "pages_per_minute", "pages / minute"),
     "e23_search": lines("k", "recall", "method", "k", "recall@k", log_x=True),
     "e31_filtered_retrieval": lines("allowed_share_percent", "p95_ms", "allowed_share_percent", "documents the user may see (%)", "p95 (ms)", log_x=True),
