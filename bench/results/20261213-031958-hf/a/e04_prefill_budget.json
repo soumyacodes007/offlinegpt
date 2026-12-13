@@ -1,0 +1,26 @@
+{
+  "experiment": "e04_prefill_budget",
+  "title": "Chat smoothness while a long prompt is prefilled",
+  "lane": "a",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:14:48Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "note": "vLLM always chunks prefill; the per-step token budget is the knob that trades long-prompt speed for chat smoothness.",
+  "rows": [
+    {
+      "max_num_batched_tokens": 2048,
+      "chat_itl_p50_ms": 10.91661083248731,
+      "chat_itl_p99_ms": 11.725442248375634,
+      "chat_ttft_p99_ms": 730.46552613,
+      "long_prompt_ttft_s": 1.5378762929976801
+    },
+    {
+      "max_num_batched_tokens": 16384,
+      "chat_itl_p50_ms": 10.20896211928934,
+      "chat_itl_p99_ms": 10.292820413070807,
+      "chat_ttft_p99_ms": 495.24859772,
+      "long_prompt_ttft_s": 1.2574393840041012
+    }
+  ]
+}
