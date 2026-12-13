@@ -44,5 +44,6 @@
       "first_turn_ttft_s": 0.7954019059980055,
       "after_pause_ttft_s": 0.08018654300394701
     }
-  ]
+  ],
+  "note": "First full run. Eight 20K-token prompts never filled the H200's 1.17M-token KV cache, so the paused agent was not evicted and 'dropped' looks as fast as offload after 30 s. The re-run with a 16 GiB KV budget could not start Inkling at its 262K context; e07_tool_pause_qwen3_8b answers the question on a stand-in."
 }
