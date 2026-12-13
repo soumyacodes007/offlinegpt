@@ -1,0 +1,30 @@
+{
+  "experiment": "e10_draft_acceptance",
+  "title": "Draft tokens accepted, by kind of task",
+  "lane": "c",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:11:12Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "method": "dspark",
+  "rows": [
+    {
+      "task": "code",
+      "accepted": 565.0,
+      "drafted": 1638.0,
+      "acceptance_rate": 0.34493284493284493
+    },
+    {
+      "task": "prose",
+      "accepted": 380.0,
+      "drafted": 2345.0,
+      "acceptance_rate": 0.16204690831556504
+    },
+    {
+      "task": "json",
+      "accepted": 515.0,
+      "drafted": 1995.0,
+      "acceptance_rate": 0.2581453634085213
+    }
+  ]
+}
