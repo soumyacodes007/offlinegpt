@@ -1,0 +1,42 @@
+{
+  "experiment": "e03_kv_sessions",
+  "title": "Concurrent sessions that fit in KV memory, by context size",
+  "lane": "a",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:11:23Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "kv_cache_tokens": 1170159.0,
+  "max_concurrency_at_max_len": 4.46,
+  "weights_gib": 18.24,
+  "rows": [
+    {
+      "context_tokens": 4096,
+      "sessions_that_fit": 285.683349609375
+    },
+    {
+      "context_tokens": 8192,
+      "sessions_that_fit": 142.8416748046875
+    },
+    {
+      "context_tokens": 16384,
+      "sessions_that_fit": 71.42083740234375
+    },
+    {
+      "context_tokens": 32768,
+      "sessions_that_fit": 35.710418701171875
+    },
+    {
+      "context_tokens": 65536,
+      "sessions_that_fit": 17.855209350585938
+    },
+    {
+      "context_tokens": 131072,
+      "sessions_that_fit": 8.927604675292969
+    },
+    {
+      "context_tokens": 262144,
+      "sessions_that_fit": 4.463802337646484
+    }
+  ]
+}
