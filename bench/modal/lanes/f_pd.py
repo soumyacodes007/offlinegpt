@@ -57,7 +57,7 @@ def run(lab: Lab, results: LaneResults) -> None:
             prefill.stop()
             decode.stop()
     results.save("e12_pd_split", "Chat smoothness under long prompts: split vs replicas", rows, model=model,
-                 transport=f"NIXL, UCX_TLS={NIXL_ENV['UCX_TLS']} (Modal sandbox)")
+                 transport="NIXL over UCX, transports chosen by UCX; prefill on GPU 0, decode on GPU 1 of one machine")
 
 
 def _start_pair(model: str, args: list[str], env: dict[str, str], results: LaneResults, name: str,
