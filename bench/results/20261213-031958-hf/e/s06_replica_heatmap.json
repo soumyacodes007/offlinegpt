@@ -1,0 +1,101 @@
+{
+  "experiment": "s06_replica_heatmap",
+  "title": "Prefix cache hits per replica, per policy",
+  "lane": "e",
+  "gpu": "4x NVIDIA L4",
+  "dry": false,
+  "saved_at": "2026-12-12T21:59:42Z",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "rows": [
+    {
+      "policy": "round_robin",
+      "replica": "replica-0",
+      "hit_rate": 0.7829269840043913,
+      "prompt_tokens_seen": 362537.0
+    },
+    {
+      "policy": "round_robin",
+      "replica": "replica-1",
+      "hit_rate": 0.8048259608103394,
+      "prompt_tokens_seen": 352593.0
+    },
+    {
+      "policy": "round_robin",
+      "replica": "replica-2",
+      "hit_rate": 0.7622628056586346,
+      "prompt_tokens_seen": 370266.0
+    },
+    {
+      "policy": "random",
+      "replica": "replica-0",
+      "hit_rate": 0.7695079634632002,
+      "prompt_tokens_seen": 366863.0
+    },
+    {
+      "policy": "random",
+      "replica": "replica-1",
+      "hit_rate": 0.77549447866077,
+      "prompt_tokens_seen": 368570.0
+    },
+    {
+      "policy": "random",
+      "replica": "replica-2",
+      "hit_rate": 0.7861814752903862,
+      "prompt_tokens_seen": 349965.0
+    },
+    {
+      "policy": "power_of_two",
+      "replica": "replica-0",
+      "hit_rate": 0.8050118816158998,
+      "prompt_tokens_seen": 370320.0
+    },
+    {
+      "policy": "power_of_two",
+      "replica": "replica-1",
+      "hit_rate": 0.7569494271496354,
+      "prompt_tokens_seen": 345640.0
+    },
+    {
+      "policy": "power_of_two",
+      "replica": "replica-2",
+      "hit_rate": 0.8034712278412828,
+      "prompt_tokens_seen": 369437.0
+    },
+    {
+      "policy": "cache_aware",
+      "replica": "replica-0",
+      "hit_rate": null,
+      "prompt_tokens_seen": 0.0
+    },
+    {
+      "policy": "cache_aware",
+      "replica": "replica-1",
+      "hit_rate": 0.7661817776438797,
+      "prompt_tokens_seen": 1085403.0
+    },
+    {
+      "policy": "cache_aware",
+      "replica": "replica-2",
+      "hit_rate": null,
+      "prompt_tokens_seen": 0.0
+    },
+    {
+      "policy": "consistent_hash",
+      "replica": "replica-0",
+      "hit_rate": 0.8989894569050707,
+      "prompt_tokens_seen": 434123.0
+    },
+    {
+      "policy": "consistent_hash",
+      "replica": "replica-1",
+      "hit_rate": 0.8832922174355953,
+      "prompt_tokens_seen": 162954.0
+    },
+    {
+      "policy": "consistent_hash",
+      "replica": "replica-2",
+      "hit_rate": 0.8993483754438706,
+      "prompt_tokens_seen": 488318.0
+    }
+  ]
+}
