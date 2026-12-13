@@ -1,0 +1,10 @@
+{
+  "lane": "g",
+  "parts": [
+    "drawings"
+  ],
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "minutes": 7.63,
+  "notes": []
+}
