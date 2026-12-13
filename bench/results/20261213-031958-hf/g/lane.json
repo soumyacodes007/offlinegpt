@@ -1,0 +1,12 @@
+{
+  "lane": "g",
+  "parts": [
+    "ocr"
+  ],
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "minutes": 115,
+  "notes": [
+    "Stopped at the 115-minute job limit while reranking the OCR text (8,192-token reranker inputs); OCR, cache-salt and RAG results were saved before that. Search was re-run with 512-token reranking (lane-search.json)."
+  ]
+}
