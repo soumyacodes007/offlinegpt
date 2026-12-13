@@ -21,11 +21,23 @@ sections that follow, with its chart and the JSON it came from.
 
 - Replaying the public Mooncake tool-agent trace, the prefix cache cuts median first-token time
   from **293 ms to 173 ms** (29% of prompt tokens hit the cache).
-- After a tool pause, vLLM's native CPU offload keeps the session warm: about **80 ms** to first
-  token after 5, 30 or 120 s pauses.
+- Tool pauses: when other users push a paused agent's KV out of the GPU, its next turn recomputes
+  the whole 20K-token prompt (**1.65 s**). vLLM's native CPU offload brings it back in
+  **0.19 s**, 8.7x faster, after 5, 30 or 120 s pauses alike (Qwen3-8B stand-in with a 16 GiB GPU
+  KV budget). On Inkling at full H200 size the test never filled the 1.17M-token cache, so
+  nothing was evicted (about 80 ms either way): at that size, eviction needs far more traffic.
 - Cold start takes **64 s**; waking from sleep level 1 takes 0.96 s and level 2 takes 3.8 s.
-- LMCache 0.5.8 does not start with Inkling ("Failed to promote local KV cache specs"), so its
-  tool-pause and survive-sleep rows are missing.
+- LMCache does not load: with Inkling it cannot hold the KV layout ("Failed to promote local KV
+  cache specs"), and with any model this vLLM nightly's LMCache paths import code LMCache has
+  since removed or moved. Its tool-pause and survive-sleep rows are missing.
+
+### Prefill / decode split (lane F, 2x H200 in one job)
+
+- Splitting prefill (GPU 0) from decode (GPU 1) over NIXL keeps chat smooth while 31K-token
+  prompts arrive: the slowest 1% of gaps between tokens are **9.7 ms vs 18.5 ms** for two ordinary
+  replicas on the same GPUs, with no errors. (First-token times are not compared: for the split
+  the clock starts after the prefill step.)
+- It ran on HF Jobs, not on Modal: Modal's sandbox blocks the GPU-to-GPU transport NIXL needs.
 
 ### Speed (lane C, H200)
 
@@ -92,6 +104,11 @@ sections that follow, with its chart and the JSON it came from.
   the right circular is found 96% of the time and cited 89%; the answer has the required facts
   84% of the time; it refuses 91% of questions it should refuse; it **never cites a replaced
   circular**.
+- Drawings (40 seeded synthetic plates; no public DXF set has known dimensions): parsing the DXF
+  gets **every dimension in 16 ms**. Without the DXF, Inkling reading the whole sheet gets 95% of
+  sheets exactly right (91% when the text prints small), about 1 s each. Cutting the sheet into
+  four tiles finds every value but adds numbers cut at tile edges, so only 82.5% of sheets come
+  out exactly right, at twice the time. Use the DXF when it exists; otherwise the whole sheet.
 
 ### CPU (lane H)
 
@@ -106,21 +123,22 @@ sections that follow, with its chart and the JSON it came from.
 
 ### What did not run, and stand-ins
 
-- **Lane F (prefill/decode split, #12/S12)**: needs two GPUs that reach each other over
-  NIXL/UCX; neither Modal nor HF Jobs containers allow that transport.
-- **#22 drawings**: no public DXF engineering drawings to test on.
-- **LMCache rows (#7, S3)**: LMCache does not start with Inkling.
-- **Prompt Guard 2 (#25)**: gated by Meta's license; only the protectai classifier ran.
-- Stand-ins, stated on each chart: H200 for H100; Qwen3-8B for the weight-format tests;
-  Qwen3-4B for the replica tests; a stand-in router where the semantic router is not wired.
+- **LMCache rows (#7, S3)**: LMCache does not load with this vLLM nightly (see lane B).
+- **Prompt Guard 2 (#25)**: gated by Meta's license and left out by choice; only the protectai
+  classifier ran.
+- Stand-ins, stated on each chart: H200 for H100; Qwen3-8B for the weight-format tests and the
+  tool-pause test; Qwen3-4B for the replica tests; a stand-in router where the semantic router
+  is not wired; synthetic plates for the drawings test.
 
 ### Fixed during the run
 
-The first pass produced invalid numbers in four places, each fixed in code and re-run:
+The first pass produced invalid numbers in several places, each fixed in code and re-run:
 coding (Inkling spent its budget reasoning), weight-format quality (the parser read the
 question count, and Qwen3 thought past lm-eval's 256-token budget), search (an 8,192-token
-reranker input hit the job's time limit), and the replica-kill test (sessions outgrew the
-context window, so refused requests looked like failover errors).
+reranker input hit the job's time limit), the replica-kill test (sessions outgrew the context
+window, so refused requests looked like failover errors), the tool-pause test (other users'
+prompts never filled the GPU, so nothing was evicted), and lane F (a UCX setting written for
+Modal left NIXL without a usable transport).
 
 ## Setup
 
@@ -131,6 +149,7 @@ context window, so refused requests looked like failover errors).
 | lane | what | GPU | minutes | notes |
 |---|---|---|---|---|
 | a | Serving Inkling 2 Mini | 1x NVIDIA H200 | 23.74 | main model ready in 64s |
+| b (lmcache, pauses re-run) | Caching | 1x NVIDIA H200 | 15.37 | #7 dropped could not start: vllm-pause-dropped exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-dropped.log:; #7 lmcache_cpu could not start: vllm-pause-lmcache_cpu exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-lmcache_cpu.log:; #7 native_offload could not start: vllm-pause-native_offload exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-native_offload.log:; #7 lmcache_cpu could not start: vllm-pause-lmcache_cpu exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-lmcache_cpu.log:; S3 lmcache could not start: vllm-s3-lmcache exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-s3-lmcache.log: |
 | b | Caching | 1x NVIDIA H200 | 27.93 | #7 lmcache_cpu could not start: vllm-pause-lmcache_cpu exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-lmcache_cpu.log:; S3 lmcache could not start: vllm-s3-lmcache exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-s3-lmcache.log: |
 | c (quality re-run) | Speed: speculative decoding and weight formats | 1x NVIDIA H200 | 10.46 |  |
 | c | Speed: speculative decoding and weight formats | 1x NVIDIA H200 | 32.95 |  |
@@ -138,7 +157,8 @@ context window, so refused requests looked like failover errors).
 | d | Several models on one GPU (the GPU manager) | 1x NVIDIA H200 | 92.61 | small loaded in 69s; coder loaded in 127s; vision loaded in 279s |
 | e (kill re-run) | Routing across replicas | 4x NVIDIA L4 | 7.12 |  |
 | e | Routing across replicas | 4x NVIDIA L4 | 23.44 |  |
-| f | Prefill / decode split | not run | | Needs two GPUs that reach each other over NIXL/UCX; Modal and Hugging Face Jobs containers block that transport. |
+| f | Prefill / decode split | 2x NVIDIA H200 | 3.86 |  |
+| g (drawings re-run) | Documents: OCR, search and RAG | 1x NVIDIA L40S | 7.63 |  |
 | g (search re-run) | Documents: OCR, search and RAG | 1x NVIDIA L40S | 44.91 |  |
 | g (ocr re-run) | Documents: OCR, search and RAG | 1x NVIDIA L40S | 115 | Stopped at the 115-minute job limit while reranking the OCR text (8,192-token reranker inputs); OCR, cache-salt and RAG results were saved before that. Search was re-run with 512-token reranking (lane-search.json). |
 | h | CPU: router, Indian IDs, prompt injection | cpu | 2.17 |  |
@@ -259,6 +279,7 @@ GPU: 1x NVIDIA H200  ·  data: `b/e07_tool_pause.json`
 
 - model: thinkingmachines/Inkling-2-Mini
 - context_tokens: 20000
+- note: First full run. Eight 20K-token prompts never filled the H200's 1.17M-token KV cache, so the paused agent was not evicted and 'dropped' looks as fast as offload after 30 s. The re-run with a 16 GiB KV budget could not start Inkling at its 262K context; e07_tool_pause_qwen3_8b answers the question on a stand-in.
 
 ![e07_tool_pause](charts/e07_tool_pause.png)
 
@@ -270,6 +291,25 @@ GPU: 1x NVIDIA H200  ·  data: `b/e07_tool_pause.json`
 | native_offload | 5 | 0.853 | 0.078 |
 | native_offload | 30 | 0.792 | 0.081 |
 | native_offload | 120 | 0.795 | 0.0802 |
+
+### Time to first token after a tool pause, by where the KV waited (`e07_tool_pause_qwen3_8b`)
+
+GPU: 1x NVIDIA H200  ·  data: `b/e07_tool_pause_qwen3_8b.json`
+
+- model: Qwen/Qwen3-8B
+- context_tokens: 20000
+- note: Qwen3-8B stands in for Inkling. LMCache rows are missing. With Inkling, LMCache cannot hold its KV layout ('Failed to promote local KV cache specs'). With any model, this vLLM nightly's two LMCache paths import code LMCache has since removed (integration.vllm.vllm_v1_adapter) or moved (CudaIPCWrapper), so LMCache 0.5.8 does not load.
+
+![e07_tool_pause_qwen3_8b](charts/e07_tool_pause_qwen3_8b.png)
+
+| setup | pause_s | noise_prompts | gpu_kv_tokens | first_turn_ttft_s | after_pause_ttft_s |
+|---|---|---|---|---|---|
+| dropped | 5 | 7 | 1.16e+05 | 1.76 | 1.68 |
+| dropped | 30 | 7 | 1.16e+05 | 1.67 | 1.66 |
+| dropped | 120 | 7 | 1.16e+05 | 1.66 | 1.65 |
+| native_offload | 5 | 7 | 1.16e+05 | 1.69 | 0.188 |
+| native_offload | 30 | 7 | 1.16e+05 | 1.66 | 0.19 |
+| native_offload | 120 | 7 | 1.16e+05 | 1.65 | 0.206 |
 
 ### Cold start vs waking from sleep (`e14_wake_times`)
 
@@ -297,6 +337,20 @@ GPU: 1x NVIDIA H200  ·  data: `b/s03_kv_survives_sleep.json`
 | setup | ttft_before_sleep_s | ttft_after_wake_s |
 |---|---|---|
 | no_lmcache | 0.697 | 0.639 |
+
+### Same prompt before and after a sleep/wake cycle (`s03_kv_survives_sleep_qwen3_8b`)
+
+GPU: 1x NVIDIA H200  ·  data: `b/s03_kv_survives_sleep_qwen3_8b.json`
+
+- model: Qwen/Qwen3-8B
+- context_tokens: 16000
+- note: Qwen3-8B stands in for Inkling. LMCache rows are missing. With Inkling, LMCache cannot hold its KV layout ('Failed to promote local KV cache specs'). With any model, this vLLM nightly's two LMCache paths import code LMCache has since removed (integration.vllm.vllm_v1_adapter) or moved (CudaIPCWrapper), so LMCache 0.5.8 does not load.
+
+![s03_kv_survives_sleep_qwen3_8b](charts/s03_kv_survives_sleep_qwen3_8b.png)
+
+| setup | ttft_before_sleep_s | ttft_after_wake_s |
+|---|---|---|
+| no_lmcache | 1.23 | 1.22 |
 
 
 ## Lane C: Speed: speculative decoding and weight formats
@@ -683,6 +737,24 @@ GPU: 4x NVIDIA L4  ·  data: `e/s06_replica_heatmap.json`
 | consistent_hash | replica-2 | 0.899 | 4.88e+05 |
 
 
+## Lane F: Prefill / decode split
+
+### Chat smoothness under long prompts: split vs replicas (`e12_pd_split`)
+
+GPU: 2x NVIDIA H200  ·  data: `f/e12_pd_split.json`
+
+- model: thinkingmachines/Inkling-2-Mini
+- transport: NIXL over UCX, transports chosen by UCX; prefill on GPU 0, decode on GPU 1 of one machine
+- note: Compare time between tokens only: for the split, the first-token clock starts at the decode server, after the prefill step, so its first-token times leave out prefill.
+
+![e12_pd_split](charts/e12_pd_split.png)
+
+| setup | chat_time_between_tokens_p50_ms | chat_time_between_tokens_p99_ms | chat_ttft_p99_ms | long_prompt_ttft_p50_s | errors |
+|---|---|---|---|---|---|
+| two_replicas | 8.9 | 18.5 | 1.13e+03 | 1.59 | 0 |
+| prefill_decode_split | 9.58 | 9.67 | 144 | 0.12 | 0 |
+
+
 ## Lane G: Documents: OCR, search and RAG
 
 ### OCR accuracy (1 - character error rate) on Hindi and English scans, by engine (`e21_ocr_quality`)
@@ -708,6 +780,30 @@ GPU: 1x NVIDIA L40S  ·  data: `g/e21_ocr_quality.json`
 | inkling | business document (photocopy_generations) | 15 | 0.813 | 0.351 | 0.83 |
 | inkling | text block (en) | 51 | 0.967 | 0.0816 | 0.926 |
 | inkling | text block (hi) | 51 | 0.84 | 0.378 | 0.678 |
+
+### Reading a drawing's dimensions: DXF tool vs the whole sheet vs tiles (`e22_drawings`)
+
+GPU: 1x NVIDIA L40S  ·  data: `g/e22_drawings.json`
+
+- model: thinkingmachines/Inkling-2-Mini
+- data: 40 synthetic plates drawn with ezdxf (seeded; no public DXF set has known dimensions)
+- sheet_pixels: 2048
+- large_plate_mm: 250
+- note: Recall: share of the sheet's dimension values found. Model calls run 8 at a time.
+
+![e22_drawings](charts/e22_drawings.png)
+
+| method | slice | drawings | recall | precision | all_found | seconds_per_drawing |
+|---|---|---|---|---|---|---|
+| dxf | all plates | 40 | 1 | 1 | 1 | 0.0157 |
+| dxf | large plates (small text) | 22 | 1 | 1 | 1 | 0.0157 |
+| dxf | small plates | 18 | 1 | 1 | 1 | 0.0157 |
+| image | all plates | 40 | 0.95 | 0.95 | 0.95 | 0.97 |
+| image | large plates (small text) | 22 | 0.909 | 0.909 | 0.909 | 0.97 |
+| image | small plates | 18 | 1 | 1 | 1 | 0.97 |
+| tiles | all plates | 40 | 1 | 0.979 | 0.825 | 2.05 |
+| tiles | large plates (small text) | 22 | 1 | 0.985 | 0.864 | 2.05 |
+| tiles | small plates | 18 | 1 | 0.972 | 0.778 | 2.05 |
 
 ### Recall@k of the shipped search (hindi_gov_inkling): keyword vs vector vs hybrid (+ lab rerank) (`e23_search_hindi_gov_inkling`)
 
@@ -1025,9 +1121,4 @@ GPU: cpu  ·  data: `h/e25_injection_detection.json`
 
 ## Not run
 
-- Lane F (Prefill / decode split): Needs two GPUs that reach each other over NIXL/UCX; Modal and Hugging Face Jobs containers block that transport.
-
-### `e22_drawings`: not run
-
-Needs real engineering drawings (DXF); none are in the lab yet.
 
