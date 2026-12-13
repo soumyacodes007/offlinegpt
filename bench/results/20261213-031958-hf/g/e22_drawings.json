@@ -1,10 +1,96 @@
 {
   "experiment": "e22_drawings",
-  "title": "skipped",
+  "title": "Reading a drawing's dimensions: DXF tool vs the whole sheet vs tiles",
   "lane": "g",
   "gpu": "1x NVIDIA L40S",
   "dry": false,
-  "saved_at": "2026-12-13T05:44:05Z",
-  "skipped": "Needs real engineering drawings (DXF); none are in the lab yet.",
-  "rows": []
+  "saved_at": "2026-12-13T06:38:40Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "data": "40 synthetic plates drawn with ezdxf (seeded; no public DXF set has known dimensions)",
+  "sheet_pixels": 2048,
+  "large_plate_mm": 250,
+  "note": "Recall: share of the sheet's dimension values found. Model calls run 8 at a time.",
+  "rows": [
+    {
+      "method": "dxf",
+      "slice": "all plates",
+      "drawings": 40,
+      "recall": 1.0,
+      "precision": 1.0,
+      "all_found": 1.0,
+      "seconds_per_drawing": 0.015732079800000066
+    },
+    {
+      "method": "dxf",
+      "slice": "large plates (small text)",
+      "drawings": 22,
+      "recall": 1.0,
+      "precision": 1.0,
+      "all_found": 1.0,
+      "seconds_per_drawing": 0.015732079800000066
+    },
+    {
+      "method": "dxf",
+      "slice": "small plates",
+      "drawings": 18,
+      "recall": 1.0,
+      "precision": 1.0,
+      "all_found": 1.0,
+      "seconds_per_drawing": 0.015732079800000066
+    },
+    {
+      "method": "image",
+      "slice": "all plates",
+      "drawings": 40,
+      "recall": 0.95,
+      "precision": 0.95,
+      "all_found": 0.95,
+      "seconds_per_drawing": 0.9699956821249998
+    },
+    {
+      "method": "image",
+      "slice": "large plates (small text)",
+      "drawings": 22,
+      "recall": 0.9090909090909091,
+      "precision": 0.9090909090909091,
+      "all_found": 0.9090909090909091,
+      "seconds_per_drawing": 0.9699956821249998
+    },
+    {
+      "method": "image",
+      "slice": "small plates",
+      "drawings": 18,
+      "recall": 1.0,
+      "precision": 1.0,
+      "all_found": 1.0,
+      "seconds_per_drawing": 0.9699956821249998
+    },
+    {
+      "method": "tiles",
+      "slice": "all plates",
+      "drawings": 40,
+      "recall": 1.0,
+      "precision": 0.9793055555555557,
+      "all_found": 0.825,
+      "seconds_per_drawing": 2.051961295800004
+    },
+    {
+      "method": "tiles",
+      "slice": "large plates (small text)",
+      "drawings": 22,
+      "recall": 1.0,
+      "precision": 0.9852272727272727,
+      "all_found": 0.8636363636363636,
+      "seconds_per_drawing": 2.051961295800004
+    },
+    {
+      "method": "tiles",
+      "slice": "small plates",
+      "drawings": 18,
+      "recall": 1.0,
+      "precision": 0.9720679012345678,
+      "all_found": 0.7777777777777778,
+      "seconds_per_drawing": 2.051961295800004
+    }
+  ]
 }
