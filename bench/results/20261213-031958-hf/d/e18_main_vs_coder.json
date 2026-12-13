@@ -1,0 +1,31 @@
+{
+  "experiment": "e18_main_vs_coder",
+  "title": "Cost per solved coding task: small, coder, or small first",
+  "lane": "d",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-13T05:29:57Z",
+  "dataset": "Aider-AI/polyglot-benchmark python",
+  "small": "Qwen/Qwen3-0.6B",
+  "coder": "thinkingmachines/Inkling-2-Mini",
+  "rows": [
+    {
+      "policy": "always_small",
+      "solved": 0.0,
+      "gpu_seconds": 1466.8177711359458,
+      "gpu_seconds_per_solved": null
+    },
+    {
+      "policy": "always_coder",
+      "solved": 0.4411764705882353,
+      "gpu_seconds": 1561.8755132059741,
+      "gpu_seconds_per_solved": 104.12503421373161
+    },
+    {
+      "policy": "small_then_coder",
+      "solved": 0.4411764705882353,
+      "gpu_seconds": 3028.69328434192,
+      "gpu_seconds_per_solved": 201.91288562279468
+    }
+  ]
+}
