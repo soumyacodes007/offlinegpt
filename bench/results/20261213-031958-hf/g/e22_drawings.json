@@ -1,0 +1,10 @@
+{
+  "experiment": "e22_drawings",
+  "title": "skipped",
+  "lane": "g",
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "saved_at": "2026-12-13T05:44:05Z",
+  "skipped": "Needs real engineering drawings (DXF); none are in the lab yet.",
+  "rows": []
+}
