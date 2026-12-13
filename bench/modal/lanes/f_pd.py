@@ -25,9 +25,9 @@ from lab.results import LaneResults
 from lab.vllm_proc import VllmServer
 
 NIXL = ["--kv-transfer-config", json.dumps({"kv_connector": "NixlConnector", "kv_role": "kv_both"})]
-# In Modal's sandbox UCX's default transport set fails ("Destination is unreachable") and it has no TCP;
-# shared memory plus CUDA IPC leaves out cross-memory attach (cma), which sandboxes usually block.
-NIXL_ENV = {"UCX_TLS": "self,posix,sysv,cuda_copy,cuda_ipc"}
+# UCX picks its own transports. Restricting them to shared memory and CUDA IPC (tried for Modal's sandbox, which
+# has no TCP) leaves NIXL no transport that can notice a failed peer, and it refuses to start ("no peer failure handler").
+NIXL_ENV: dict[str, str] = {}
 
 
 def run(lab: Lab, results: LaneResults) -> None:
