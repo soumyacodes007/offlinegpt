@@ -1,0 +1,28 @@
+{
+  "experiment": "e14_wake_latency",
+  "title": "Wake latency per role (GPU manager)",
+  "lane": "d",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:50:47Z",
+  "rows": [
+    {
+      "role": "small",
+      "wakes": 0.0,
+      "mean_wake_seconds": null,
+      "swaps": 0.0
+    },
+    {
+      "role": "coder",
+      "wakes": 14.0,
+      "mean_wake_seconds": 0.4912142857142857,
+      "swaps": 28.0
+    },
+    {
+      "role": "vision",
+      "wakes": 4.0,
+      "mean_wake_seconds": 0.307,
+      "swaps": 7.0
+    }
+  ]
+}
