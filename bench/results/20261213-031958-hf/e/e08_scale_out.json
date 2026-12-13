@@ -1,0 +1,65 @@
+{
+  "experiment": "e08_scale_out",
+  "title": "Cache hit rate as replicas are added",
+  "lane": "e",
+  "gpu": "4x NVIDIA L4",
+  "dry": false,
+  "saved_at": "2026-12-12T22:07:13Z",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "rows": [
+    {
+      "replicas": 1,
+      "policy": "round_robin",
+      "cache_hit_rate": 0.7610532881395908,
+      "ttft_p50_s": 0.5898597489999702,
+      "ttft_p99_s": 10.221217556000056,
+      "errors": 0,
+      "requests": 160
+    },
+    {
+      "replicas": 1,
+      "policy": "consistent_hash",
+      "cache_hit_rate": 0.7602818479318376,
+      "ttft_p50_s": 0.5799578510000174,
+      "ttft_p99_s": 10.695546646000139,
+      "errors": 0,
+      "requests": 160
+    },
+    {
+      "replicas": 2,
+      "policy": "round_robin",
+      "cache_hit_rate": 0.849124171180243,
+      "ttft_p50_s": 0.36048511800004235,
+      "ttft_p99_s": 1.1071554339998784,
+      "errors": 0,
+      "requests": 160
+    },
+    {
+      "replicas": 2,
+      "policy": "consistent_hash",
+      "cache_hit_rate": 0.9003304781568403,
+      "ttft_p50_s": 0.35000694900008966,
+      "ttft_p99_s": 0.6894488849998197,
+      "errors": 0,
+      "requests": 160
+    },
+    {
+      "replicas": 3,
+      "policy": "round_robin",
+      "cache_hit_rate": 0.7853466138321229,
+      "ttft_p50_s": 0.35848055199994633,
+      "ttft_p99_s": 1.246623781999915,
+      "errors": 0,
+      "requests": 160
+    },
+    {
+      "replicas": 3,
+      "policy": "consistent_hash",
+      "cache_hit_rate": 0.8968000383273078,
+      "ttft_p50_s": 0.2966718660004517,
+      "ttft_p99_s": 0.5370638730000792,
+      "errors": 0,
+      "requests": 160
+    }
+  ]
+}
