@@ -10,7 +10,7 @@
 
 name: offlinegpt-platform
 
-x-model-list: &models '[{"alias":"${MODEL_ALIAS:-main}","displayName":"${MODEL_DISPLAY_NAME:-Self-hosted model}","upstreamUrl":"http://vllm:8000/v1","upstreamModel":"${MODEL_ALIAS:-main}","contextLength":${MODEL_CONTEXT_LENGTH:-16384}}]'
+x-model-list: &models '[{"alias":"${MODEL_ALIAS:-main}","displayName":"${MODEL_DISPLAY_NAME:-Self-hosted model}","upstreamUrl":"http://vllm:8000/v1","upstreamModel":"${MODEL_ALIAS:-main}","contextLength":${MODEL_CONTEXT_LENGTH:-16384},"metricsUrls":["http://vllm:8000/metrics"]}]'
 
 services:
   postgres:
