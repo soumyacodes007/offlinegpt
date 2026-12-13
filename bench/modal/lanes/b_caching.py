@@ -10,8 +10,11 @@ S3  the KV survives putting the model to sleep, with LMCache
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
+import subprocess
 import time
+from collections.abc import Iterator
 from pathlib import Path
 
 import httpx
@@ -22,10 +25,11 @@ from lab.recorders import GpuSampler, MetricsScraper, metric_sum, read_metrics
 from lab.results import LaneResults
 from lab.vllm_proc import VllmServer
 
-# LMCache no longer ships its vLLM adapter (lmcache.integration.vllm.vllm_v1_adapter); vLLM carries it as the "native" one.
-LMCACHE = ["--kv-transfer-config", json.dumps({"kv_connector": "LMCacheConnectorV1", "kv_role": "kv_both",
-                                               "kv_connector_extra_config": {"use_native": True}})]
-LMCACHE_ENV = {"LMCACHE_LOCAL_CPU": "True", "LMCACHE_MAX_LOCAL_CPU_SIZE": "96", "LMCACHE_CHUNK_SIZE": "256"}
+# LMCache in its current form: its own server process holds the KV in CPU memory and vLLM reaches it through
+# LMCache's LMCacheMPConnector (vLLM's in-process LMCache adapter targets an LMCache layout that no longer exists).
+LMCACHE = ["--kv-transfer-config", json.dumps({"kv_connector": "LMCacheMPConnector", "kv_role": "kv_both"})]
+LMCACHE_GB = 96
+LMCACHE_START_SECONDS = 30
 # vLLM's built-in CPU offload (OffloadingConnector), 96 GiB of host memory (as much as LMCache gets): #7 sends more
 # than a GPU of KV through it, and a smaller CPU tier would evict the paused agent too.
 NATIVE_OFFLOAD = ["--kv-transfer-config", json.dumps({"kv_connector": "OffloadingConnector", "kv_role": "kv_both",
@@ -50,10 +54,12 @@ def run(lab: Lab, results: LaneResults, traces: dict[str, Path]) -> None:
             _wake_times(lab, results, model, base)
             _kv_survives_sleep(lab, results, model, base)
         if results.wants("pauses"):
-            _tool_pauses(lab, results, model, base)
+            # 32K context: the tool-pause test's fixed 16 GiB KV budget cannot hold one 262K-token request.
+            short = ["--max-model-len", str(min(lab.max_model_len, 32768)), "--gpu-memory-utilization", "0.9"]
+            _tool_pauses(lab, results, model, short)
+            _kv_survives_sleep(lab, results, model, short)
         if results.wants("lmcache"):
-            # LMCache 0.5.8 cannot hold Inkling's KV ("Failed to promote local KV cache specs"), so its rows
-            # run on a standard dense model, saved under their own names next to Inkling's.
+            # The same two tests on a standard dense model, saved under their own names next to Inkling's.
             stand_in = lab.models.quant_bf16
             stand_base = ["--max-model-len", str(min(lab.max_model_len, 40960)), "--gpu-memory-utilization", "0.9"]
             _tool_pauses(lab, results, stand_in, stand_base, suffix=STAND_IN_SUFFIX)
@@ -84,14 +90,18 @@ def _prefix_cache(lab: Lab, results: LaneResults, traces: dict[str, Path], model
 def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str], suffix: str = "") -> None:
     """One agent pauses for a tool while other traffic fills the GPU's KV memory; how slow is its next turn?"""
     rows = []
-    setups = (("dropped", [*base, *PAUSE_KV], {}), ("lmcache_cpu", [*base, *PAUSE_KV, *LMCACHE], LMCACHE_ENV),
-              ("native_offload", [*base, *PAUSE_KV, *NATIVE_OFFLOAD], {}))
+    setups = (("dropped", [*base, *PAUSE_KV], False), ("lmcache_cpu", [*base, *PAUSE_KV, *LMCACHE], True),
+              ("native_offload", [*base, *PAUSE_KV, *NATIVE_OFFLOAD], False))
     context = min(20000, lab.max_model_len // 2)
-    for setup, args, env in setups:
+    for setup, args, lmcache in setups:
+        stack = contextlib.ExitStack()
         try:
-            server = VllmServer(model, args=args, env=env, log_dir=results.raw, name=f"vllm-pause-{setup}").start()
+            if lmcache:
+                stack.enter_context(_lmcache_server(results, f"pause{suffix}"))
+            server = VllmServer(model, args=args, log_dir=results.raw, name=f"vllm-pause-{setup}{suffix}").start()
         except (RuntimeError, TimeoutError) as error:
-            results.note(f"#7 {setup} could not start: {str(error).splitlines()[0]}")
+            stack.close()
+            results.note(f"#7 {setup}{suffix} could not start: {str(error).splitlines()[0]}")
             continue
         try:
             kv_tokens = server.kv_capacity()["kv_cache_tokens"] or 0
@@ -101,6 +111,7 @@ def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str], su
                              **asyncio.run(_pause_once(server.url, model, context, pause, noise))})
         finally:
             server.stop()
+            stack.close()
     results.save(f"e07_tool_pause{suffix}", "Time to first token after a tool pause, by where the KV waited", rows, model=model,
                  context_tokens=context)
 
@@ -153,11 +164,15 @@ def _reload_weights(server: VllmServer) -> None:
 def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[str], suffix: str = "") -> None:
     rows = []
     context = min(16000, lab.max_model_len // 2)
-    for setup, args, env in (("no_lmcache", base, {}), ("lmcache", [*base, *LMCACHE], LMCACHE_ENV)):
+    for setup, args, lmcache in (("no_lmcache", base, False), ("lmcache", [*base, *LMCACHE], True)):
+        stack = contextlib.ExitStack()
         try:
-            server = VllmServer(model, args=[*args, "--enable-sleep-mode"], env=env, log_dir=results.raw, name=f"vllm-s3-{setup}").start()
+            if lmcache:
+                stack.enter_context(_lmcache_server(results, f"s3{suffix}"))
+            server = VllmServer(model, args=[*args, "--enable-sleep-mode"], log_dir=results.raw, name=f"vllm-s3-{setup}{suffix}").start()
         except (RuntimeError, TimeoutError) as error:
-            results.note(f"S3 {setup} could not start: {str(error).splitlines()[0]}")
+            stack.close()
+            results.note(f"S3 {setup}{suffix} could not start: {str(error).splitlines()[0]}")
             continue
         try:
             body = {"model": model, "max_tokens": 16, "messages": [{"role": "user", "content": agent_client.filler(context, 7)}]}
@@ -169,4 +184,23 @@ def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[st
             rows.append({"setup": setup, "ttft_before_sleep_s": before.ttft, "ttft_after_wake_s": after.ttft})
         finally:
             server.stop()
+            stack.close()
     results.save(f"s03_kv_survives_sleep{suffix}", "Same prompt before and after a sleep/wake cycle", rows, model=model, context_tokens=context)
+
+
+@contextlib.contextmanager
+def _lmcache_server(results: LaneResults, name: str) -> Iterator[None]:
+    """LMCache's server (default port 5555, where LMCacheMPConnector looks), with LMCACHE_GB of CPU memory."""
+    with (results.raw / f"lmcache-server-{name}.log").open("wb") as log:
+        process = subprocess.Popen(["lmcache", "server", "--l1-size-gb", str(LMCACHE_GB)], stdout=log, stderr=subprocess.STDOUT)
+        try:
+            time.sleep(LMCACHE_START_SECONDS)
+            if process.poll() is not None:
+                raise RuntimeError(f"lmcache server exited with code {process.returncode}; see {log.name}")
+            yield
+        finally:
+            process.terminate()
+            try:
+                process.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                process.kill()
