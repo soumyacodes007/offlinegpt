@@ -61,6 +61,13 @@ test("documents are closed until their audience is set", async () => {
   expect((await search(ada, "parental")).map((hit) => hit.heading)).toEqual(["Parental leave"]);
 });
 
+test("a question finds the sections that share its words, not only ones holding every word", async () => {
+  await upload();
+  expect((await search(ada, "How many weeks of parental leave do new parents get?")).map((hit) => hit.heading)).toEqual(["Parental leave", "Leave policy"]);
+  // Only common words: nothing to look for, so nothing comes back.
+  expect(await search(ada, "what is the")).toEqual([]);
+});
+
 test("a restricted section needs a rule on the section itself", async () => {
   const uploaded = await body(await upload());
   const document = uploaded.document as { id: string };
