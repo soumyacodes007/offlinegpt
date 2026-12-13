@@ -1,0 +1,8 @@
+{
+  "lane": "f",
+  "parts": [],
+  "gpu": "2x NVIDIA H200",
+  "dry": false,
+  "minutes": 3.86,
+  "notes": []
+}
