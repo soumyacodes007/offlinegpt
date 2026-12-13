@@ -4,7 +4,7 @@
   "lane": "b",
   "gpu": "1x NVIDIA H200",
   "dry": false,
-  "saved_at": "2026-12-13T16:34:00Z",
+  "saved_at": "2026-12-13T17:23:45Z",
   "model": "thinkingmachines/Inkling-2-Mini",
   "context_tokens": 20000,
   "rows": [
@@ -13,49 +13,73 @@
       "pause_s": 5,
       "noise_prompts": 3,
       "gpu_kv_tokens": 33416.0,
-      "first_turn_ttft_s": 3.3488658720016247,
-      "after_pause_ttft_s": 0.7868325540002843
+      "first_turn_ttft_s": 3.2888111530046444,
+      "after_pause_ttft_s": 0.7878856229945086
     },
     {
       "setup": "dropped",
       "pause_s": 30,
       "noise_prompts": 3,
       "gpu_kv_tokens": 33416.0,
-      "first_turn_ttft_s": 0.7909768949975842,
-      "after_pause_ttft_s": 0.7876434310019249
+      "first_turn_ttft_s": 0.7875928960129386,
+      "after_pause_ttft_s": 0.7894520609988831
     },
     {
       "setup": "dropped",
       "pause_s": 120,
       "noise_prompts": 3,
       "gpu_kv_tokens": 33416.0,
-      "first_turn_ttft_s": 0.7901045920007164,
-      "after_pause_ttft_s": 0.7871246590002556
+      "first_turn_ttft_s": 0.7917070489929756,
+      "after_pause_ttft_s": 0.7905672850029077
+    },
+    {
+      "setup": "lmcache_cpu",
+      "pause_s": 5,
+      "noise_prompts": 4,
+      "gpu_kv_tokens": 41706.0,
+      "first_turn_ttft_s": 0.9047113660053583,
+      "after_pause_ttft_s": 2.167845768999541
+    },
+    {
+      "setup": "lmcache_cpu",
+      "pause_s": 30,
+      "noise_prompts": 4,
+      "gpu_kv_tokens": 41706.0,
+      "first_turn_ttft_s": 0.8216200099996058,
+      "after_pause_ttft_s": 0.14561162899190094
+    },
+    {
+      "setup": "lmcache_cpu",
+      "pause_s": 120,
+      "noise_prompts": 4,
+      "gpu_kv_tokens": 41706.0,
+      "first_turn_ttft_s": 0.8239475989976199,
+      "after_pause_ttft_s": 0.3443467379984213
     },
     {
       "setup": "native_offload",
       "pause_s": 5,
       "noise_prompts": 3,
       "gpu_kv_tokens": 33416.0,
-      "first_turn_ttft_s": 0.8269629729984445,
-      "after_pause_ttft_s": 2.1643767969981127
+      "first_turn_ttft_s": 0.8365668699989328,
+      "after_pause_ttft_s": 1.8641055049956776
     },
     {
       "setup": "native_offload",
       "pause_s": 30,
       "noise_prompts": 3,
       "gpu_kv_tokens": 33416.0,
-      "first_turn_ttft_s": 0.7860251460006111,
-      "after_pause_ttft_s": 0.1550480920013797
+      "first_turn_ttft_s": 0.7871780160057824,
+      "after_pause_ttft_s": 0.10628375801024958
     },
     {
       "setup": "native_offload",
       "pause_s": 120,
       "noise_prompts": 3,
       "gpu_kv_tokens": 33416.0,
-      "first_turn_ttft_s": 0.7904453839983034,
-      "after_pause_ttft_s": 0.10551364099956118
+      "first_turn_ttft_s": 0.7985854189901147,
+      "after_pause_ttft_s": 0.10415147800813429
     }
   ],
-  "note": "Inkling with a 16 GiB KV budget and a 32K context. No LMCache row: LMCache 0.5.8 rejects Inkling's KV layout: 'group 0: sub-chunk sliding window size 4 must be a multiple of tokens_per_block 16'. Inkling's 4-token sliding-window group cannot be split into LMCache's 16-token blocks, so LMCache cannot cache Inkling at any size; vLLM then times out waiting for the registration (300 s)."
+  "note": "Inkling with a 16 GiB KV budget and a 32K context. LMCache only loads with vLLM blocks of 4 tokens (Inkling's 4-token sliding-window group must divide into blocks), and sized by GPU memory share it got 41.7K KV tokens. It then loaded but served nothing: vLLM logged an external (LMCache) prefix hit rate of 0.0% for the whole run, so its faster turns after 30 s and 120 s came from vLLM's own GPU prefix cache, not LMCache."
 }
