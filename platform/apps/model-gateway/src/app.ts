@@ -18,8 +18,23 @@ export type GatewayDeps = {
 
 type Caller = { memberId: string; subject: Subject };
 
-function openAiError(c: Context, status: 400 | 401 | 403 | 404 | 429 | 502, code: string, message: string) {
+function openAiError(c: Context, status: 400 | 401 | 403 | 404 | 429 | 502 | 503, code: string, message: string) {
   return c.json({ error: { message, type: code, code } }, status);
+}
+
+/** How long a reading of the servers' queues is reused. */
+const QUEUE_READ_MS = 2000;
+/** What a "busy" answer tells the client to wait before retrying. */
+const BUSY_RETRY_SECONDS = 5;
+
+/** Requests vLLM has queued, summed over its engines, from its Prometheus text. */
+export function queuedRequests(metrics: string): number {
+  let total = 0;
+  for (const match of metrics.matchAll(/^vllm:num_requests_waiting(?:\{[^}]*\})?\s+(\S+)/gm)) {
+    const value = Number(match[1]);
+    if (Number.isFinite(value)) total += value;
+  }
+  return total;
 }
 
 const chatSchema = z.looseObject({
@@ -61,6 +76,27 @@ export function modelCatalog(models: ModelConfig[]) {
 export function createGateway(deps: GatewayDeps): Hono {
   const app = new Hono();
   const byAlias = new Map(deps.models.map((model) => [model.alias, model]));
+  const queueReads = new Map<string, { at: number; queued: Promise<number> }>();
+
+  /** A server that doesn't answer counts as an empty queue: the router has stopped sending it work. */
+  async function queuedAt(url: string): Promise<number> {
+    try {
+      const response = await deps.fetch(url, { signal: AbortSignal.timeout(QUEUE_READ_MS) });
+      return response.ok ? queuedRequests(await response.text()) : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  /** Requests queued across the model's servers, read at most once per QUEUE_READ_MS. */
+  function queued(model: ModelConfig): Promise<number> {
+    const at = deps.now().getTime();
+    const last = queueReads.get(model.alias);
+    if (last && at - last.at < QUEUE_READ_MS) return last.queued;
+    const queued = Promise.all(model.metricsUrls.map(queuedAt)).then((counts) => counts.reduce((sum, count) => sum + count, 0));
+    queueReads.set(model.alias, { at, queued });
+    return queued;
+  }
 
   async function caller(c: Context): Promise<Caller | null> {
     const header = c.req.header("authorization") ?? "";
@@ -118,6 +154,13 @@ export function createGateway(deps: GatewayDeps): Hono {
     if (!decision.allowed) return openAiError(c, 403, "model_not_allowed", `You don't have access to ${model.displayName}. Request access from your workspace's "My access" page.`);
     if (deps.dailyTokenLimit !== null && (await tokensToday(who.memberId)) >= deps.dailyTokenLimit) {
       return openAiError(c, 429, "daily_limit_reached", "You have used today's token allowance. It resets at midnight UTC.");
+    }
+
+    // Better a quick "busy, try again" than a silent wait in a full queue.
+    if (model.metricsUrls.length && (await queued(model)) > model.maxQueued) {
+      await record(who.memberId, model.alias, NO_USAGE, "failed");
+      c.header("retry-after", String(BUSY_RETRY_SECONDS));
+      return openAiError(c, 503, "model_busy", `${model.displayName} is busy right now. Try again in a few seconds.`);
     }
 
     const streaming = body.stream === true;
