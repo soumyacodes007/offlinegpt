@@ -43,6 +43,11 @@ MAX_NOISE_PROMPTS = 120
 # #7 gives the GPU a fixed 16 GiB of KV, so the other users' prompts overflow it while everything still fits in
 # the 96 GiB CPU tier: the test then asks only "evicted vs kept on the CPU", whatever the GPU's size.
 PAUSE_KV = ["--kv-cache-memory-bytes", str(16 * 1024**3)]
+# LMCache's connector refuses --kv-cache-memory-bytes (it sizes the cache from measured memory), so its
+# setups cap the cache by block count instead: in #7 the same tokens the "dropped" setup measured, in S3 a
+# small fixed cache so registering it with the LMCache server doesn't time out on a large model.
+VLLM_BLOCK_TOKENS = 16
+S3_LMCACHE_BLOCKS = 4096
 
 
 def run(lab: Lab, results: LaneResults, traces: dict[str, Path]) -> None:
@@ -90,10 +95,16 @@ def _prefix_cache(lab: Lab, results: LaneResults, traces: dict[str, Path], model
 def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str], suffix: str = "") -> None:
     """One agent pauses for a tool while other traffic fills the GPU's KV memory; how slow is its next turn?"""
     rows = []
-    setups = (("dropped", [*base, *PAUSE_KV], False), ("lmcache_cpu", [*base, *PAUSE_KV, *LMCACHE], True),
+    setups = (("dropped", [*base, *PAUSE_KV], False), ("lmcache_cpu", [*base, *LMCACHE], True),
               ("native_offload", [*base, *PAUSE_KV, *NATIVE_OFFLOAD], False))
     context = min(20000, lab.max_model_len // 2)
+    dropped_tokens = 0.0
     for setup, args, lmcache in setups:
+        if lmcache:
+            if not dropped_tokens:
+                results.note(f"#7 {setup}{suffix} skipped: the dropped setup measured no KV size to match")
+                continue
+            args = [*args, "--num-gpu-blocks-override", str(int(dropped_tokens // VLLM_BLOCK_TOKENS))]
         stack = contextlib.ExitStack()
         try:
             if lmcache:
@@ -105,6 +116,8 @@ def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str], su
             continue
         try:
             kv_tokens = server.kv_capacity()["kv_cache_tokens"] or 0
+            if setup == "dropped":
+                dropped_tokens = kv_tokens
             noise = min(MAX_NOISE_PROMPTS, int(kv_tokens // context) + 2) if not lab.dry else 2
             for pause in lab.pauses_seconds:
                 rows.append({"setup": setup, "pause_s": pause, "noise_prompts": noise, "gpu_kv_tokens": kv_tokens,
@@ -164,7 +177,7 @@ def _reload_weights(server: VllmServer) -> None:
 def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[str], suffix: str = "") -> None:
     rows = []
     context = min(16000, lab.max_model_len // 2)
-    for setup, args, lmcache in (("no_lmcache", base, False), ("lmcache", [*base, *LMCACHE], True)):
+    for setup, args, lmcache in (("no_lmcache", base, False), ("lmcache", [*base, *LMCACHE, "--num-gpu-blocks-override", str(S3_LMCACHE_BLOCKS)], True)):
         stack = contextlib.ExitStack()
         try:
             if lmcache:
