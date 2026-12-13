@@ -31,9 +31,10 @@ sections that follow, with its chart and the JSON it came from.
 - LMCache, run as its own server (vLLM's in-process LMCache adapters no longer match LMCache
   0.5.8), matches native offload on the stand-in: **0.19 s** after a pause vs 1.66 s to
   recompute. It adds nothing over native offload, and it did not bring a prompt back after a
-  sleep/wake cycle. LMCache cannot cache Inkling at all: Inkling has a 4-token sliding-window
-  KV group and LMCache needs windows in multiples of its 16-token block ("sliding window size 4
-  must be a multiple of tokens_per_block 16"). Native offload is the one to ship.
+  sleep/wake cycle. With Inkling, LMCache only loads on 4-token vLLM blocks (Inkling has a
+  4-token sliding-window group that must divide into blocks), and then serves nothing back: a
+  0.0% LMCache hit rate for the whole run, and no gain after sleep/wake. Native offload is the
+  one to ship.
 
 ### Prefill / decode split (lane F, 2x H200 in one job)
 
@@ -132,8 +133,8 @@ sections that follow, with its chart and the JSON it came from.
 
 ### What did not run, and stand-ins
 
-- **LMCache with Inkling (#7, S3)**: not possible with LMCache 0.5.8, which rejects Inkling's
-  4-token sliding-window KV group; the LMCache rows are on the Qwen3-8B stand-in (see lane B).
+- **LMCache with Inkling (#7, S3)**: the rows exist (with 4-token vLLM blocks), but LMCache
+  served no tokens back, so they measure vLLM's own cache; see lane B.
 - **Prompt Guard 2 (#25)**: gated by Meta's license and left out by choice; only the protectai
   classifier ran.
 - Stand-ins, stated on each chart: H200 for H100; Qwen3-8B for the weight-format tests and the
@@ -160,6 +161,7 @@ Modal left NIXL without a usable transport).
 |---|---|---|---|---|
 | a | Serving Inkling 2 Mini | 1x NVIDIA H200 | 23.74 | main model ready in 64s |
 | b (lmcache, pauses re-run) | Caching | 1x NVIDIA H200 | 41.19 | #7 lmcache_cpu could not start: vllm-pause-lmcache_cpu exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-lmcache_cpu.log:; S3 lmcache could not start: vllm-s3-lmcache exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-s3-lmcache.log: |
+| b (pauses re-run) | Caching | 1x NVIDIA H200 | 17.61 |  |
 | b | Caching | 1x NVIDIA H200 | 27.93 | #7 lmcache_cpu could not start: vllm-pause-lmcache_cpu exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-lmcache_cpu.log:; S3 lmcache could not start: vllm-s3-lmcache exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-s3-lmcache.log: |
 | c (quality re-run) | Speed: speculative decoding and weight formats | 1x NVIDIA H200 | 10.46 |  |
 | c | Speed: speculative decoding and weight formats | 1x NVIDIA H200 | 32.95 |  |
@@ -289,18 +291,21 @@ GPU: 1x NVIDIA H200  ·  data: `b/e07_tool_pause.json`
 
 - model: thinkingmachines/Inkling-2-Mini
 - context_tokens: 20000
-- note: Inkling with a 16 GiB KV budget and a 32K context. No LMCache row: LMCache 0.5.8 rejects Inkling's KV layout: 'group 0: sub-chunk sliding window size 4 must be a multiple of tokens_per_block 16'. Inkling's 4-token sliding-window group cannot be split into LMCache's 16-token blocks, so LMCache cannot cache Inkling at any size; vLLM then times out waiting for the registration (300 s).
+- note: Inkling with a 16 GiB KV budget and a 32K context. LMCache only loads with vLLM blocks of 4 tokens (Inkling's 4-token sliding-window group must divide into blocks), and sized by GPU memory share it got 41.7K KV tokens. It then loaded but served nothing: vLLM logged an external (LMCache) prefix hit rate of 0.0% for the whole run, so its faster turns after 30 s and 120 s came from vLLM's own GPU prefix cache, not LMCache.
 
 ![e07_tool_pause](charts/e07_tool_pause.png)
 
 | setup | pause_s | noise_prompts | gpu_kv_tokens | first_turn_ttft_s | after_pause_ttft_s |
 |---|---|---|---|---|---|
-| dropped | 5 | 3 | 3.34e+04 | 3.35 | 0.787 |
-| dropped | 30 | 3 | 3.34e+04 | 0.791 | 0.788 |
-| dropped | 120 | 3 | 3.34e+04 | 0.79 | 0.787 |
-| native_offload | 5 | 3 | 3.34e+04 | 0.827 | 2.16 |
-| native_offload | 30 | 3 | 3.34e+04 | 0.786 | 0.155 |
-| native_offload | 120 | 3 | 3.34e+04 | 0.79 | 0.106 |
+| dropped | 5 | 3 | 3.34e+04 | 3.29 | 0.788 |
+| dropped | 30 | 3 | 3.34e+04 | 0.788 | 0.789 |
+| dropped | 120 | 3 | 3.34e+04 | 0.792 | 0.791 |
+| lmcache_cpu | 5 | 4 | 4.17e+04 | 0.905 | 2.17 |
+| lmcache_cpu | 30 | 4 | 4.17e+04 | 0.822 | 0.146 |
+| lmcache_cpu | 120 | 4 | 4.17e+04 | 0.824 | 0.344 |
+| native_offload | 5 | 3 | 3.34e+04 | 0.837 | 1.86 |
+| native_offload | 30 | 3 | 3.34e+04 | 0.787 | 0.106 |
+| native_offload | 120 | 3 | 3.34e+04 | 0.799 | 0.104 |
 
 ### Time to first token after a tool pause, by where the KV waited (`e07_tool_pause_qwen3_8b`)
 
@@ -344,13 +349,14 @@ GPU: 1x NVIDIA H200  ·  data: `b/s03_kv_survives_sleep.json`
 
 - model: thinkingmachines/Inkling-2-Mini
 - context_tokens: 16000
-- note: No LMCache row: LMCache 0.5.8 rejects Inkling's KV layout: 'group 0: sub-chunk sliding window size 4 must be a multiple of tokens_per_block 16'. Inkling's 4-token sliding-window group cannot be split into LMCache's 16-token blocks, so LMCache cannot cache Inkling at any size; vLLM then times out waiting for the registration (300 s).
+- note: LMCache runs with vLLM blocks of 4 tokens (needed for Inkling's 4-token sliding-window group). After a level-1 sleep and wake it did not serve the prompt back: time to first token is the same with and without it.
 
 ![s03_kv_survives_sleep](charts/s03_kv_survives_sleep.png)
 
 | setup | ttft_before_sleep_s | ttft_after_wake_s |
 |---|---|---|
-| no_lmcache | 0.656 | 0.637 |
+| no_lmcache | 0.66 | 0.652 |
+| lmcache | 0.704 | 0.668 |
 
 ### Same prompt before and after a sleep/wake cycle (`s03_kv_survives_sleep_qwen3_8b`)
 
