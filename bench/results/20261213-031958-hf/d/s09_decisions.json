@@ -1,0 +1,5010 @@
+{
+  "experiment": "s09_decisions",
+  "title": "Every GPU manager decision during the lane",
+  "lane": "d",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:50:47Z",
+  "rows": [
+    {
+      "at": "2026-12-12T22:40:06.130Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-ad8d76c5-cf48-4aa6-bb6a-bf7fd193a6fe",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:06.631Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-b30787b6-0581-4e3c-a0de-8dac6ac509aa",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:07.132Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-8346721f-379d-46d6-b974-adc88ba67d14",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:07.632Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-a7767c50-cec5-44c1-9184-3acdb7b16551",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:08.134Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-5dc17f07-d9c7-44cf-b3fd-e226f8d522f5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:08.134Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-7462a42c-496f-4fce-bb44-5e50cf2d040c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:08.634Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-b2668dbc-07fa-4a66-9857-871fa7f693bd",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:08.635Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-53dbdd1f-b7eb-4f58-8388-526168381e0a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:09.134Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-214fc017-7a59-4777-8c5f-3bf1f19f1bd0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:09.636Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-0643d07a-bd61-4b44-a323-f4db7dc7e733",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:09.636Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-2f0c6981-def3-41db-b902-d93486aef0e8",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:10.136Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-07377a71-6499-47a9-8e33-7b91e12108ad",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:10.638Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-68a1250c-9974-4035-9794-5b5c3ae139b5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:10.638Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-5f5c32da-e2a4-4f5f-871d-51c210e9d3d3",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:11.138Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-851e24b5-1f20-4d1d-ae8b-52426047537a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:11.138Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-ae61be52-d05d-45a6-9ed4-cfa3f38caf26",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:11.639Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-3c09a691-3938-463d-996b-eb721087353f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:11.639Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-d05b012a-3335-4692-bb9e-19dd5d8d7a27",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:12.138Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-cce31af8-77a6-4415-8a10-d1b35b1fd30f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:12.639Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-e816efb4-ebce-43b0-a138-28be8d042063",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:13.640Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-a24a529e-c325-4568-9ab8-32ded0dffcaa",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:14.142Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-20f38655-cfe7-4dd3-af30-ec8be51939fa",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:14.643Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-c09f8392-19c2-4efd-829e-a1181aed2c48",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:15.144Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-97484022-5f43-44ee-9e0e-6ce675c9d5f8",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:15.645Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-72538151-c434-42bf-bb2a-57803146579e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:16.146Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-4bf09d17-92ec-474b-8d0d-12966c67cbba",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:16.648Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-ab09c242-3e61-4a33-9521-85bec47f8ae4",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:16.648Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-aa1058fc-6de7-4520-8f97-c3c3fa425200",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:17.148Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-b5cef3af-bc97-42d9-a9ed-f3222846eeba",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:17.649Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-f74bd016-1ce7-4983-889f-a6f240e5aac9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:18.151Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-ca7603aa-8ef7-46a0-8fc1-e9169d9093ff",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:18.651Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-70e08bdc-7b3e-475c-8004-54abb46509d5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:19.153Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-067a8467-b6ed-4de9-b63b-54dacf23b463",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:19.153Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-921a9927-1a61-43cb-b3c6-edf5337172af",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:20.155Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-0be4305a-21dc-4595-8da3-cee67ff8df4d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:20.656Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-30469019-0106-488d-8d83-e1e3d1caa6ea",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:21.157Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-74cfd77f-0676-4561-a23e-79546529ff0c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:21.658Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-efa61067-b11e-44a7-87ce-d918f25e74c1",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:22.159Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-7a0e3a63-825d-477b-9b3c-34f3dbd6fbbc",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:22.660Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-bc7f8c1e-3e3c-44e9-a705-11a474389d83",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:23.162Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-307c4d7e-b492-4a65-801e-fec42ced930f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:23.663Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-01230d89-2890-463d-b6e3-744d133cb226",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:24.164Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-7a63cdb8-e43f-425c-985d-00944349c903",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:24.665Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-25472021-35d6-4052-adb2-09f4a32360bb",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:25.166Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-29001156-59e9-40e0-8781-8625a67b5749",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:26.168Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-db59307e-2633-4e3f-99e3-8e23a9d6c996",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:26.668Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-0f025caa-3d27-4bc7-be09-38b393413504",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:27.170Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-c9bb633d-0573-4bb6-9716-e88497304d7c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:27.170Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-e9758ae8-42e8-498b-980c-b2c61d72005c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:27.669Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-3d7b7e1f-1be0-4704-b540-cf4f0750b79e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:28.171Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-79e725a9-2d22-4e2f-9c64-40a35187c59a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:28.171Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-7da5fe4b-2f38-4471-82e8-32ffbb100e23",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:28.671Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-6a8e1c66-f0f6-4733-9735-caffdc1d0790",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:28.672Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-5eb9381a-a7f0-4e2c-9d16-b7591fad80f9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:29.172Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-4f76af80-2849-4c17-82db-1b0ce883e9e9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:29.172Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-08e97d52-a241-4e3d-b91c-a128bc51a904",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:29.671Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-31fe0634-6b1f-48be-8a8a-e37d8a754891",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:30.172Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-2bee7c1b-5f63-479e-865a-faf643316a9d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:30.673Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-9924aa94-95cb-47d2-9c3e-6c305e0b3475",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:31.175Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-5c2372bf-34bf-403c-b42f-ffbe7b3d4836",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:31.175Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-defb6fc1-c0be-4065-a226-7bbae95719ae",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:31.676Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-b7728e78-0151-4b13-b13e-f004ee39f544",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:31.676Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-2845d03d-a468-4e4f-a9f3-ceb8bc6d9603",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:32.176Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-b91f4693-c68d-4603-89de-11017d8faa3f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 1,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:32.677Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-be7c260f-a28b-42d5-a50c-27e09f77b685",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:33.177Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-5faaf275-e842-40c3-af63-085ec3788219",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:33.679Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-7fadfbbe-b34f-469b-92e7-4f49e9b10e3c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:34.180Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-5067281c-e01a-4be2-bf50-a8cbc3c1c500",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:34.681Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-5fe5b04c-5a81-4fcb-ae8f-a6114e696067",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:35.181Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-f50007d7-43ab-41d4-9e43-b757535028a2",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:36.183Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-3cd3df5b-3fc9-4d65-a7cb-66cff50a08a9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:37.185Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-28d4f9fd-ef32-4023-8737-a7abaa668db5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:37.686Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-f51b43ac-2a45-4009-bc38-876c89759914",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:38.186Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-414b3c43-6e08-4481-9434-3b1e57df0d1d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:38.688Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-18a84407-42fd-4c57-bd5d-c402ba9854f4",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:39.189Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-61bbe42b-1775-4817-9407-a1304212fef0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:40.191Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-fa5494aa-4aec-449f-a598-5fa8e4e3df85",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:40.693Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-a2e3c16e-f155-4ccc-bd24-0306cd499474",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:40.712Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-ed59dff1-e996-4822-a8ad-a960feb5a21d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:41.193Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-9e72c16a-395d-49c6-8e34-2a49909080fc",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:41.694Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-7c5a2929-594b-4ffc-a491-6bc9eb7965df",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:41.694Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-3e97bd71-945a-4278-b610-5710d0116764",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:42.194Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-f18e0089-f36a-4ab5-b425-63635c188b61",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:42.695Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-32745793-ab96-4764-8a39-0cf1067e3024",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:43.697Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-254848a4-c4e0-4836-b48c-7c046b6ed878",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:44.699Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-e05c87fc-04ba-41d3-8f3b-512bfe748df8",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:45.199Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-02703d51-edd5-4240-9739-4ebe1985ace8",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:45.701Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-368f176b-8bb0-40c2-a506-3687bb4e0c2a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:46.202Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-26ff1204-c9b3-4cb1-8e67-416fd7ce489b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:46.703Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-d0493b7a-a44d-4b95-9d8e-94475ba444ed",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:47.204Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-eb8ef7ac-3fc7-4b51-bf7a-47936bbc345c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:47.705Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-ecde72e0-cda7-4cf9-9267-50b316b842f6",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:48.205Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-a70a2ddb-a664-4dd7-b3ed-5b61007600b0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:48.706Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-fb7889c0-ba11-4e8f-8014-d8b324a595cd",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:49.207Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-695e1576-cf49-4509-941a-fd6892f05e96",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:49.708Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-9c33dd63-fe59-4d8c-bc4a-e4bb4e581ab4",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:50.209Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-d8e8e2c7-a95c-4d81-976f-24dc1195cc38",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:50.710Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-9dbcd381-30f8-4da4-a5df-1f2d142101e6",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:51.211Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-d9594060-c776-4526-bd5f-c4104a8a214f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:52.213Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-7ea4c4d8-d28b-4bba-bbfa-495ea3c54de8",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:52.213Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-37730d02-6a43-4ead-a550-706ef143a860",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:53.213Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-7ae093c1-1c41-4313-bdde-b234c6f699d5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:54.716Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-70b8fe91-236e-42c5-b40d-5a20f818a79e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:55.717Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-f2075fb7-0223-453e-bfc0-216581d2496c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:56.217Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-669891da-b90c-4a88-a7c9-a69cfcb327a6",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:56.718Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-541cb265-7293-48b2-b155-06bf4583b21d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:57.219Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-bdb764c6-3593-49bf-8bee-b8e2f3968af1",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:58.221Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-06028c29-8f3d-4602-b6ed-6957a84fb881",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:58.723Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-1fe39d9a-1ddb-4430-8ff1-87a712747c5c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:58.723Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-757eb72b-27ca-483d-91cc-dcc8c0d70d8e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:59.223Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-0c4aff01-162e-46d9-bbd5-d53dbfef1edd",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:59.725Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-79c281ec-28f7-45ce-891c-8b701e4828ce",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:40:59.725Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-eb92337c-a78a-427a-aa6e-917d4791ba88",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:00.225Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-71482c85-0ecd-4c64-8217-00d36ed70856",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:00.226Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-7e749139-d529-466e-830d-93feb70e923a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:00.725Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-803201b8-3e48-438b-9362-a1f021c68b6f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:01.226Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-16d7da3a-67cd-40ad-9df8-342b62828492",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:02.228Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-db023685-73c7-47d9-ab5c-a8a2b57d2066",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:02.729Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-54391855-51af-4296-8c89-da7c72c72aa4",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:03.229Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-17070b4e-0714-4c9a-a435-0e4b53fba479",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:03.731Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-6fccb908-e860-492e-ac2f-64cfa37f8e0b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:03.731Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-ea57c8b8-2249-4bdd-9f16-a14243be4849",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:04.231Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-0efba938-c58a-46ff-8b24-62ef43d478e0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:04.232Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-2faa05d5-5285-476c-a3a5-2fa04b85d38d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:05.232Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-647b39e3-1d93-4040-ab53-f60d309ac5f8",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:06.234Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-dffd5d04-bcfb-4bc2-b20c-96b556871d22",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:06.735Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-11331553-f1fc-4c7b-9800-959b2e5137ae",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:07.237Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-e3e989d0-9004-41a6-be7f-f5d82ea96301",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:07.738Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-5722a5b4-7e7e-43db-a8af-aee7a0d4bf7f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:08.240Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-592bef18-db25-42c5-bfd5-bc9f3ef6cb19",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:08.240Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-61827ed0-db42-4807-99f3-9f607c910900",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:08.740Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-7bb98c33-9714-4675-b410-ea4f69e6cad2",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:09.241Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-b347ebdb-bbcb-4aa0-9207-ed7a02dcc584",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:09.741Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-c468a19c-d0d4-4a5a-a8bb-84e33e666eff",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:10.742Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-957c1080-0ee5-4a1d-9d98-6e88aa409f54",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:11.245Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-78e27d2b-5fce-4e93-be6d-209143ff1d82",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:11.245Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-89af4188-0941-4368-86d0-0542e0c03c57",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:11.745Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-d98a666a-d764-4051-b5b3-46fa7a50be7e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:11.746Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-17e9d59f-4e62-410f-bac3-1b9b23ffc86f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:12.245Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-929b8ee5-e360-4f85-9cb9-cb035f6ee080",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:12.746Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-3e4d60b7-d6a5-405a-bc7f-31bd485e6c38",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:13.748Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-944ad21b-bcc1-471b-abd8-0c1aecf6b8ca",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:15.250Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-a55da4c4-2a2d-4aa5-ad3e-0f400ec29b8b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:15.751Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-dbbc482e-1962-4963-85cf-dcebda8de9d6",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:16.252Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-086d1bc3-89f4-43b8-949e-b4e73dd92781",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:16.753Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-d060562e-2dbc-4727-b5e2-f67f52540ef3",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:17.255Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-de8eab91-8a1b-477e-b741-c216ff6ffc29",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:17.755Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-5f361348-4fa6-4072-b446-157d2e0ea73a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:18.255Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-e6eff8cb-1a67-4319-823c-808df209c22c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:18.756Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-f026cfb4-52da-4d45-8ece-0af265b29587",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:20.258Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-c4d1590e-1460-40c2-9b43-f577ff2640d5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:20.259Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-16b57824-ca45-488d-bf5d-5d985db08b11",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:20.758Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-7e02f5e2-33d8-46e2-a680-0bf797fe3d40",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:21.259Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-32469d78-3557-40e1-b394-e92ebb2fba6d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:22.261Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-210cdefe-7b83-4174-90ec-da63c7cd45d5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:22.762Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-0217a034-2197-4d4a-baa8-653f9e3fc094",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:23.263Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-e113c311-e21e-4ced-a558-da518d1392a5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:24.265Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-84e3240e-dfe7-409a-af71-cbf3293811d8",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:24.766Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-62e47938-b2a9-46c2-a5a5-3428f7fb09fe",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:25.267Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-f60f7766-5e84-445f-a426-55862ae39ae3",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:26.770Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-a0c5dd4c-c38d-4f01-a7ad-c4d6e1645f73",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:26.787Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-eb568767-5d83-498b-939c-bf6174f1a9a2",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:27.269Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-5f72f626-6dd0-4429-9053-2ca00a914ed6",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:28.772Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-7b125657-8bc4-419f-83ea-f99bd49bc35b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:29.272Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-95df09ed-2430-4672-a673-d4594498932c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:30.274Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-99c79c71-9201-475a-8f58-0e725ca9178f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:30.775Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-fb3b0065-1840-451c-96af-97270bdd3e86",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:30.775Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-5a59c51a-c8cb-4bb4-af71-872f5a9f8194",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:32.778Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-b3b7a83d-c1cd-404c-9bf3-3cbaabe54b67",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:33.780Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-3dd8f7fc-7b2f-47c5-997e-dbd76463a7f9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:33.780Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-eee525c0-dfdc-43f5-80b1-fcb2212fee3a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:34.280Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-eff03117-a73e-4ab5-bab9-25c5d00ff057",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:34.781Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-6c12c2f7-74de-423f-bd9b-07cb9c8b1f94",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:35.782Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-f1307922-1b5e-4e64-8c7b-d5f9b949645a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:36.785Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-64e6af46-7111-46a7-a98c-c0e51639f952",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:37.285Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-029e5138-0dcb-4859-9747-d8af975b4b8b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:37.786Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-1c415135-b10b-4c4b-ae33-5c704a9885fc",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:38.287Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-ae73b360-3fdf-430e-a151-b3786195d4fa",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:38.788Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-fa617e28-2df4-4bd4-a4e2-5faa7bbb18ee",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:38.788Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-5ced2d9e-1903-46da-b0a7-a9e45ba4b3e1",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:40.790Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-7219aa23-1edf-44e4-83ae-79071421f2dc",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:41.292Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-054eb546-1fdf-4924-8d57-6ecd85a560a2",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:41.793Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-e5459c8b-e1be-4888-903d-ae3944b62da5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:43.294Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-489ea764-3439-43ed-aebe-38039d60e875",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:44.797Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-3c1f829c-09fa-4ccb-8044-eca1ee6f7569",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:45.798Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-1bbf304c-d213-4601-be26-0bd0ac8c1d40",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:46.299Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-fd97800b-4900-464a-bbdf-68c2506b3e68",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:46.801Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-114c22af-2b3c-414f-9212-0c47cd5a6828",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:48.803Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-3162e7e1-158a-467a-93c9-5ea0f1a22bf3",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:48.804Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-8d3e5662-c239-43bd-a2ef-ced145cdbca1",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:51.307Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-8fa715ea-5ce5-4140-aa1b-edc85cc6722a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:51.808Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-3b44a6da-7d89-4e71-b652-ef69ab706c62",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:53.310Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-613fa5df-8c15-4b40-b2c8-f887b2125ba1",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:53.811Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-7b78f36a-d195-4654-a9b3-16fdc6abac4e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:54.814Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-5c2ce509-d29e-4aa9-a926-74daf22a35b1",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:55.815Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-2d51a3bc-03c5-4e2b-b9c3-09abf39129a9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:56.817Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-1a38202c-eff7-4ca4-afa4-b2d6ea593f52",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:58.319Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-9c50d403-be75-4abb-bf93-37e63b6eff4b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:59.321Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-47c4ce20-4b00-4beb-be5e-a2386ffe6dcc",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:59.321Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-35b17b82-5c0a-4c57-b7c2-ce3a601660a3",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:41:59.820Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-8e08eab8-a0da-4f37-92af-0099edce7b37",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:00.822Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-375008e5-c8c1-4cfa-bb42-c5ebde2c299f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:01.324Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-f394a271-9713-4e92-aacd-0b5faa58d689",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:02.325Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-d70be24a-c81e-41df-b2ea-ee690fef4a28",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:03.827Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-63df5354-cf29-4de4-8f0f-377cc4d5dec3",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:07.332Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-8b62d8e3-d456-4a9c-ae45-264cd09c5ca8",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:09.335Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-63125aad-293b-4668-a3df-efc2bbc26e3d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:09.836Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-72c4d528-6c7f-4745-bd0b-d5e8bd3af71d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:10.837Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-c81e725e-7420-4221-b863-39f6a0149f69",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:11.337Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-3bddb76e-c08d-4dda-908d-3e1db4b6753a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:11.838Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-693c7ca1-4456-49e9-9f1e-71ea5322479e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:12.339Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-ed50e294-8614-4fa0-8532-642f31f7270f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:14.342Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-ad63da80-27c9-43e2-9544-f0c9a7228e57",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:14.843Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-7a9ad3e8-e083-48ea-88a5-f2e3f962b036",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:15.844Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-2dd2359a-ace5-4033-9f6e-06b2abe7dd76",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:15.845Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-119be49d-4cce-48ee-9e9d-a896ca17a7c0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:19.368Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-b9774bfa-e8a5-4507-8c7e-8f1d88545e32",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:19.850Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-caf6107a-a41c-41ac-908b-a4863b2f73fa",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:22.853Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-a05fc600-a113-4210-bc7d-afb42601a716",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:23.354Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-e1622594-5aef-45fe-9d36-4423e2598499",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:24.857Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-e70e36d7-3c1c-43cd-91ea-1af9c219cf65",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:25.858Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-4a4b1140-fde6-4974-acc9-4b0ac922c56d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:27.360Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-5698a7c3-89e3-4f87-a2a5-3463ea2cbc3b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:28.361Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-78adbca2-63af-42e7-be04-a3d587ce3ae4",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:31.866Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-475f6c1a-713e-4f0d-bbb4-80cfecb44895",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:36.873Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-e01a3135-b128-4ff2-935e-98642b30779c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:38.374Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-a22966f3-d5e2-4f36-b15a-f10a9a5ea1de",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:40.878Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-5a4d2b0a-f1e1-42b2-82a6-2319b69575b6",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:41.879Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-84a6a844-eb00-426a-bdd2-d9b774f3e819",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:42.881Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-4df5d93e-71c5-49c3-ad7f-b8bb90c4d03a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:44.384Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-54631dc3-95ad-44ef-ae14-27faa6c2f0b6",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:45.385Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-2feef30b-e720-4030-a54a-155f466db27d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:45.886Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-136cb57b-8bda-4de4-8172-20af0cfcaa07",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:48.889Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-d1fd5611-7268-4534-9ef6-f841953cad08",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:52.896Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-1e095cee-4563-4d83-b246-878263546f62",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:54.398Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-0c516697-4ac2-4cc3-9b0a-eee79c05631b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:55.400Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-893a5ed0-9507-4f37-acf6-78c32daaae86",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:56.402Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-0db43b31-4000-481b-8ee4-e53b567fedb7",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:42:56.903Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-89f53948-1054-4ea9-b006-71c8f7e3f60d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:05.414Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-11e60e43-1f37-4766-bbd3-9b6a30094218",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:05.915Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-4741f4c2-2b82-45e1-bd43-030948389faf",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:06.409Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-b76a7a7e-e390-44ed-afc8-d6b1184c874f",
+      "woke": true,
+      "slept": [],
+      "waitedMs": 493,
+      "reason": "woke requested role"
+    },
+    {
+      "at": "2026-12-12T22:43:11.422Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-8a867169-1960-43e1-86ad-12568408a7e2",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 1,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:12.924Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-ea1b2270-fa49-4802-8255-b96915ff1444",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:15.427Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-a6df29ad-f993-40de-addd-6fcc621071f9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:17.931Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-114f5832-ed06-40dd-8bbf-b93ba83df2d0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:18.431Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-6d7d2185-2e88-4f47-bef1-d907073d954d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:20.435Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-e2db93d0-2ae4-45cc-a28e-3bc5654a3416",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:23.940Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-9712af6c-e998-4cdf-803e-1877406c3be9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:30.949Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-7146325a-4f61-4682-b029-7c8114861233",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:34.954Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-5eb351af-8b1b-47d7-9835-3fe52570bc9d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:35.455Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-da49e7c7-ef7e-4a5c-88c0-a88e38ebd323",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:35.957Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-591b3ee0-4c5a-4323-88e7-d965a0d90ebf",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:40.463Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-8e2956e0-4af0-4b27-9dc8-9e98e161e2eb",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:43.467Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-03d265c9-57b2-46f8-bef3-e6af46816d9b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:44.968Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-44a5a093-3f94-435a-bb43-0083fd7888aa",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:46.971Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-e608d477-04b9-4302-a667-e2ad03b21aec",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:47.961Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-d1a08467-9944-48b3-a78f-de5b4b3c8c5d",
+      "woke": true,
+      "slept": [],
+      "waitedMs": 488,
+      "reason": "woke requested role"
+    },
+    {
+      "at": "2026-12-12T22:43:49.976Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-88cafa72-99a7-4919-8937-87cb636d3e61",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:50.977Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-7cd125a0-b3f1-4a8f-83cd-7ab65c872d74",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:51.478Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-1fc3f0e8-1337-4bc3-955e-b34cea009b5c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:55.483Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-3a273a24-02bc-428f-ab82-a5cf0771059c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:56.484Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-b9fa8a9d-117e-4c10-81cc-e0a5ef4ea5d7",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:43:57.486Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-07eb000c-33d4-4433-8f9e-cfbd2c1a14cf",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:03.495Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-a228eba4-3306-466a-8344-d8e9f449d861",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:04.995Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-6e26f88f-ac12-4110-8e0f-794a67b95cb4",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:06.498Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-6ce5a31f-62b7-4d8c-84ac-af849e8c266b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:07.499Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-fcd14873-7eb6-457a-a0a0-b34642796f05",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:08.000Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-86ecc9f9-ab61-485b-9ab4-526ca6e0f365",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:10.504Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-581fb3a5-6860-4bbe-baab-b371be8b877a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:13.008Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-fe77159e-df4c-4a32-afe1-33d0d5936137",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:17.514Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-455c70e5-4c48-4949-802f-4317062e80c1",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:19.016Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-b0b93f3d-49d9-4cf8-a9ca-e4a54f6ed1b0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:20.519Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-25a40655-842d-4f18-8123-03851e96c735",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:25.525Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-27e4df08-35f1-4801-8a12-9fc854df2638",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:27.027Z",
+      "requested": "small",
+      "served": "small",
+      "session": "request-896e584e-6646-4b55-83e7-70befc5122b6",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:44:30.520Z",
+      "requested": "coder",
+      "served": "coder",
+      "session": "request-25020491-401e-48f7-a57b-7937fb954eb7",
+      "woke": true,
+      "slept": [],
+      "waitedMs": 489,
+      "reason": "woke requested role"
+    },
+    {
+      "at": "2026-12-12T22:48:18.107Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-94dfd342-c702-4f4d-bcfc-3bc14650863a",
+      "woke": true,
+      "slept": [],
+      "waitedMs": 305,
+      "reason": "woke requested role"
+    },
+    {
+      "at": "2026-12-12T22:48:18.302Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-5783bc2c-dff2-4553-b86f-2fddf744ce41",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:18.803Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-3b3809f5-bcc2-4c34-8242-194147aff810",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:19.304Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a8e961d5-9c96-4d7d-8d35-e7180386fb22",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:20.806Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-cda5d01e-dad3-4743-b18a-fa08a12bd814",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:21.308Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-fd5abf02-66ae-4bdd-a22a-4c3783ef4634",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:22.309Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-4498358f-fa6f-4fbb-9e90-f7b96c129259",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:23.310Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-1edced12-21a9-4bea-b8a9-eb180f4149ff",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:23.812Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-fa5812f4-4b0d-420b-8a5d-ad33eab5c1d9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:24.312Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-c7e0d57c-a887-4f04-80ef-b3ee271e53bd",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:24.813Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-8d1ca08c-4399-4f78-b65f-1c64bd01fa4d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:25.316Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-d48c560a-79fa-4783-ace3-11b236853a52",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:25.817Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-2a010004-11a5-421d-9b8e-ad2b2a78eb03",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:26.319Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-f6b91570-90ef-42fb-b1ec-f569b288a21a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:26.820Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-8b7455d3-c356-44c8-8499-70de143b9345",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:27.821Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-53f853c2-696a-43e0-a120-d2891c8293c6",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:28.323Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-98c98a0f-c151-4733-99c9-7f4324a0ab67",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:28.823Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-1baa18aa-00a3-4f76-ab51-ba9220fa510b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:30.327Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-57e9be3e-1d4c-4ff2-896a-76b7db39c237",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:30.827Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-4501bf05-3ad2-4700-a74a-4929273c62a0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:31.330Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-10ad4e37-86e8-4653-a545-f978a8fbd033",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:32.331Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-70b00620-f720-4ba7-a55f-5b63b50a086d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:32.831Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-22e0bedf-50c2-40e8-8080-c13231002180",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:33.833Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-dac891ca-aba2-46eb-8e37-9aa3d2e7af7c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:34.834Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-c4df556f-654e-4642-80e4-2199a88e85d2",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:36.837Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-f96d2d71-b03e-449f-b35d-785ebdd87568",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:37.338Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-14b61783-ab35-486f-8ba7-42581a4b25c0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:37.839Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-930502de-6f6f-4c1b-915b-766168b2c68b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:38.339Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-cfa9923b-7d1e-4005-ac9c-9e7e76cd5503",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:39.362Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-d0d6abbf-013d-4029-8c64-dbed1e7c24d4",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:39.843Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-05f6a920-c573-4c62-bc5d-829235061c5e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:40.345Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a1a0ad22-7243-4aca-839c-ec4f97e65062",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:40.847Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-c98468da-d54a-4cab-99ff-5fa90216ec91",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:41.349Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-8142c83d-e63c-43ab-80c4-f481ef4f3292",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:41.850Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-41eec5b2-d1a7-494b-95a2-d09cdf49a860",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:42.852Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-b32aae9d-7090-4924-bb78-4d6019689187",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:43.354Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-3bfda394-56e1-4733-a077-9f80595d4e03",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:43.855Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-119efb85-7dfd-4f71-8e8a-5b66baf39d3d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:44.357Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-aa2ab1a5-05c6-46c8-a876-1fc4200abbff",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:44.857Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-7d2faa49-222a-443a-851e-8ef6ce73c6c3",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:45.360Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-74836127-5812-4a8c-bd73-be32a1da1e74",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:45.860Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-4c6ea6c6-9292-4a74-8c08-34822aaf995b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:46.362Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-68fabc2e-15be-4028-a71e-3575e8736272",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:47.868Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a8b5be5a-bed5-433d-b3bd-cd9eafce36f8",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:48.369Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-5de59fee-1fad-4836-ba5d-42eedeeddd39",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:48.870Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-885f7b2e-35cb-4402-a4c5-107b833a0767",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:49.371Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-ad8bb898-8fe7-458a-817e-db2a572af679",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:49.873Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-03fb082e-9a5a-48e7-a34a-0e13c9952004",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:50.878Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-b40942e6-c2d7-4fcb-9c9f-cf7e7c0a51f0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:51.377Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-478cf473-8658-4685-8c1a-fb95fdeaa7b6",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:51.878Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-9b99c257-f754-458f-be74-4f285cd2d461",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:52.380Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-0dc5f78c-c6c0-4c44-990f-50fbcd6939bc",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:52.881Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-8cf13a6f-8821-4f21-aa9d-1791295636d5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:53.383Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-4e4b9ace-6959-42b3-a80d-588627b3a9c7",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:53.885Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-bd0610e7-70dd-43b5-92ee-f34364dcc25c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:54.387Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-d454345d-cf3e-4314-85ee-969daf92a337",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:54.889Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-389a43bc-cd3f-4786-ad4b-6db483d335ac",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:55.403Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-801449ae-e23d-49be-9b9a-f64369413b0a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:55.903Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-f6573d13-a54d-4ac3-9847-b6c236e327da",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:56.405Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-6cea66a2-9a63-4a14-8f67-2347264883d7",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:56.907Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-bbcedf2f-0ca0-4ac5-8175-b3a29b9144b0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:57.910Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-daf65b46-bcae-4134-b279-9ea441fb3d6a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:58.412Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-c2abaea0-c9e8-4d36-9ddc-db61e6eb4375",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:58.913Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-220030be-62c0-46a2-835c-4c98351c34ac",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:59.415Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-cbd2a4b2-bff8-4412-9ec0-8c9b6d5ad237",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:48:59.917Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-e8c91a8a-1c5e-44b2-9ecb-52f3718451fc",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:00.419Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-c2fe2f46-5afb-4593-949b-32f3bdac979c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:00.921Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a5b63ce8-bf2d-4972-9f5d-b79132cfb682",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:01.423Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-49057b0f-7c73-40f5-9309-5b86879f6fb9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:01.925Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-6a316d93-abc3-4bfd-92e9-1b1cde0f88c9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:02.427Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-ce6a0eee-afe5-4180-8394-7db8ed4ae20e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:02.929Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-1eae60fb-6236-48d9-9bef-2b8512169284",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:03.431Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-708183a6-9e70-43e1-ae15-9c09fad1262a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:03.933Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-d351d0cc-527e-4be5-bdcd-fce52fb9df67",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:04.434Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-52294b4f-79e2-4e5c-b6a1-f504387a8384",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:04.935Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-84e36905-4753-4ad5-abee-7cab3da1d8ef",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:06.439Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-24cf9213-b06b-4fac-a669-5653d7b1a857",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:06.941Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-bb98e39d-8435-4546-b55b-722d33a98f69",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:07.942Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-66350556-2c38-4d01-b882-fd81f5e43826",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:08.444Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-609cf719-e331-4835-ac9b-fae2db29bf86",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:08.946Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-4d0c60f4-6416-435c-8bbb-46c925e09275",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:09.448Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-09e9943a-e7d2-4ea5-8bcf-c9a530d74a3f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:09.950Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-cb4c9b58-9990-4b09-9798-5e4e92b7d4ba",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:10.451Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-3cb4e958-e8db-4b57-8b60-b869b7d94e7a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:10.953Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a779f020-f217-430b-99c4-0ddf9699fc50",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:11.455Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-886cd4f2-bd86-4206-bd3e-5206c2d78d05",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:12.957Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-35d002f4-77e6-4e7c-a26e-df7bf1f11965",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:13.458Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-340d94bc-ae44-4cd6-a7e8-3853de1f3277",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:14.461Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-73c78aaa-262c-4350-a240-baf54b27517e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:15.461Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-6d7cffed-10d5-40d5-a7e4-29349f45faf7",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:15.963Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-3dc070eb-85c3-41e1-8598-482ae6513c40",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:16.464Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-25c5ae6c-cbd7-442a-b4aa-e15cfbc9b9f9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:16.966Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-0086d1fd-ea75-4f54-b694-f8cb32067c94",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:17.467Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a5b8bb76-239a-4052-b40d-3a51bebbe050",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:17.969Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-13a4dea3-5c2b-4527-b6f2-88824c227dc5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:18.471Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-b5a8feba-c02b-4aa8-af14-f70598e42f56",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:18.972Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-8120148d-9f8c-4447-b2f6-fbfce26435b0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:19.475Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-e52793c9-fdb9-4fac-9fd8-2a3235d713cf",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:19.976Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-5e130142-b2eb-40a3-a034-3aa856e62a74",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:20.478Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-4c3376c1-007d-448f-901f-077a7bb55f67",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:21.981Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-ea587a6c-b762-425f-87b3-0f6611bb47d6",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:22.982Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-6f703bda-72ae-4b75-91c6-823ff9ee0b1a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:23.484Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-9eaca65f-999a-4e23-92b5-8db309651361",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 1,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:23.984Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-4d2a27a9-2213-45c8-873c-113d34516d61",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:24.486Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-1999eed8-4895-4991-b7e3-a3d1f8517b8a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:25.989Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-c35ec85b-8e30-43d2-b29a-64232ddac18b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:26.490Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-b462ec59-6ef8-4607-afa6-3ae933a00c26",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:26.992Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-2d66006b-d5c6-4b4f-8aef-e57384b871cc",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:27.493Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-dc71a896-7821-4cd8-bdaa-bf180c734e07",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:27.995Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a48b4e45-4833-4348-a80c-63d650e1971b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:28.997Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-05034cf2-7e3d-44c0-8f3c-489e640ce24b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:29.500Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-e28900b2-1e54-49f4-98ba-9d5a086b4741",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:30.502Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-b40d849f-d422-43a6-a94c-cb47cb2e2004",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:31.004Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a4b3bf50-1a69-43c3-a490-3470329ee0df",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:31.507Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-84f95760-ae7c-4083-bb3b-b9bf4896a7e4",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:32.008Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-1224fc2e-5a61-4531-aa28-54989d426e80",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:32.509Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-9d286ff0-9f3d-4e34-9c75-6cfdd58db9b5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:33.011Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-7dcaa287-1dc7-4886-ae3e-64842f00142d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:33.513Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-69ca9c7e-ae35-40eb-af4e-81e99357767c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:34.014Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-4935bec7-ab35-45b4-ba1a-523d7aa21ee9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:34.516Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-13dc2993-914d-47a9-92fc-9e3bc065ab34",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:35.017Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-6112b751-12e5-497a-807d-89e32dca0297",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:35.518Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-da40ddbf-1e37-4e98-b542-cf2fb259f3bf",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:36.020Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-7cef89aa-1add-436a-a086-96dd32662f5e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:37.523Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-596421bf-a140-4b8b-80e4-b85d0fb3b12c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:38.526Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-39219099-8d29-401a-b5c1-fdc59b19fd78",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:39.026Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-f82ab71a-3dac-41df-928e-b4e764dc7d60",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:39.528Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-39e60fca-6879-474e-ba2f-8561ae0face1",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:40.030Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-53068a58-650a-41fd-be64-0ecbe41f5f37",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:41.033Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-3e75ab9c-b40b-43c0-8f1e-4bdcc1100714",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:41.534Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-79535023-fa0d-4f7a-a21d-43eaaaaae239",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:42.037Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-cad74470-4152-488a-be40-a5a80d4797e5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:43.039Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-550a146b-8cc9-4f98-a493-329c29bff2f3",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:43.541Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-43a08233-5df7-457f-8c1d-232eaff6018f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:44.544Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-368a0617-3b8c-49de-8730-87be1eb68e46",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:45.044Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-aa0a7440-e9e9-4e7c-b428-13a4600f07bd",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:45.546Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a4c8c509-50ab-4444-9a66-c7bde26857bc",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:46.548Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-7720a4f9-9960-4bef-a870-932a1ac8cb77",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:47.050Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-b706b777-b6bd-4aaa-90c1-649d03f2b8d4",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:47.552Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a776f57e-5edd-4e6c-bf3c-3de64ce0f281",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:49.556Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-31e08a48-87ca-4110-8640-100db1b60a00",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:50.557Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-b9bbe5c7-883d-4a3b-94e0-3a2f687360c5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:51.559Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-b3a5094c-4a20-4a00-95d6-9c3254e5a859",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:52.059Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-7e6bd129-4392-47ef-8dd0-3d34677a50ee",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:53.563Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-2efa66d5-4fa9-4aa3-9312-a3de47b55c93",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:54.065Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-e2cace1b-c8a0-4c6d-976d-a6710dc0c00d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:54.566Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-041a2b61-b222-4057-8bb4-17300922e11c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:55.067Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-2052a2f4-5a20-428b-9df0-d68eb7bba949",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:55.569Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-495fbeb0-0b39-4ad4-b9f8-c50af7f6fe2e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:57.572Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-13a64e72-d236-4314-b1f8-aa997ba09e60",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:58.074Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-89ee9dd2-ba58-4c41-845d-226e7338dea9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:58.575Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a85b793d-2631-479d-8acc-53aeaf404faa",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:49:59.577Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-3d7236c3-5a72-4e30-91b2-62dd576cf26e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:00.079Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-3d07a071-e125-40f5-bf2d-db01680190ba",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:01.081Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-35d24a07-659c-4058-b5f0-9b0915a02249",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:01.582Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-23e9fcf9-a9fb-42b5-8e66-51cca2822457",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:02.084Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-f6df2827-3846-4faa-acd8-3bcd4ebda2e5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:02.586Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-9bdc26b7-ed17-4b51-aaaf-eeb35ce96027",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:03.589Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-09823113-bc5f-40e8-a8ec-f4cd3da1d9e2",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:04.090Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-ffd0083e-59ac-413e-bc1f-720b779670d5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:04.592Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-800157ac-c1dd-461a-93d7-cea94382df4d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:05.093Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-3c1ca313-8a73-4c14-a114-0999fb271c7f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:05.595Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-12221d5a-b37c-42fc-9546-cb7519073285",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:06.097Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-2e927c51-d382-43d1-8cd1-1eb9bce2df8e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:06.599Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-df129082-393c-448f-97d7-22e6a2c5335c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:07.600Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-44872103-1642-4088-ab72-39c62f209953",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:09.103Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-faf28e6a-7096-4d3d-89a2-c5215ccc78cb",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:11.109Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-326d4340-5bc1-4a67-9c7e-2741707ec5d8",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:11.608Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-8aa0df75-b597-4338-9de2-e0f824179a24",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:12.109Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-6346effb-66a1-4edc-ac03-b39391bdbdd2",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:12.611Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-bfbb6946-7f8d-459a-b849-7ba59efdc710",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:13.113Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-e4a14bf8-7bc1-4348-afff-35693cabc02a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:14.115Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-055833ba-8475-410c-8974-1756d179f520",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:14.615Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-3e081681-526b-4839-ac67-c1f5012bad1a",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:15.617Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-0c001c2f-c4e9-4926-b4e6-6fd77268ca5d",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:16.118Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-c8f6523d-fea4-4806-b34d-73e76b1530e7",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:16.620Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-f910acc7-c5e4-4448-8ffc-bbea2e08b1d5",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:17.120Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-6d6a4817-eed7-4e79-b094-a95500669286",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:17.622Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-4d45246b-402d-4243-a61e-da7cb1818379",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:18.123Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-f8f03200-893c-4a50-88e8-cd1bf4a49c0c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:18.625Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-09647ef2-cecd-4f70-8fd3-edceb69f6d30",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:20.126Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-25e7189c-36b4-46e8-9055-75bbda17f47b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:20.629Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-965329ed-aee7-4e92-aace-111415bc8217",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:21.131Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-dbc039ad-92bf-4ed6-a238-2169f4ca2160",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:21.633Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-099bd4d7-1163-4a84-bed1-b5825181edf4",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:22.635Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-fbc256b8-dcdf-4084-a971-0fde84ad5d56",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:23.136Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-82697b07-85a7-448e-95fa-bf3ee39a3f35",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:23.637Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-ad1511ff-438e-40ee-bb00-4d618ac3ef94",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:24.139Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-19db22fe-7beb-4479-9481-52c32dcac572",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:24.639Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-c1bf4aaf-6a88-4221-b599-d507bd10eedc",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:25.142Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-f3706fa8-b70b-446f-ad96-94dfed7c53b8",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:25.644Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-465a9047-a147-4e3a-ac37-58d0150bdbc6",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:26.145Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-7d2f579b-50bb-4314-936e-3fe3e4525a83",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:27.147Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-16800ab8-9828-4c4c-998c-670748d13482",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:27.649Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-3f930773-9fbe-44d3-a1d9-0403bc2eadbf",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:28.652Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-dc44d50b-cee7-4156-aa1a-a36759fcfde7",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:29.152Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-b38f33be-a9c9-4c02-bb53-a7f727d5bb9b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:29.654Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-606a9b99-02c5-4013-9999-e095391e9bf0",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:31.157Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-9ade75b2-a317-4e5e-83fc-4b43632c56ab",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:31.658Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-b4748cbc-0cfd-4ba1-b207-95fa10badb0c",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:33.161Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-b7b369b9-dc5a-4f7a-b238-0b47d93aa013",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:33.663Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-d6a2299f-b904-4b38-9e13-001af7543dec",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:34.165Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-3b547ad3-e9f0-441a-bac5-9387ec0c9f63",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:34.667Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-5ea76b67-d64e-473b-9493-47d46d1fed58",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:35.168Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a35118a7-4b8f-4b7c-8b11-a131fc5d4723",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:35.670Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-912ecf72-6e61-414a-a8f0-d62699bb2969",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:36.673Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-d5cdadca-8f4e-4704-bb69-3fc759edea22",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:37.175Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-d0ea4dce-2c3c-46dc-95c4-b533c8a921ba",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:37.677Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-ba07454f-b866-4431-a003-feb9bf6ddf2e",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:38.179Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-aea498b0-3e3a-4b13-b0af-b1417bc1558b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:38.679Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-21fe70e0-281c-480d-9375-d70aa174f129",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:39.181Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-03d32018-5412-4713-8761-c82d5da1ea7b",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:39.683Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-a1cc2a25-7ebb-4c5a-8fd5-c341f158f4c9",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:41.686Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-71ee2e88-e7a8-4aa9-8e68-5bc4abd365c8",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:42.186Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-05c2d030-e0d1-4107-b244-7c7bc598a005",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:42.688Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-bd7e9244-5a52-4984-8a2c-dc234081df83",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:43.189Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-55542267-4570-4bc5-9f3f-239399c1e096",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:44.191Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-f3a74cd6-adcb-4cdc-8bbc-d495e1490f4f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:45.193Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-5819b201-9b8b-41a5-9cff-70411a3c499f",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:45.694Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-388ff755-512b-4c0e-9471-4717f9465aa2",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:46.196Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-6159f747-3ab9-4218-969a-42bc261ef386",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:46.696Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-ddbf5e23-4e72-46ce-923f-320dc25f39ad",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    },
+    {
+      "at": "2026-12-12T22:50:47.198Z",
+      "requested": "vision",
+      "served": "vision",
+      "session": "request-d15e3a25-aa81-42e4-b461-2e18b9474f57",
+      "woke": false,
+      "slept": [],
+      "waitedMs": 0,
+      "reason": "requested role was hot"
+    }
+  ]
+}
