@@ -1,0 +1,18 @@
+{
+  "experiment": "s03_kv_survives_sleep_qwen3_8b",
+  "title": "Same prompt before and after a sleep/wake cycle",
+  "lane": "b",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-13T13:41:57Z",
+  "model": "Qwen/Qwen3-8B",
+  "context_tokens": 16000,
+  "rows": [
+    {
+      "setup": "no_lmcache",
+      "ttft_before_sleep_s": 1.226313664999907,
+      "ttft_after_wake_s": 1.2151672710024286
+    }
+  ],
+  "note": "Qwen3-8B stands in for Inkling. LMCache rows are missing. With Inkling, LMCache cannot hold its KV layout ('Failed to promote local KV cache specs'). With any model, this vLLM nightly's two LMCache paths import code LMCache has since removed (integration.vllm.vllm_v1_adapter) or moved (CudaIPCWrapper), so LMCache 0.5.8 does not load."
+}
