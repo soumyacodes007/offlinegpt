@@ -23,20 +23,36 @@ from lab.results import LaneResults
 from lab.vllm_proc import VllmServer
 
 LMCACHE = ["--kv-transfer-config", json.dumps({"kv_connector": "LMCacheConnectorV1", "kv_role": "kv_both"})]
-LMCACHE_ENV = {"LMCACHE_LOCAL_CPU": "True", "LMCACHE_MAX_LOCAL_CPU_SIZE": "60", "LMCACHE_CHUNK_SIZE": "256"}
-# vLLM's built-in CPU offload (OffloadingConnector), 32 GiB of host memory.
+LMCACHE_ENV = {"LMCACHE_LOCAL_CPU": "True", "LMCACHE_MAX_LOCAL_CPU_SIZE": "96", "LMCACHE_CHUNK_SIZE": "256"}
+# vLLM's built-in CPU offload (OffloadingConnector), 96 GiB of host memory (as much as LMCache gets): #7 sends more
+# than a GPU of KV through it, and a smaller CPU tier would evict the paused agent too.
 NATIVE_OFFLOAD = ["--kv-transfer-config", json.dumps({"kv_connector": "OffloadingConnector", "kv_role": "kv_both",
-                                                       "kv_connector_extra_config": {"cpu_bytes_to_use": 32 * 1024**3}})]
+                                                       "kv_connector_extra_config": {"cpu_bytes_to_use": 96 * 1024**3}})]
+
+
+STAND_IN_SUFFIX = "_qwen3_8b"
+# #7: the other users' prompts must outgrow the GPU's KV memory, or the paused agent's KV is never evicted
+# (8 prompts of 20K tokens fit in an H200 many times over). Sized from what the server reports.
+MAX_NOISE_PROMPTS = 120
 
 
 def run(lab: Lab, results: LaneResults, traces: dict[str, Path]) -> None:
     model = lab.models.main
     base = ["--max-model-len", str(lab.max_model_len), "--gpu-memory-utilization", "0.9"]
     with GpuSampler(results.raw / "gpu.csv"):
-        _prefix_cache(lab, results, traces, model, base)
-        _tool_pauses(lab, results, model, base)
-        _wake_times(lab, results, model, base)
-        _kv_survives_sleep(lab, results, model, base)
+        if results.wants("main"):
+            _prefix_cache(lab, results, traces, model, base)
+            _wake_times(lab, results, model, base)
+            _kv_survives_sleep(lab, results, model, base)
+        if results.wants("pauses"):
+            _tool_pauses(lab, results, model, base)
+        if results.wants("lmcache"):
+            # LMCache 0.5.8 cannot hold Inkling's KV ("Failed to promote local KV cache specs"), so its rows
+            # run on a standard dense model, saved under their own names next to Inkling's.
+            stand_in = lab.models.quant_bf16
+            stand_base = ["--max-model-len", str(min(lab.max_model_len, 40960)), "--gpu-memory-utilization", "0.9"]
+            _tool_pauses(lab, results, stand_in, stand_base, suffix=STAND_IN_SUFFIX)
+            _kv_survives_sleep(lab, results, stand_in, stand_base, suffix=STAND_IN_SUFFIX)
 
 
 def _prefix_cache(lab: Lab, results: LaneResults, traces: dict[str, Path], model: str, base: list[str]) -> None:
@@ -60,7 +76,7 @@ def _prefix_cache(lab: Lab, results: LaneResults, traces: dict[str, Path], model
                  per_step="raw/e5/*/ per-request records give time to first token per step")
 
 
-def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str]) -> None:
+def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str], suffix: str = "") -> None:
     """One agent pauses for a tool while other traffic fills the GPU's KV memory; how slow is its next turn?"""
     rows = []
     setups = (("dropped", base, {}), ("lmcache_cpu", [*base, *LMCACHE], LMCACHE_ENV), ("native_offload", [*base, *NATIVE_OFFLOAD], {}))
@@ -72,15 +88,18 @@ def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str]) ->
             results.note(f"#7 {setup} could not start: {str(error).splitlines()[0]}")
             continue
         try:
+            kv_tokens = server.kv_capacity()["kv_cache_tokens"] or 0
+            noise = min(MAX_NOISE_PROMPTS, int(kv_tokens // context) + 2) if not lab.dry else 2
             for pause in lab.pauses_seconds:
-                rows.append({"setup": setup, "pause_s": pause, **asyncio.run(_pause_once(server.url, model, context, pause, lab))})
+                rows.append({"setup": setup, "pause_s": pause, "noise_prompts": noise, "gpu_kv_tokens": kv_tokens,
+                             **asyncio.run(_pause_once(server.url, model, context, pause, noise))})
         finally:
             server.stop()
-    results.save("e07_tool_pause", "Time to first token after a tool pause, by where the KV waited", rows, model=model,
+    results.save(f"e07_tool_pause{suffix}", "Time to first token after a tool pause, by where the KV waited", rows, model=model,
                  context_tokens=context)
 
 
-async def _pause_once(url: str, model: str, context: int, pause: int, lab: Lab) -> dict[str, float | None]:
+async def _pause_once(url: str, model: str, context: int, pause: int, noise_prompts: int) -> dict[str, float | None]:
     send = agent_client.to_url(url)
     history = [{"role": "user", "content": agent_client.filler(context, pause)}]
     first = agent_client.Record(session="agent", turn=0, started=0)
@@ -88,8 +107,8 @@ async def _pause_once(url: str, model: str, context: int, pause: int, lab: Lab) 
         answer = await send(client, {"model": model, "messages": history, "max_tokens": 32}, {}, first)
         history += [{"role": "assistant", "content": answer or "ok"}, {"role": "user", "content": "The tool finished. Continue."}]
         # Other users' long prompts push the agent's KV out of GPU memory during the pause.
-        noise = [{"model": model, "max_tokens": 1, "messages": [{"role": "user", "content": agent_client.filler(context, 10_000 + index)}]}
-                 for index in range(8 if not lab.dry else 2)]
+        noise = [{"model": model, "max_tokens": 1, "messages": [{"role": "user", "content": agent_client.filler(context, 10_000 + pause * 1_000 + index)}]}
+                 for index in range(noise_prompts)]
         filler_task = asyncio.create_task(agent_client.run_flat(send, noise, concurrency=4))
         await asyncio.sleep(pause)
         await filler_task
@@ -125,7 +144,7 @@ def _reload_weights(server: VllmServer) -> None:
         print(f"reload_weights answered {response.status_code}; level-2 wake may fail (check the vLLM version)", flush=True)
 
 
-def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[str]) -> None:
+def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[str], suffix: str = "") -> None:
     rows = []
     context = min(16000, lab.max_model_len // 2)
     for setup, args, env in (("no_lmcache", base, {}), ("lmcache", [*base, *LMCACHE], LMCACHE_ENV)):
@@ -144,4 +163,4 @@ def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[st
             rows.append({"setup": setup, "ttft_before_sleep_s": before.ttft, "ttft_after_wake_s": after.ttft})
         finally:
             server.stop()
-    results.save("s03_kv_survives_sleep", "Same prompt before and after a sleep/wake cycle", rows, model=model, context_tokens=context)
+    results.save(f"s03_kv_survives_sleep{suffix}", "Same prompt before and after a sleep/wake cycle", rows, model=model, context_tokens=context)
