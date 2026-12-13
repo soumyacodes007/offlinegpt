@@ -8,8 +8,7 @@ results are copied into a private bucket on your account and fetched with --coll
     HF_TOKEN=hf_... python bench/hf/launch.py --status <run-id>
     HF_TOKEN=hf_... python bench/hf/launch.py --collect <run-id>    # -> lab-results/<run-id>, then charts
 
-The token needs job.write and repo.write. Lane F (prefill/decode over NIXL) and lane H (CPU) are not here:
-F needs two GPUs that can reach each other, and H needs no GPU.
+The token needs job.write and repo.write. Lane H (CPU) is not here: it needs no GPU.
 """
 
 from __future__ import annotations
@@ -30,8 +29,9 @@ from config import LANE_MINUTES  # noqa: E402
 IMAGE = "vllm/vllm-openai:nightly"  # same as config.VLLM_IMAGE; Inkling 2 Mini needs the nightly build
 BUCKET = "offlinegpt-lab"
 # HF Jobs has no H100: H200 stands in for it (more memory, same Hopper generation).
-FLAVORS = {"a": "h200", "b": "h200", "c": "h200", "d": "h200", "e": "l4x4", "g": "l40sx1"}
-DRY_FLAVORS = {"a": "l40sx1", "b": "l40sx1", "c": "l40sx1", "d": "h200", "e": "l4x4", "g": "l40sx1"}
+# Lane F needs two GPUs in one container that can reach each other (NIXL over CUDA IPC): two H200s.
+FLAVORS = {"a": "h200", "b": "h200", "c": "h200", "d": "h200", "e": "l4x4", "f": "h200x2", "g": "l40sx1"}
+DRY_FLAVORS = {"a": "l40sx1", "b": "l40sx1", "c": "l40sx1", "d": "h200", "e": "l4x4", "f": "l40sx4", "g": "l40sx1"}
 
 
 def _git(*args: str) -> str:
