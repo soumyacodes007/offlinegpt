@@ -134,6 +134,10 @@ def heatmap(row_key: str, col_key: str, value: str) -> Callable[[plt.Axes, Rows]
         lookup = {(str(row[row_key]), str(row[col_key])): row.get(value) for row in rows}
         grid = [[lookup.get((r, c)) or 0 for c in col_names] for r in row_names]
         image = ax.imshow(grid, cmap="viridis", aspect="auto")
+        # The colour scale stretches to the data's range, so print each value: small gaps can look large.
+        for i, line in enumerate(grid):
+            for j, cell in enumerate(line):
+                ax.text(j, i, f"{cell:.3g}", ha="center", va="center", color="white", fontsize=9)
         ax.set_xticks(range(len(col_names)), col_names, rotation=30)
         ax.set_yticks(range(len(row_names)), row_names)
         plt.colorbar(image, ax=ax)
