@@ -62,15 +62,19 @@ class Page:
 
 def run(lab: Lab, results: LaneResults) -> None:
     with GpuSampler(results.raw / "gpu.csv"):
-        graded = _ocr_blocks(lab) + _ocr_documents(lab)
         gov_pages, gov_queries, gov_qrels = _hindi_gov(lab)
-        with VllmServer(lab.models.ocr, args=["--max-model-len", "32768", "--gpu-memory-utilization", "0.6", "--limit-mm-per-prompt", '{"image": 1}'],
-                        log_dir=results.raw, name="ocr") as ocr:
-            gov_text = _ocr(lab, results, ocr, graded, gov_pages)
-            _cache_salt(lab, results, ocr)
-            _rag_hindi(lab, results, ocr)
-            _rag_circulars(lab, results, ocr)
-        for engine, texts in gov_text.items():
+        if results.wants("ocr"):
+            graded = _ocr_blocks(lab) + _ocr_documents(lab)
+            with VllmServer(lab.models.ocr, args=["--max-model-len", "32768", "--gpu-memory-utilization", "0.6", "--limit-mm-per-prompt", '{"image": 1}'],
+                            log_dir=results.raw, name="ocr") as ocr:
+                _ocr(lab, results, ocr, graded, gov_pages)
+                _cache_salt(lab, results, ocr)
+                _rag_hindi(lab, results, ocr)
+                _rag_circulars(lab, results, ocr)
+        if not results.wants("search"):
+            return
+        for engine in ("tesseract", "inkling"):
+            texts = json.loads((results.raw / f"hindi-gov-{engine}.json").read_text(encoding="utf-8"))
             _search(lab, results, f"hindi_gov_{engine}", texts, gov_queries, gov_qrels, full=False,
                     data=f"jinaai/hindi-gov-vqa_beir: page scans read by {engine}, Hindi questions")
         corpus, queries, qrels = _scifact(lab)
@@ -194,7 +198,7 @@ def _read_vision(lab: Lab, server: VllmServer, pages: list[Page]) -> tuple[dict[
     return {page.id: answers.get(f"req-{index}", "") for index, page in enumerate(pages)}, time.monotonic() - began
 
 
-def _ocr(lab: Lab, results: LaneResults, server: VllmServer, graded: list[Page], gov_pages: list[Page]) -> dict[str, dict[str, str]]:
+def _ocr(lab: Lab, results: LaneResults, server: VllmServer, graded: list[Page], gov_pages: list[Page]) -> None:
     """Grade both engines on pages with known text, then read the Hindi government pages with both for #23."""
     engines = {"tesseract": lambda pages: _read_tesseract(pages), "inkling": lambda pages: _read_vision(lab, server, pages)}
     rows = []
@@ -217,8 +221,7 @@ def _ocr(lab: Lab, results: LaneResults, server: VllmServer, graded: list[Page],
                  note="Business-document truth is in the generator's reading order; word_recall ignores order.")
     results.save("e39_ingestion_ocr", "OCR pages per minute (the ingestion bottleneck)", speed, model=lab.models.ocr)
     for engine, texts in gov_text.items():
-        (results.raw / f"hindi-gov-{engine}.json").write_text(json.dumps(texts, ensure_ascii=False))
-    return gov_text
+        (results.raw / f"hindi-gov-{engine}.json").write_text(json.dumps(texts, ensure_ascii=False), encoding="utf-8")
 
 
 def _cache_salt(lab: Lab, results: LaneResults, server: VllmServer) -> None:
@@ -252,6 +255,7 @@ PLATFORM_DIR = Path("/lab/platform/apps/control")
 SHARES = (100, 50, 10, 1)
 # Same threshold as the shipped search (MIN_SIMILARITY in search.ts), so "exact" is a fair reference.
 MIN_SIMILARITY = 0.2
+RERANK_TOKENS = 512
 
 
 def _postgres() -> str:
@@ -309,7 +313,8 @@ def _search(lab: Lab, results: LaneResults, name: str, corpus: dict[str, str], q
     found: dict[str, list[list[str]]] = {method: [shipped["methods"][method][qid]["ids"] for qid in query_ids] for method in methods}
     ms = {method: float(np.mean([shipped["methods"][method][qid]["ms"] for qid in query_ids])) for method in methods}
 
-    reranker = CrossEncoder(lab.models.reranker, device="cuda")
+    # The model allows 8,192 tokens; at that length 170 OCR'd pages per question took over 30 minutes. 512 is its usual setting.
+    reranker = CrossEncoder(lab.models.reranker, device="cuda", max_length=RERANK_TOKENS)
     ks = (1, 5, 10, 20, 50, 100)
     depth_rows = [{"depth": depth, "seconds": 0.0, "hits_at_10": 0.0} for depth in (20, 50, 100)]
     found["hybrid_rerank"] = []
@@ -330,7 +335,7 @@ def _search(lab: Lab, results: LaneResults, name: str, corpus: dict[str, str], q
             recall_rows.append({"method": method, "k": k, "recall": recall})
     results.save(f"e23_search_{name}", f"Recall@k of the shipped search ({name}): keyword vs vector vs hybrid (+ lab rerank)", recall_rows, data=data,
                  documents=len(ids), queries=len(query_ids), load_seconds=shipped["loadSeconds"], ms_per_query=ms,
-                 embedding=lab.models.embedding, reranker=lab.models.reranker,
+                 embedding=lab.models.embedding, reranker=lab.models.reranker, rerank_tokens=RERANK_TOKENS,
                  code="platform/apps/control/src/knowledge/search.ts via scripts/knowledge-lab.ts; reranking is not shipped")
     if not full:
         return
