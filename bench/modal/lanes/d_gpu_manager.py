@@ -12,6 +12,8 @@ S2  the coder is mid-session: the manager refuses to sleep it and falls back
 S4  mixed traffic through the stand-in semantic router
 S9  the night batch gives the GPU back when users arrive (from the #13 decision log)
 S11 a team without the coder role never gets it
+#18 which model a coding task is worth: always small vs always the coder vs small first, coder on failure
+#19 the three models on the same graded coding set (Aider polyglot, Python)
 """
 
 from __future__ import annotations
@@ -29,7 +31,7 @@ from pathlib import Path
 import httpx
 
 from config import Lab
-from lab import agent_client, router
+from lab import agent_client, polyglot, router
 from lab.recorders import GpuSampler, MetricsScraper, parse_prometheus
 from lab.results import LaneResults
 from lab.vllm_proc import VllmServer
@@ -40,22 +42,37 @@ MANAGER = f"http://127.0.0.1:{MANAGER_PORT}"
 MANAGER_TOKEN = secrets.token_urlsafe(32)
 AUTH = {"authorization": f"Bearer {MANAGER_TOKEN}"}
 GPU_MANAGER_DIR = Path("/lab/gpu-manager")
+# #18 / #19: room for a whole file after a short think. Left to think freely, Inkling spent every one of
+# 8,192 (and 32,768) tokens reasoning and wrote no code, so each model is asked to keep its reasoning short.
+# Greedy decoding also made Inkling loop until the cap on some exercises; sampled at 1.0 it finished every one.
+CODING_TOKENS = 16384
+CODING_SETTINGS: dict[str, dict[str, object]] = {
+    "small": {"temperature": 0, "chat_template_kwargs": {"enable_thinking": False}},  # Qwen3 switches thinking off this way
+    "coder": {"temperature": 1.0, "reasoning_effort": "low"},  # Inkling
+    "vision": {"temperature": 0},  # an Instruct model: no reasoning phase
+}
 
 
 def run(lab: Lab, results: LaneResults) -> None:
     memory_gb = _gpu_memory_gb()
-    shares = {"small": 0.2, "coder": 0.4, "vision": 0.4} if lab.dry else {"small": 0.12, "coder": 0.55, "vision": 0.55}
+    # The coder is Inkling 2 Mini (about 20 GB of weights plus a large KV cache) even in a dry run: 0.55 of an 80 GB H100.
+    shares = {"small": 0.12, "coder": 0.55, "vision": 0.55}
     models = {"small": lab.models.small, "coder": lab.models.coder, "vision": lab.models.vision}
     ports = {"small": 8001, "coder": 8002, "vision": 8003}
-    max_len = min(lab.max_model_len, 16384)
+    max_len = min(lab.max_model_len, 32768)
     with GpuSampler(results.raw / "gpu.csv"):
         servers = _start_sleepable(models, ports, shares, max_len, results)
         manager = _start_manager(servers, models, shares, memory_gb, lab, results)
         try:
             with MetricsScraper({"manager": MANAGER, **{role: server.url for role, server in servers.items()}}, results.raw / "metrics.jsonl"):
-                _s1_s2(lab, results)
-                _effort(lab, results)
-                _routing(lab, results)
+                if results.wants("manager"):
+                    _s1_s2(lab, results)
+                    _effort(lab, results)
+                    _routing(lab, results)
+                if results.wants("coding"):
+                    _coding(lab, results, models)
+                if not results.wants("manager"):
+                    return
                 day_manager = asyncio.run(_day(lab, mode="manager", targets={role: MANAGER for role in models}, models=None))
                 results.save("e13_day_manager", "Compressed day through the GPU manager", day_manager, minutes=lab.day_minutes)
                 results.save("e14_wake_latency", "Wake latency per role (GPU manager)", _wake_rows())
@@ -66,7 +83,7 @@ def run(lab: Lab, results: LaneResults) -> None:
             for server in servers.values():
                 server.stop()
         # Fixed placement: every model always awake with its own fixed slice of memory.
-        fixed_shares = {"small": 0.12, "coder": 0.42, "vision": 0.42} if not lab.dry else {"small": 0.2, "coder": 0.35, "vision": 0.35}
+        fixed_shares = {"small": 0.08, "coder": 0.5, "vision": 0.35}
         fixed = {}
         try:
             for role in ("small", "coder", "vision"):
@@ -77,8 +94,6 @@ def run(lab: Lab, results: LaneResults) -> None:
         finally:
             for server in fixed.values():
                 server.stop()
-    results.skip("e18_main_vs_coder", "Needs a graded coding set and the real coder model (month-2 lane M2).")
-    results.skip("e19_journeys", "Needs the evals/specs journeys pointed at the lab gateway; not built yet.")
 
 
 def _gpu_memory_gb() -> float:
@@ -172,7 +187,7 @@ def _final_number(text: str) -> str | None:
 
 
 def _effort(lab: Lab, results: LaneResults) -> None:
-    """Same model, thinking on vs off vs chosen per question (Qwen3's enable_thinking switch)."""
+    """Same model, reasoning high vs low vs chosen per question (`reasoning_effort`; Qwen3 reads `enable_thinking`)."""
     questions = _gsm8k(lab.effort_questions)
     rows = []
     for policy in ("always_high", "always_low", "routed"):
@@ -182,7 +197,8 @@ def _effort(lab: Lab, results: LaneResults) -> None:
         for question, answer in questions:
             high = policy == "always_high" or (policy == "routed" and router.route(question).effort == "high")
             reply = _ask("coder", question + "\nGive the final answer as a number on the last line.", session="effort",
-                         max_tokens=2048 if high else 512, extra={"chat_template_kwargs": {"enable_thinking": high}})
+                         max_tokens=4096 if high else 1024,
+                         extra={"reasoning_effort": "high" if high else "low", "chat_template_kwargs": {"enable_thinking": high}})
             body = reply["body"]
             if not isinstance(body, dict):
                 continue
@@ -208,6 +224,59 @@ def _routing(lab: Lab, results: LaneResults) -> None:
                          "served": reply["served"], "status": reply["status"], "forbidden": chosen.role not in allowed})
     forbidden = sum(1 for row in rows if row["forbidden"])
     results.save("s04_s11_routing", "Mixed traffic through the stand-in router, per team", rows, forbidden_routes=forbidden)
+
+
+def _coding(lab: Lab, results: LaneResults, models: dict[str, str]) -> None:
+    """#19 every model on the same graded exercises; #18 the routing policies priced from those runs."""
+    chosen = polyglot.exercises(lab.polyglot_exercises)
+    by_role: dict[str, list[dict[str, object]]] = {}
+    capped: dict[str, list[bool]] = {role: [] for role in ("small", "coder", "vision")}
+    for role in ("small", "coder", "vision"):
+        def send(messages: list[dict[str, str]], role: str = role) -> tuple[str, float, int]:
+            began = time.monotonic()
+            response = httpx.post(f"{MANAGER}/v1/chat/completions", timeout=1800, headers={**AUTH, "x-session-id": f"coding-{role}"},
+                                  json={"model": role, "max_tokens": CODING_TOKENS, "messages": messages, **CODING_SETTINGS[role]})
+            response.raise_for_status()
+            body = response.json()
+            choice = body["choices"][0]
+            capped[role].append(choice.get("finish_reason") == "length")
+            return str(choice["message"].get("content") or ""), time.monotonic() - began, int(body.get("usage", {}).get("completion_tokens", 0))
+
+        by_role[role] = polyglot.run_all(send, chosen, concurrency=4 if lab.dry else 8)
+        httpx.post(f"{MANAGER}/release", json={"session": f"coding-{role}"}, headers=AUTH, timeout=10)
+    comparison = []
+    for role, rows in by_role.items():
+        comparison.append({"role": role, "model": models[role], "exercises": len(rows),
+                           "pass_1": sum(bool(row["pass_1"]) for row in rows) / len(rows),
+                           "pass_2": sum(bool(row["pass_2"]) for row in rows) / len(rows),
+                           "gpu_seconds": sum(float(row["seconds"]) for row in rows),
+                           "completion_tokens": sum(int(row["completion_tokens"]) for row in rows),
+                           "replies_cut_at_cap": sum(capped[role]) / max(1, len(capped[role]))})
+    results.save("e19_model_comparison", "Aider polyglot (Python): solved within two tries, by model", comparison,
+                 dataset="Aider-AI/polyglot-benchmark python", max_tokens=CODING_TOKENS, settings=CODING_SETTINGS, per_exercise=by_role)
+    small = {str(row["exercise"]): row for row in by_role["small"]}
+    coder = {str(row["exercise"]): row for row in by_role["coder"]}
+    policies = []
+    for policy in ("always_small", "always_coder", "small_then_coder"):
+        solved, seconds = 0, 0.0
+        for name in small:
+            if policy == "always_small":
+                solved += bool(small[name]["pass_2"])
+                seconds += float(small[name]["seconds"])
+            elif policy == "always_coder":
+                solved += bool(coder[name]["pass_2"])
+                seconds += float(coder[name]["seconds"])
+            else:
+                seconds += float(small[name]["seconds"])
+                if small[name]["pass_2"]:
+                    solved += 1
+                else:
+                    solved += bool(coder[name]["pass_2"])
+                    seconds += float(coder[name]["seconds"])
+        policies.append({"policy": policy, "solved": solved / len(small), "gpu_seconds": seconds,
+                         "gpu_seconds_per_solved": seconds / solved if solved else None})
+    results.save("e18_main_vs_coder", "Cost per solved coding task: small, coder, or small first", policies,
+                 dataset="Aider-AI/polyglot-benchmark python", small=models["small"], coder=models["coder"])
 
 
 def _wake_rows() -> list[dict[str, object]]:

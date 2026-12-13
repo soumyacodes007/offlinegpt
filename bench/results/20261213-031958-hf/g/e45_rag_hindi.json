@@ -1,0 +1,56 @@
+{
+  "experiment": "e45_rag_hindi",
+  "title": "Hindi RAG: shipped search, then Inkling answering only from the results",
+  "lane": "g",
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "saved_at": "2026-12-12T23:30:47Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "data": "ai4bharat/IndicQA (data/indicqa.hi.json): 261 passages, 300 questions",
+  "top_k": 5,
+  "note": "Correct = the expert's answer appears in the reply. Unanswerable = the passage has no answer; the right reply is NOT FOUND.",
+  "rows": [
+    {
+      "measure": "passage with the answer found (top 5)",
+      "value": 0.7892156862745098,
+      "questions": 204,
+      "better": "higher"
+    },
+    {
+      "measure": "answer correct",
+      "value": 0.6666666666666666,
+      "questions": 204,
+      "better": "higher"
+    },
+    {
+      "measure": "answer correct when its passage was found",
+      "value": 0.8260869565217391,
+      "questions": 161,
+      "better": "higher"
+    },
+    {
+      "measure": "cites the passage",
+      "value": 0.9632352941176471,
+      "questions": 136,
+      "better": "higher"
+    },
+    {
+      "measure": "says NOT FOUND when the passage has no answer",
+      "value": 0.6354166666666666,
+      "questions": 96,
+      "better": "higher"
+    },
+    {
+      "measure": "says NOT FOUND although the answer was there",
+      "value": 0.018633540372670808,
+      "questions": 161,
+      "better": "lower"
+    },
+    {
+      "measure": "answer token F1",
+      "value": 0.19538886167658723,
+      "questions": 204,
+      "better": "higher"
+    }
+  ]
+}

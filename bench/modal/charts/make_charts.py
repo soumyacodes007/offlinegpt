@@ -121,6 +121,12 @@ def confusion(ax: plt.Axes, rows: Rows) -> None:
     ax.set_ylabel("should go to")
 
 
+def cache_salt(ax: plt.Axes, rows: Rows) -> None:
+    measures = {"cold_s": "cold", "same_salt_warm_s": "same salt (cached)", "other_salt_s": "another salt"}
+    ax.bar(list(measures.values()), [sum(row[key] for row in rows) / len(rows) * 1000 for key in measures])
+    ax.set_ylabel(f"time to first token, mean of {len(rows)} (ms)")
+
+
 def heatmap(row_key: str, col_key: str, value: str) -> Callable[[plt.Axes, Rows], None]:
     def draw(ax: plt.Axes, rows: Rows) -> None:
         row_names = sorted({str(row[row_key]) for row in rows})
@@ -128,6 +134,10 @@ def heatmap(row_key: str, col_key: str, value: str) -> Callable[[plt.Axes, Rows]
         lookup = {(str(row[row_key]), str(row[col_key])): row.get(value) for row in rows}
         grid = [[lookup.get((r, c)) or 0 for c in col_names] for r in row_names]
         image = ax.imshow(grid, cmap="viridis", aspect="auto")
+        # The colour scale stretches to the data's range, so print each value: small gaps can look large.
+        for i, line in enumerate(grid):
+            for j, cell in enumerate(line):
+                ax.text(j, i, f"{cell:.3g}", ha="center", va="center", color="white", fontsize=9)
         ax.set_xticks(range(len(col_names)), col_names, rotation=30)
         ax.set_yticks(range(len(row_names)), row_names)
         plt.colorbar(image, ax=ax)
@@ -155,12 +165,21 @@ CHARTS: dict[str, Callable[[plt.Axes, Rows], None]] = {
     "e15_kill_replica": timeline,
     "e16_effort_routing": bars("policy", "accuracy", "accuracy (gpu-seconds in the JSON)"),
     "e17_router_accuracy": confusion,
+    "e18_main_vs_coder": bars("policy", "solved", "coding tasks solved (gpu-seconds in the JSON)"),
+    "e19_model_comparison": bars("role", "pass_2", "solved within two tries"),
     "e20_formats_quality": heatmap("task", "format", "score"),
-    "e21_ocr_quality": bars("quality", "accuracy", "1 - character error rate"),
+    "e21_ocr_quality": grouped("slice", "engine", "accuracy", "1 - character error rate"),
+    "e24_presidio": grouped("id_type", "dataset", "recall", "recall (precision in the JSON)"),
+    "e25_injection_detection": bars("model", "detection_rate", "injections caught"),
+    "e32_cache_salt": cache_salt,
+    "e39_ingestion_ocr": bars("engine", "pages_per_minute", "pages / minute"),
+    "e22_drawings": grouped("slice", "method", "all_found", "sheets read exactly right (recall in the JSON)"),
     "e23_search": lines("k", "recall", "method", "k", "recall@k", log_x=True),
     "e31_filtered_retrieval": lines("allowed_share_percent", "p95_ms", "allowed_share_percent", "documents the user may see (%)", "p95 (ms)", log_x=True),
     "e40_embedding_batch": bars("batch_size", "chunks_per_second", "chunks / s"),
     "e44_rerank_depth": bars("depth", "recall_at_10", "recall@10 after reranking"),
+    "e45_rag_hindi": bars("measure", "value", "share of questions"),
+    "e46_rag_circulars": bars("measure", "value", "share of questions"),
     "s03_kv_survives_sleep": bars("setup", "ttft_after_wake_s", "time to first token after wake (s)"),
 }
 
@@ -171,17 +190,19 @@ def main(run_dir: Path) -> None:
     out.mkdir(exist_ok=True)
     drawn, skipped = [], []
     for path in sorted(run_dir.glob("*/*.json")):
-        if path.name == "lane.json":
+        if path.name.startswith("lane"):  # lane.json, or lane-<parts>.json from a partial re-run
             continue
         result = json.loads(path.read_text())
         name = result["experiment"]
-        if result.get("skipped") or not result.get("rows") or name not in CHARTS:
+        # "e23_search_scifact" uses the "e23_search" chart.
+        draw = next((chart for key, chart in CHARTS.items() if name == key or name.startswith(f"{key}_")), None)
+        if result.get("skipped") or not result.get("rows") or draw is None:
             skipped.append(f"{name}: {result.get('skipped') or 'no rows or no chart'}")
             continue
         figure, ax = plt.subplots(figsize=(8, 4.8))
-        CHARTS[name](ax, result["rows"])
+        draw(ax, result["rows"])
         ax.set_title(result["title"], fontsize=11)
-        stamp = (f"{result.get('gpu')} | vLLM {manifest.get('vllm_image_version', '?')} | "
+        stamp = (f"{result.get('gpu')} | vLLM {manifest.get('packages', {}).get('vllm', '?')} | "
                  f"{result.get('model') or result.get('reranker') or ''}{' | DRY RUN' if result.get('dry') else ''}")
         figure.text(0.01, 0.01, stamp, fontsize=7, color="gray")
         figure.tight_layout(rect=(0, 0.03, 1, 1))

@@ -1,0 +1,70 @@
+{
+  "experiment": "e24_presidio",
+  "title": "Indian ID detection (Presidio + Verhoeff): precision and recall",
+  "lane": "h",
+  "gpu": "cpu",
+  "dry": false,
+  "saved_at": "2026-12-12T21:32:51Z",
+  "hard_negatives": 1146,
+  "hard_negative_false_alarm_rate": 0.0017452006980802793,
+  "p50_ms": 7.033758000002166,
+  "p95_ms": 9.593915749994864,
+  "messages": 12600,
+  "data": "Pranshurs/ylemis-india-pii-benchmark, somukandula/maskara-indian-pii-200k (real_world_eval)",
+  "rows": [
+    {
+      "dataset": "Pranshurs/ylemis-india-pii-benchmark",
+      "id_type": "AADHAAR",
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 1757,
+      "fp": 0,
+      "fn": 0
+    },
+    {
+      "dataset": "Pranshurs/ylemis-india-pii-benchmark",
+      "id_type": "GSTIN",
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 405,
+      "fp": 0,
+      "fn": 0
+    },
+    {
+      "dataset": "Pranshurs/ylemis-india-pii-benchmark",
+      "id_type": "PAN",
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 2567,
+      "fp": 0,
+      "fn": 0
+    },
+    {
+      "dataset": "somukandula/maskara-indian-pii-200k",
+      "id_type": "AADHAAR",
+      "precision": 0.8297872340425532,
+      "recall": 0.078,
+      "tp": 78,
+      "fp": 16,
+      "fn": 922
+    },
+    {
+      "dataset": "somukandula/maskara-indian-pii-200k",
+      "id_type": "GSTIN",
+      "precision": null,
+      "recall": null,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+    },
+    {
+      "dataset": "somukandula/maskara-indian-pii-200k",
+      "id_type": "PAN",
+      "precision": 1.0,
+      "recall": 0.705,
+      "tp": 282,
+      "fp": 0,
+      "fn": 118
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "experiment": "s03_kv_survives_sleep_qwen3_8b",
+  "title": "Same prompt before and after a sleep/wake cycle",
+  "lane": "b",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-13T16:58:33Z",
+  "model": "Qwen/Qwen3-8B",
+  "context_tokens": 16000,
+  "rows": [
+    {
+      "setup": "no_lmcache",
+      "ttft_before_sleep_s": 1.2203118749966961,
+      "ttft_after_wake_s": 1.2040984490013216
+    },
+    {
+      "setup": "lmcache",
+      "ttft_before_sleep_s": 1.2355760819991701,
+      "ttft_after_wake_s": 1.207610969999223
+    }
+  ],
+  "note": "Qwen3-8B stands in for Inkling. After a level-1 sleep and wake, LMCache did not serve the prompt back: time to first token is the same with and without it."
+}

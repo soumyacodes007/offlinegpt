@@ -1,0 +1,10 @@
+{
+  "lane": "e",
+  "parts": [
+    "kill"
+  ],
+  "gpu": "4x NVIDIA L4",
+  "dry": false,
+  "minutes": 7.12,
+  "notes": []
+}

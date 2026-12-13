@@ -1,0 +1,28 @@
+{
+  "experiment": "s01_vision_arrives",
+  "title": "Coder idle, vision arrives: the manager swaps them",
+  "lane": "d",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:00:08Z",
+  "rows": [
+    {
+      "step": "coder session works",
+      "requested": "coder",
+      "status": 200,
+      "served": "coder",
+      "woke": true,
+      "manager_wait_ms": 504.0,
+      "seconds": 0.9470483699988108
+    },
+    {
+      "step": "image request after the coder went idle",
+      "requested": "vision",
+      "status": 200,
+      "served": "vision",
+      "woke": true,
+      "manager_wait_ms": 311.0,
+      "seconds": 0.5822400829929393
+    }
+  ]
+}

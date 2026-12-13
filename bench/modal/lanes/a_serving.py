@@ -2,6 +2,7 @@
 
 #1 concurrency sweep, #2 prompt length, #3 context size vs concurrent sessions,
 #4 batched-token budget under mixed load (a long prompt stalling everyone else).
+#0 tool calls through vLLM's tool-call parser, as the deployment serves the model.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from lab.vllm_proc import VllmServer
 
 
 def run(lab: Lab, results: LaneResults) -> None:
+    tool_calls(lab, results)
     model = lab.models.main
     base_args = ["--max-model-len", str(lab.max_model_len), "--gpu-memory-utilization", "0.9"]
     with GpuSampler(results.raw / "gpu.csv"), VllmServer(model, args=base_args, log_dir=results.raw) as server, \
@@ -47,7 +49,7 @@ def run(lab: Lab, results: LaneResults) -> None:
         capacity = server.kv_capacity()
         kv_tokens = capacity["kv_cache_tokens"]
         rows = [{"context_tokens": context, "sessions_that_fit": (kv_tokens or 0) / context}
-                for context in (4096, 8192, 16384, 32768, 65536, 131072)]
+                for context in (4096, 8192, 16384, 32768, 65536, 131072, 262144)]
         results.save("e03_kv_sessions", "Concurrent sessions that fit in KV memory, by context size", rows, model=model, **capacity)
 
     # #4: a long prompt arriving during chat traffic, with a small vs large prefill budget per step.
@@ -63,7 +65,7 @@ def run(lab: Lab, results: LaneResults) -> None:
 
             thread = threading.Thread(target=chat_load)
             thread.start()
-            long_prompts = [{"model": model, "max_tokens": 16, "messages": [{"role": "user", "content": agent_client.filler(lab.max_model_len - 512, seed)}]}
+            long_prompts = [{"model": model, "max_tokens": 16, "messages": [{"role": "user", "content": agent_client.filler(min(lab.max_model_len - 512, 30000), seed)}]}
                             for seed in range(3)]
             long_records = asyncio.run(agent_client.run_flat(agent_client.to_url(server.url), long_prompts, concurrency=1))
             thread.join()
@@ -75,5 +77,53 @@ def run(lab: Lab, results: LaneResults) -> None:
                 "long_prompt_ttft_s": agent_client.percentile([record.ttft for record in long_records], 50),
             })
     results.save("e04_prefill_budget", "Chat smoothness while a long prompt is prefilled", rows, model=model,
-                 note="vLLM 0.11 always chunks prefill; the per-step token budget is the knob that trades long-prompt speed for chat smoothness.")
+                 note="vLLM always chunks prefill; the per-step token budget is the knob that trades long-prompt speed for chat smoothness.")
 
+
+
+# The served flags a deployment uses for tool calls (packaging/platform: MODEL_TOOL_PARSER).
+TOOL_PARSER = {"thinkingmachines/Inkling-2-Mini": "inkling"}
+SEARCH_TOOL = {"type": "function", "function": {
+    "name": "search_knowledge", "description": "Search the organization's knowledge base.",
+    "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}}
+TOOL_PROMPTS = [
+    "What does our travel policy say about daily allowance? Look it up.",
+    "Find the latest circular on leave encashment.",
+    "हमारी नीति में चिकित्सा प्रतिपूर्ति की सीमा क्या है? ज्ञानकोष में खोजें।",
+    "Search the knowledge base for the tender process for transformer oil.",
+    "Look up who approves purchase orders above 10 lakh.",
+]
+
+
+def tool_calls(lab: Lab, results: LaneResults) -> None:
+    """#0 the agent depends on tool calls: does vLLM turn the model's calls into OpenAI `tool_calls`?"""
+    import json
+
+    from lab.vllm_proc import chat
+
+    model = lab.models.main
+    parser = TOOL_PARSER.get(model, "hermes")
+    args = ["--max-model-len", "32768", "--gpu-memory-utilization", "0.9", "--enable-auto-tool-choice", "--tool-call-parser", parser]
+    try:
+        server = VllmServer(model, args=args, log_dir=results.raw, name="vllm-tools").start()
+    except (RuntimeError, TimeoutError) as error:
+        results.save("e00_tool_calls", "Tool calls through vLLM's parser", [], model=model, parser=parser,
+                     failed=f"vLLM did not start with --tool-call-parser {parser}: {str(error).splitlines()[0]}")
+        return
+    rows = []
+    try:
+        for prompt in TOOL_PROMPTS:
+            body = chat(server.url, model, [{"role": "user", "content": prompt}], max_tokens=2048, extra={"tools": [SEARCH_TOOL]})
+            message = body["choices"][0]["message"]
+            calls = message.get("tool_calls") or []
+            valid = False
+            for call in calls:
+                try:
+                    valid = call["function"]["name"] == "search_knowledge" and bool(json.loads(call["function"]["arguments"]).get("query"))
+                except (KeyError, ValueError):
+                    valid = False
+            rows.append({"prompt": prompt, "tool_calls": len(calls), "valid_call": valid, "content": str(message.get("content") or "")[:200]})
+    finally:
+        server.stop()
+    results.save("e00_tool_calls", "Tool calls through vLLM's parser", rows, model=model, parser=parser,
+                 valid_rate=sum(row["valid_call"] for row in rows) / len(rows))

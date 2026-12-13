@@ -1,0 +1,26 @@
+{
+  "experiment": "e44_rerank_depth",
+  "title": "Rerank depth: quality gained vs time spent",
+  "lane": "g",
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "saved_at": "2026-12-13T05:44:04Z",
+  "reranker": "BAAI/bge-reranker-v2-m3",
+  "rows": [
+    {
+      "depth": 20,
+      "recall_at_10": 0.8486666666666668,
+      "ms_per_query": 239.7497870633227
+    },
+    {
+      "depth": 50,
+      "recall_at_10": 0.8602222222222222,
+      "ms_per_query": 559.9501036400094
+    },
+    {
+      "depth": 100,
+      "recall_at_10": 0.8572222222222221,
+      "ms_per_query": 1091.6693799233235
+    }
+  ]
+}

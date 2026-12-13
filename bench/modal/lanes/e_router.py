@@ -71,23 +71,25 @@ def run(lab: Lab, results: LaneResults) -> None:
         try:
             with MetricsScraper({f"replica-{index}": replica.url for index, replica in enumerate(replicas)}, results.raw / "metrics.jsonl"):
                 workload = dict(model=model, sessions=lab.sessions, turns=lab.turns, system_tokens=2000, turn_tokens=300, answer_tokens=64)
-                policy_rows, heat_rows = [], []
-                for policy in lab.router_policies:
-                    summary, per_replica = _measure(replicas, replicas, policy, workload, results, label=f"policy-{policy}")
-                    policy_rows.append(summary)
-                    heat_rows += per_replica
-                results.save("e06_router_policies", "Cache hits and time to first token by balancing policy", policy_rows, model=model, **workload)
-                results.save("s06_replica_heatmap", "Prefix cache hits per replica, per policy", heat_rows, model=model)
+                if results.wants("policies"):
+                    policy_rows, heat_rows = [], []
+                    for policy in lab.router_policies:
+                        summary, per_replica = _measure(replicas, replicas, policy, workload, results, label=f"policy-{policy}")
+                        policy_rows.append(summary)
+                        heat_rows += per_replica
+                    results.save("e06_router_policies", "Cache hits and time to first token by balancing policy", policy_rows, **workload)
+                    results.save("s06_replica_heatmap", "Prefix cache hits per replica, per policy", heat_rows, model=model)
 
-                scale_rows = []
-                for count in (1, 2, 3):
-                    for policy in ("round_robin", "consistent_hash"):
-                        summary, _ = _measure(replicas[:count], replicas, policy, workload, results, label=f"scale-{count}-{policy}")
-                        scale_rows.append({"replicas": count, **summary})
-                results.save("e08_scale_out", "Cache hit rate as replicas are added", scale_rows, model=model)
+                    scale_rows = []
+                    for count in (1, 2, 3):
+                        for policy in ("round_robin", "consistent_hash"):
+                            summary, _ = _measure(replicas[:count], replicas, policy, workload, results, label=f"scale-{count}-{policy}")
+                            scale_rows.append({"replicas": count, **summary})
+                    results.save("e08_scale_out", "Cache hit rate as replicas are added", scale_rows, model=model)
 
-                results.save("e15_kill_replica", "Killing a replica under load", _kill(replicas, lab, workload, results), model=model,
-                             killed="replica-2", kill_after_seconds=lab.kill_after_seconds)
+                if results.wants("kill"):
+                    results.save("e15_kill_replica", "Killing a replica under load", _kill(replicas, lab, workload, results), model=model,
+                                 killed="replica-2", kill_after_seconds=lab.kill_after_seconds)
         finally:
             for replica in replicas:
                 replica.stop()
@@ -125,7 +127,9 @@ def _measure(active: list[VllmServer], every: list[VllmServer], policy: str, wor
 def _kill(replicas: list[VllmServer], lab: Lab, workload: dict[str, Any], results: LaneResults) -> list[dict[str, object]]:
     for replica in replicas:
         replica.reset_prefix_cache()
-    longer = {**workload, "turns": int(workload["turns"]) * 3}  # long enough to straddle the kill
+    # Long enough to straddle the kill, short enough to fit the context: at 3x (24 turns) every turn
+    # after the 18th passed 16,384 tokens and was refused, which read as failover errors.
+    longer = {**workload, "turns": int(workload["turns"]) * 2}
     with Router([replica.url for replica in replicas], "consistent_hash", results.raw):
         killer = threading.Timer(lab.kill_after_seconds, replicas[2].kill)
         killer.start()

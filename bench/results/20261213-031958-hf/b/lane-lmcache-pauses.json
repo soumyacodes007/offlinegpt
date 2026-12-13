@@ -1,0 +1,14 @@
+{
+  "lane": "b",
+  "parts": [
+    "lmcache",
+    "pauses"
+  ],
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "minutes": 41.19,
+  "notes": [
+    "#7 lmcache_cpu could not start: vllm-pause-lmcache_cpu exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-lmcache_cpu.log:",
+    "S3 lmcache could not start: vllm-s3-lmcache exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-s3-lmcache.log:"
+  ]
+}

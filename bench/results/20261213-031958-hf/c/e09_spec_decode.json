@@ -1,0 +1,93 @@
+{
+  "experiment": "e09_spec_decode",
+  "title": "Speculative decoding speedup by concurrency",
+  "lane": "c",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:11:12Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "method": "dspark",
+  "data": "ShareGPT (AIPerf public dataset)",
+  "rows": [
+    {
+      "speculative": "off",
+      "concurrency": 1,
+      "ttft_p50_ms": 44.5117165,
+      "ttft_p99_ms": 1691.1272565500014,
+      "itl_p50_ms": 5.949619476543687,
+      "itl_p99_ms": 6.060885555377957,
+      "output_tokens_per_s": 155.91040353243082,
+      "requests_per_s": 0.5240685833022884
+    },
+    {
+      "speculative": "off",
+      "concurrency": 4,
+      "ttft_p50_ms": 59.574057499999995,
+      "ttft_p99_ms": 155.08881691,
+      "itl_p50_ms": 7.5117844864564,
+      "itl_p99_ms": 7.781088049757823,
+      "output_tokens_per_s": 488.3765414182081,
+      "requests_per_s": 1.6405678485600104
+    },
+    {
+      "speculative": "off",
+      "concurrency": 16,
+      "ttft_p50_ms": 268.6343285,
+      "ttft_p99_ms": 351.92335926,
+      "itl_p50_ms": 11.649440021892508,
+      "itl_p99_ms": 12.996154307786208,
+      "output_tokens_per_s": 887.0137405910838,
+      "requests_per_s": 3.158388750296504
+    },
+    {
+      "speculative": "off",
+      "concurrency": 64,
+      "ttft_p50_ms": 581.0469865,
+      "ttft_p99_ms": 1028.01998823,
+      "itl_p50_ms": 17.77407426633179,
+      "itl_p99_ms": 19.993799193159873,
+      "output_tokens_per_s": 2314.1462634657987,
+      "requests_per_s": 9.218845405484494
+    },
+    {
+      "speculative": "dspark",
+      "concurrency": 1,
+      "ttft_p50_ms": 41.938047999999995,
+      "ttft_p99_ms": 114.30530628000011,
+      "itl_p50_ms": 3.3503182620026,
+      "itl_p99_ms": 4.3529894335441295,
+      "output_tokens_per_s": 280.30064785788966,
+      "requests_per_s": 0.9417913409756897
+    },
+    {
+      "speculative": "dspark",
+      "concurrency": 4,
+      "ttft_p50_ms": 66.3837425,
+      "ttft_p99_ms": 264.1981187300002,
+      "itl_p50_ms": 5.144242041113388,
+      "itl_p99_ms": 7.148237753402785,
+      "output_tokens_per_s": 712.4175152572835,
+      "requests_per_s": 2.3989645888911997
+    },
+    {
+      "speculative": "dspark",
+      "concurrency": 16,
+      "ttft_p50_ms": 144.4211405,
+      "ttft_p99_ms": 204.99600605999998,
+      "itl_p50_ms": 8.251771059536424,
+      "itl_p99_ms": 10.671073465176821,
+      "output_tokens_per_s": 1151.3471469153599,
+      "requests_per_s": 4.188144674467605
+    },
+    {
+      "speculative": "dspark",
+      "concurrency": 64,
+      "ttft_p50_ms": 379.5708515,
+      "ttft_p99_ms": 538.55396128,
+      "itl_p50_ms": 18.205397439189188,
+      "itl_p99_ms": 26.246770140196467,
+      "output_tokens_per_s": 2406.728262132646,
+      "requests_per_s": 9.60230713649332
+    }
+  ]
+}

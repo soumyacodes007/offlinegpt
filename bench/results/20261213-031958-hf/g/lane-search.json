@@ -1,0 +1,10 @@
+{
+  "lane": "g",
+  "parts": [
+    "search"
+  ],
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "minutes": 44.91,
+  "notes": []
+}

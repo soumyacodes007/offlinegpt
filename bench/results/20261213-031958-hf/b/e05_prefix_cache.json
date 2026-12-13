@@ -1,0 +1,34 @@
+{
+  "experiment": "e05_prefix_cache",
+  "title": "Agent trace replay with the prefix cache on and off",
+  "lane": "b",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:31:45Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "per_step": "raw/e5/*/ per-request records give time to first token per step",
+  "rows": [
+    {
+      "trace": "mooncake-toolagent",
+      "prefix_cache": "on",
+      "cache_hit_rate": 0.2917820242945429,
+      "ttft_p50_ms": 173.452669,
+      "ttft_p99_ms": 5067.1051178599955,
+      "itl_p50_ms": 15.9941963080895,
+      "itl_p99_ms": 77.19714959933323,
+      "output_tokens_per_s": 356.9979778178924,
+      "requests_per_s": 1.7848555772149222
+    },
+    {
+      "trace": "mooncake-toolagent",
+      "prefix_cache": "off",
+      "cache_hit_rate": null,
+      "ttft_p50_ms": 293.0517635,
+      "ttft_p99_ms": 5172.4044625499955,
+      "itl_p50_ms": 18.970102119281044,
+      "itl_p99_ms": 67.63393173533187,
+      "output_tokens_per_s": 319.3810857796434,
+      "requests_per_s": 1.5915824108018894
+    }
+  ]
+}

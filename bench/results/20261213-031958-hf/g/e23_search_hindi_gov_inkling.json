@@ -1,0 +1,143 @@
+{
+  "experiment": "e23_search_hindi_gov_inkling",
+  "title": "Recall@k of the shipped search (hindi_gov_inkling): keyword vs vector vs hybrid (+ lab rerank)",
+  "lane": "g",
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "saved_at": "2026-12-13T05:33:10Z",
+  "data": "jinaai/hindi-gov-vqa_beir: page scans read by inkling, Hindi questions",
+  "documents": 337,
+  "queries": 454,
+  "load_seconds": 0.629702145,
+  "ms_per_query": {
+    "keyword": 3.3046553986784244,
+    "vector": 6.3563148832598975,
+    "hybrid": 16.144203266519852
+  },
+  "embedding": "Qwen/Qwen3-Embedding-0.6B",
+  "reranker": "BAAI/bge-reranker-v2-m3",
+  "rerank_tokens": 512,
+  "code": "platform/apps/control/src/knowledge/search.ts via scripts/knowledge-lab.ts; reranking is not shipped",
+  "rows": [
+    {
+      "method": "keyword",
+      "k": 1,
+      "recall": 0.0
+    },
+    {
+      "method": "keyword",
+      "k": 5,
+      "recall": 0.0
+    },
+    {
+      "method": "keyword",
+      "k": 10,
+      "recall": 0.0
+    },
+    {
+      "method": "keyword",
+      "k": 20,
+      "recall": 0.0
+    },
+    {
+      "method": "keyword",
+      "k": 50,
+      "recall": 0.0
+    },
+    {
+      "method": "keyword",
+      "k": 100,
+      "recall": 0.0
+    },
+    {
+      "method": "vector",
+      "k": 1,
+      "recall": 0.11126736699423925
+    },
+    {
+      "method": "vector",
+      "k": 5,
+      "recall": 0.2064557247751377
+    },
+    {
+      "method": "vector",
+      "k": 10,
+      "recall": 0.24043686929947586
+    },
+    {
+      "method": "vector",
+      "k": 20,
+      "recall": 0.3034298948706897
+    },
+    {
+      "method": "vector",
+      "k": 50,
+      "recall": 0.4302002949315911
+    },
+    {
+      "method": "vector",
+      "k": 100,
+      "recall": 0.522095387719112
+    },
+    {
+      "method": "hybrid",
+      "k": 1,
+      "recall": 0.10906472382243308
+    },
+    {
+      "method": "hybrid",
+      "k": 5,
+      "recall": 0.20205043843152537
+    },
+    {
+      "method": "hybrid",
+      "k": 10,
+      "recall": 0.24043686929947586
+    },
+    {
+      "method": "hybrid",
+      "k": 20,
+      "recall": 0.3012272516988836
+    },
+    {
+      "method": "hybrid",
+      "k": 50,
+      "recall": 0.4302002949315911
+    },
+    {
+      "method": "hybrid",
+      "k": 100,
+      "recall": 0.5198927445473058
+    },
+    {
+      "method": "hybrid_rerank",
+      "k": 1,
+      "recall": 0.1685022026431718
+    },
+    {
+      "method": "hybrid_rerank",
+      "k": 5,
+      "recall": 0.26111188629975884
+    },
+    {
+      "method": "hybrid_rerank",
+      "k": 10,
+      "recall": 0.30175951855685734
+    },
+    {
+      "method": "hybrid_rerank",
+      "k": 20,
+      "recall": 0.3598552588594347
+    },
+    {
+      "method": "hybrid_rerank",
+      "k": 50,
+      "recall": 0.4302002949315911
+    },
+    {
+      "method": "hybrid_rerank",
+      "k": 100,
+      "recall": 0.5198927445473058
+    }
+  ]
+}

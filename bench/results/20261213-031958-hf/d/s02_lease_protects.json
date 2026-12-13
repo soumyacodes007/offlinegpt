@@ -1,0 +1,28 @@
+{
+  "experiment": "s02_lease_protects",
+  "title": "An active coder session is never interrupted; vision falls back",
+  "lane": "d",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:00:09Z",
+  "rows": [
+    {
+      "step": "coder session mid-run",
+      "requested": "coder",
+      "status": 200,
+      "served": "coder",
+      "woke": true,
+      "manager_wait_ms": 760.0,
+      "seconds": 1.1737552659906214
+    },
+    {
+      "step": "image request while the coder session holds its lease",
+      "requested": "vision",
+      "status": 200,
+      "served": "small",
+      "woke": false,
+      "manager_wait_ms": 0.0,
+      "seconds": 0.1360312629985856
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "lane": "a",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "minutes": 23.74,
+  "notes": [
+    "main model ready in 64s"
+  ]
+}

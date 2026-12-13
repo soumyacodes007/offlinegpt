@@ -2,11 +2,12 @@
  * Runs the shipped knowledge search (schema, migrations, permission filter,
  * HNSW index, keyword and hybrid ranking) over a lab corpus, so the inference
  * lab measures the code we ship rather than a stand-in. Used by lane G
- * (bench/modal/lanes/g_docs.py, experiments #23 and #31).
+ * (bench/modal/lanes/g_docs.py, experiments #23, #31 and the RAG answer tests #45, #46).
  *
  *   bun scripts/knowledge-lab.ts <postgres-url> <corpus.jsonl> <queries.jsonl> <out.json>
  *
- * corpus.jsonl:  {"id", "text", "group", "embedding"} per line; `group` (0-99) decides who may read it.
+ * corpus.jsonl:  {"id", "text", "group", "embedding", "title"?, "supersededBy"?} per line; `group` (0-99) decides
+ *                who may read it, `supersededBy` is the id of the corpus document that replaces this one.
  * queries.jsonl: {"id", "text", "embedding"} per line, embeddings unit length.
  * The database must be empty or a previous lab run; this script resets the knowledge tables.
  */
@@ -17,7 +18,10 @@ import { z } from "zod";
 import { ensureEmbeddingIndex } from "../src/knowledge/embed";
 import { keywordCandidates, readersFor, searchKnowledge, semanticCandidates, type Candidate } from "../src/knowledge/search";
 
-const corpusLine = z.object({ id: z.string().min(1), text: z.string(), group: z.number().int().min(0).max(99), embedding: z.array(z.number()).min(1) });
+const corpusLine = z.object({
+  id: z.string().min(1), text: z.string(), group: z.number().int().min(0).max(99), embedding: z.array(z.number()).min(1),
+  title: z.string().min(1).optional(), supersededBy: z.string().min(1).optional(),
+});
 const queryLine = z.object({ id: z.string().min(1), text: z.string().min(1), embedding: z.array(z.number()).min(1) });
 
 /** Shares of the corpus a member may read in the permission experiment (#31): groups 0..share-1. */
@@ -44,6 +48,12 @@ if (!url || !corpusPath || !queriesPath || !outPath) throw new Error("Usage: bun
 const corpus = lines(corpusPath, corpusLine);
 const queries = lines(queriesPath, queryLine);
 const dimensions = corpus[0]?.embedding.length ?? 0;
+const groupOf = new Map(corpus.map((doc) => [doc.id, doc.group]));
+/** Path of the replacing document, as an admin's upload would record it; null when it is not in the corpus. */
+function replacement(id: string | undefined): string | null {
+  const group = id === undefined ? undefined : groupOf.get(id);
+  return id === undefined || group === undefined ? null : pathOf(group, id);
+}
 
 const database = openDatabase(url);
 try {
@@ -62,7 +72,7 @@ try {
   const load = await timed(async () => {
     for (let start = 0; start < corpus.length; start += 500) {
       const batch = corpus.slice(start, start + 500);
-      await db.insert(knowledgeDocuments).values(batch.map((doc) => ({ id: `doc-${doc.id}`, path: pathOf(doc.group, doc.id), title: doc.id, createdBy: "lab" })));
+      await db.insert(knowledgeDocuments).values(batch.map((doc) => ({ id: `doc-${doc.id}`, path: pathOf(doc.group, doc.id), title: doc.title ?? doc.id, supersededBy: replacement(doc.supersededBy), createdBy: "lab" })));
       await db.insert(knowledgeSections).values(batch.map((doc) => ({ id: `sec-${doc.id}`, documentId: `doc-${doc.id}`, position: 1, heading: "", body: doc.text, embedding: doc.embedding })));
     }
   });

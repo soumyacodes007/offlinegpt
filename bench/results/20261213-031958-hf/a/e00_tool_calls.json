@@ -1,0 +1,43 @@
+{
+  "experiment": "e00_tool_calls",
+  "title": "Tool calls through vLLM's parser",
+  "lane": "a",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T21:53:38Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "parser": "inkling",
+  "valid_rate": 1.0,
+  "rows": [
+    {
+      "prompt": "What does our travel policy say about daily allowance? Look it up.",
+      "tool_calls": 1,
+      "valid_call": true,
+      "content": ""
+    },
+    {
+      "prompt": "Find the latest circular on leave encashment.",
+      "tool_calls": 1,
+      "valid_call": true,
+      "content": ""
+    },
+    {
+      "prompt": "\u0939\u092e\u093e\u0930\u0940 \u0928\u0940\u0924\u093f \u092e\u0947\u0902 \u091a\u093f\u0915\u093f\u0924\u094d\u0938\u093e \u092a\u094d\u0930\u0924\u093f\u092a\u0942\u0930\u094d\u0924\u093f \u0915\u0940 \u0938\u0940\u092e\u093e \u0915\u094d\u092f\u093e \u0939\u0948? \u091c\u094d\u091e\u093e\u0928\u0915\u094b\u0937 \u092e\u0947\u0902 \u0916\u094b\u091c\u0947\u0902\u0964",
+      "tool_calls": 1,
+      "valid_call": true,
+      "content": ""
+    },
+    {
+      "prompt": "Search the knowledge base for the tender process for transformer oil.",
+      "tool_calls": 1,
+      "valid_call": true,
+      "content": ""
+    },
+    {
+      "prompt": "Look up who approves purchase orders above 10 lakh.",
+      "tool_calls": 1,
+      "valid_call": true,
+      "content": ""
+    }
+  ]
+}

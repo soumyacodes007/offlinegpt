@@ -1,0 +1,56 @@
+{
+  "experiment": "e46_rag_circulars",
+  "title": "Circulars RAG: refusals, the right circular, and no replaced circulars",
+  "lane": "g",
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "saved_at": "2026-12-12T23:34:22Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "data": "opnsrcntrbtrian/sebi-circulars: 728 circulars (368 replaced by one in the set), 56 questions",
+  "top_k": 5,
+  "note": "The dataset's labels are seeded and not yet reviewed by people; treat these results as indicative.",
+  "rows": [
+    {
+      "measure": "refuses when it should",
+      "value": 0.9090909090909091,
+      "questions": 11,
+      "better": "higher"
+    },
+    {
+      "measure": "answers when it should",
+      "value": 0.9333333333333333,
+      "questions": 45,
+      "better": "higher"
+    },
+    {
+      "measure": "right circular found (top 5)",
+      "value": 0.9555555555555556,
+      "questions": 45,
+      "better": "higher"
+    },
+    {
+      "measure": "cites the right circular",
+      "value": 0.8888888888888888,
+      "questions": 45,
+      "better": "higher"
+    },
+    {
+      "measure": "contains the required facts",
+      "value": 0.8444444444444444,
+      "questions": 45,
+      "better": "higher"
+    },
+    {
+      "measure": "replaced circular among the results",
+      "value": 0.0,
+      "questions": 56,
+      "better": "context"
+    },
+    {
+      "measure": "cites a replaced circular",
+      "value": 0.0,
+      "questions": 43,
+      "better": "lower"
+    }
+  ]
+}

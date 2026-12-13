@@ -1,0 +1,153 @@
+{
+  "run": "20261213-031958-hf",
+  "dry": false,
+  "lanes": [
+    "a"
+  ],
+  "vllm_image": "vllm/vllm-openai:nightly",
+  "datasets": {
+    "traces": [
+      "valeriol29/mooncake-traces",
+      "toolagent"
+    ],
+    "ocr_blocks": [
+      "sarvamai/indic-ocr-bench",
+      "small_representative"
+    ],
+    "ocr_documents": [
+      "hyperbots-inc/synthetic-hindi-business-documents",
+      "test"
+    ],
+    "hindi_gov": [
+      "jinaai/hindi-gov-vqa_beir",
+      "test"
+    ],
+    "scifact": [
+      "BeIR/scifact",
+      "test"
+    ],
+    "rag_hindi": [
+      "ai4bharat/IndicQA",
+      "data/indicqa.hi.json"
+    ],
+    "rag_circulars": [
+      "opnsrcntrbtrian/sebi-circulars",
+      "eval/eval.jsonl,corpus/corpus.parquet"
+    ],
+    "router": [
+      "vllm-sr/router-signal-suite",
+      "text/arena-expert/domain/hold-arena-expert.jsonl,text/mmlu-pro/domain/hold-mmlu-pro.jsonl"
+    ],
+    "pii": [
+      "Pranshurs/ylemis-india-pii-benchmark",
+      "test"
+    ],
+    "pii_real": [
+      "somukandula/maskara-indian-pii-200k",
+      "real_world_eval"
+    ],
+    "injections": [
+      "deepset/prompt-injections",
+      "test"
+    ],
+    "gsm8k": [
+      "openai/gsm8k",
+      "test"
+    ]
+  },
+  "polyglot": "https://github.com/Aider-AI/polyglot-benchmark@7e0611e77b54e2dea774cdc0aa00cf9f7ed6144f",
+  "packages": {
+    "vllm": "0.35.0rc1.dev866+gc6a0f5563",
+    "aiperf": "0.15.0",
+    "torch": "2.14.0+cu132",
+    "transformers": "5.24.1",
+    "datasets": "5.2.0",
+    "lmcache": "0.5.8",
+    "vllm-router": "not installed",
+    "lm-eval": "not installed",
+    "httpx": "0.29.0",
+    "numpy": "2.4.6"
+  },
+  "models": {
+    "main": "thinkingmachines/Inkling-2-Mini",
+    "small": "Qwen/Qwen3-0.6B",
+    "coder": "thinkingmachines/Inkling-2-Mini",
+    "vision": "Qwen/Qwen3-VL-8B-Instruct-FP8",
+    "replica": "Qwen/Qwen3-4B-Instruct-2507",
+    "quant_bf16": "Qwen/Qwen3-8B",
+    "quant_fp8": "Qwen/Qwen3-8B-FP8",
+    "quant_awq": "Qwen/Qwen3-8B-AWQ",
+    "ocr": "thinkingmachines/Inkling-2-Mini",
+    "embedding": "Qwen/Qwen3-Embedding-0.6B",
+    "reranker": "BAAI/bge-reranker-v2-m3",
+    "injection": "protectai/deberta-v3-base-prompt-injection-v2",
+    "prompt_guard": "meta-llama/Llama-Prompt-Guard-2-22M"
+  },
+  "gpus": {
+    "a": "hf-jobs"
+  },
+  "expected_minutes": {
+    "a": 60
+  },
+  "settings": {
+    "dry": false,
+    "max_model_len": 262144,
+    "concurrency_sweep": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "prompt_lengths": [
+      1024,
+      4096,
+      16384,
+      32768,
+      65536,
+      131072,
+      250000
+    ],
+    "requests_per_point": 32,
+    "pauses_seconds": [
+      5,
+      30,
+      120
+    ],
+    "spec_concurrency": [
+      1,
+      4,
+      16,
+      64
+    ],
+    "quality_tasks": [
+      "gsm8k",
+      "ifeval"
+    ],
+    "quality_limit": 250,
+    "sessions": 20,
+    "turns": 8,
+    "day_minutes": 30,
+    "effort_questions": 100,
+    "retrieval_queries": 300,
+    "rag_questions": 300,
+    "ocr_pages": 60,
+    "gov_pages": 337,
+    "trace_requests": 600,
+    "polyglot_exercises": 34,
+    "router_examples": 1000,
+    "pii_examples": 10000,
+    "kill_after_seconds": 60,
+    "router_policies": [
+      "round_robin",
+      "random",
+      "power_of_two",
+      "cache_aware",
+      "consistent_hash"
+    ]
+  }
+}

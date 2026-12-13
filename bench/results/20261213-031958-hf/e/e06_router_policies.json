@@ -1,0 +1,56 @@
+{
+  "experiment": "e06_router_policies",
+  "title": "Cache hits and time to first token by balancing policy",
+  "lane": "e",
+  "gpu": "4x NVIDIA L4",
+  "dry": false,
+  "saved_at": "2026-12-12T21:59:42Z",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "sessions": 20,
+  "turns": 8,
+  "system_tokens": 2000,
+  "turn_tokens": 300,
+  "answer_tokens": 64,
+  "rows": [
+    {
+      "policy": "round_robin",
+      "cache_hit_rate": 0.7829916454455332,
+      "ttft_p50_s": 0.3742322799998874,
+      "ttft_p99_s": 1.2384478110000146,
+      "errors": 0,
+      "requests": 160
+    },
+    {
+      "policy": "random",
+      "cache_hit_rate": 0.7769168544626026,
+      "ttft_p50_s": 0.47447874999988926,
+      "ttft_p99_s": 2.730362593999871,
+      "errors": 0,
+      "requests": 160
+    },
+    {
+      "policy": "power_of_two",
+      "cache_hit_rate": 0.7891822070634062,
+      "ttft_p50_s": 0.4007850469999994,
+      "ttft_p99_s": 1.770702306999965,
+      "errors": 0,
+      "requests": 160
+    },
+    {
+      "policy": "cache_aware",
+      "cache_hit_rate": 0.7661817776438797,
+      "ttft_p50_s": 0.5609050519999528,
+      "ttft_p99_s": 9.582125493000149,
+      "errors": 0,
+      "requests": 160
+    },
+    {
+      "policy": "consistent_hash",
+      "cache_hit_rate": 0.896794254626196,
+      "ttft_p50_s": 0.3065695239999968,
+      "ttft_p99_s": 0.4945549609999489,
+      "errors": 0,
+      "requests": 160
+    }
+  ]
+}

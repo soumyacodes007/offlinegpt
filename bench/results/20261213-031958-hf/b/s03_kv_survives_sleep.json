@@ -1,0 +1,23 @@
+{
+  "experiment": "s03_kv_survives_sleep",
+  "title": "Same prompt before and after a sleep/wake cycle",
+  "lane": "b",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-13T17:26:54Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "context_tokens": 16000,
+  "rows": [
+    {
+      "setup": "no_lmcache",
+      "ttft_before_sleep_s": 0.6600667520106072,
+      "ttft_after_wake_s": 0.6517541890061693
+    },
+    {
+      "setup": "lmcache",
+      "ttft_before_sleep_s": 0.7042945269931806,
+      "ttft_after_wake_s": 0.6684544180025114
+    }
+  ],
+  "note": "LMCache runs with vLLM blocks of 4 tokens (needed for Inkling's 4-token sliding-window group). After a level-1 sleep and wake it did not serve the prompt back: time to first token is the same with and without it."
+}

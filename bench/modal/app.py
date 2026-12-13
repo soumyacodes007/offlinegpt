@@ -1,7 +1,7 @@
 """OfflineGPT inference lab on Modal (plan: docs/self-hosted-inference-lab.md).
 
     modal run bench/modal/app.py::download                 # weights -> volume (CPU, nearly free)
-    modal run bench/modal/app.py --dry                     # every lane on cheap GPUs with tiny models
+    modal run bench/modal/app.py --dry                     # every lane on cheap GPUs, small models and data
     modal run bench/modal/app.py --lanes a,b               # the real thing, some lanes
     modal run bench/modal/app.py                           # the real thing, all lanes in parallel
 
@@ -11,15 +11,20 @@ Results land on the `lab-results` volume under /<run-id>/; fetch them with
 
 from __future__ import annotations
 
-import importlib
-import json
 import os
 import time
 from pathlib import Path
 
 import modal
 
-from config import DRY_GPU, LAB_PIP, LANE_GPU, LANE_MINUTES, VLLM_VERSION
+from config import (
+    DRY_GPU,
+    LANE_GPU,
+    LANE_MINUTES,
+    POLYGLOT_COMMIT,
+    POLYGLOT_REPO,
+    VLLM_IMAGE,
+)
 
 HERE = Path(__file__).parent
 PLATFORM = HERE.parent.parent / "platform"
@@ -35,13 +40,19 @@ VOLUMES = {"/root/.cache/huggingface": hf_cache, "/root/.cache/vllm": vllm_cache
 
 # Gated models (Prompt Guard 2) need a Hugging Face token: `modal secret create huggingface HF_TOKEN=...`
 # then run with LAB_HF_SECRET=1.
-SECRETS = [modal.Secret.from_name("huggingface")] if os.environ.get("LAB_HF_SECRET") == "1" else []
+# Decided the same way on the laptop (LAB_HF_SECRET=1) and in the container (the secret's HF_TOKEN is present),
+# or Modal refuses to start the function: it must see the same dependencies on both sides.
+_HF_SECRET = os.environ.get("LAB_HF_SECRET") == "1" if modal.is_local() else "HF_TOKEN" in os.environ
+SECRETS = [modal.Secret.from_name("huggingface")] if _HF_SECRET else []
 
+# vLLM's own image (CUDA, torch and vLLM built together); Inkling 2 Mini needs its nightly build.
 _base = (
-    modal.Image.from_registry("nvidia/cuda:12.8.1-devel-ubuntu22.04", add_python="3.12")
+    modal.Image.from_registry(VLLM_IMAGE)
     .entrypoint([])
     .apt_install("curl", "unzip", "git", "ca-certificates", "gnupg")
-    .uv_pip_install(f"vllm=={VLLM_VERSION}", "huggingface_hub[hf_transfer]", "datasets", "aiperf", "httpx", "numpy")
+    # The image ships only `python3`; Modal's install steps and the lanes call `python`.
+    .run_commands("ln -sf \"$(command -v python3)\" /usr/local/bin/python")
+    .uv_pip_install("huggingface_hub[hf_transfer]", "datasets", "aiperf", "httpx", "numpy")
     .env({"HF_HUB_ENABLE_HF_TRANSFER": "1", "VLLM_SERVER_DEV_MODE": "1"})
 )
 
@@ -58,16 +69,21 @@ manager_image = _with_source(
     _base.run_commands("curl -fsSL https://bun.sh/install | bash", "ln -sf /root/.bun/bin/bun /usr/local/bin/bun")
     .add_local_dir(GPU_MANAGER, "/lab/gpu-manager", copy=True, ignore=["node_modules", "test"])
     .run_commands("cd /lab/gpu-manager && bun install --production")
+    # #18 / #19: Aider's polyglot exercises at a pinned commit, graded with pytest.
+    .run_commands(f"git clone {POLYGLOT_REPO} /lab/polyglot && cd /lab/polyglot && git checkout {POLYGLOT_COMMIT}")
+    .uv_pip_install("pytest")
 )
 docs_image = _with_source(
     _base.run_commands(
         "install -d /usr/share/postgresql-common/pgdg",
         "curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc",
-        "echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt jammy-pgdg main' > /etc/apt/sources.list.d/pgdg.list",
-        # The deployment's Postgres major version, with pgvector 0.8+ (iterative index scans).
-        "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-17 postgresql-17-pgvector",
+        "echo \"deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo $VERSION_CODENAME)-pgdg main\" > /etc/apt/sources.list.d/pgdg.list",
+        # The deployment's Postgres major version, with pgvector 0.8+ (iterative index scans), and the
+        # OCR the control service ships (OCR_ENGINE=tesseract: poppler + Tesseract, English and Hindi).
+        "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-17 postgresql-17-pgvector "
+        "poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin",
         "curl -fsSL https://bun.sh/install | bash", "ln -sf /root/.bun/bin/bun /usr/local/bin/bun",
-    ).uv_pip_install("sentence-transformers", "rapidfuzz", "pillow")
+    ).uv_pip_install("sentence-transformers", "rapidfuzz", "pillow", "ezdxf", "matplotlib")
     # Lane G runs the platform's own knowledge search (control service + db/policy/access packages).
     .add_local_dir(PLATFORM, "/lab/platform", copy=True,
                    ignore=["**/node_modules", "**/test", "apps/console", "apps/model-gateway", "apps/gpu-manager"])
@@ -78,45 +94,19 @@ docs_image = _with_source(
 )
 cpu_image = _with_source(
     modal.Image.debian_slim(python_version="3.12")
-    .uv_pip_install("presidio-analyzer", "transformers", "datasets", "numpy", "httpx", "torch", extra_index_url="https://download.pytorch.org/whl/cpu")
+    .uv_pip_install("presidio-analyzer", "transformers", "datasets", "huggingface_hub", "numpy", "httpx", "torch",
+                    extra_index_url="https://download.pytorch.org/whl/cpu")
     .run_commands("python -m spacy download en_core_web_lg")
 )
 
-MODULES = {"a": "lanes.a_serving", "b": "lanes.b_caching", "c": "lanes.c_speed", "d": "lanes.d_gpu_manager",
-           "e": "lanes.e_router", "f": "lanes.f_pd", "g": "lanes.g_docs", "h": "lanes.h_cpu"}
-
-
-def _traces(dry: bool) -> dict[str, Path]:
-    """Every *.jsonl on the traces volume; a dry run replays only the first 30 calls of each."""
-    found: dict[str, Path] = {}
-    for path in sorted(Path("/traces").glob("*.jsonl")):
-        if dry:
-            short = Path("/tmp") / path.name
-            short.write_text("\n".join(path.read_text().splitlines()[:30]) + "\n")
-            path = short
-        found[path.stem] = path
-    return found
-
-
 def _run_lane(name: str, run_id: str, dry: bool) -> dict[str, object]:
-    from config import lab as make_lab
-    from lab.recorders import gpu_name
-    from lab.results import LaneResults
+    from lab.runner import run_lane
 
-    started = time.monotonic()
-    lab = make_lab(dry)
-    results = LaneResults(run_id, name, gpu_name(), dry)
-    module = importlib.import_module(MODULES[name])
     try:
-        if name == "b":
-            module.run(lab, results, _traces(dry))
-        else:
-            module.run(lab, results)
+        return run_lane(name, run_id, dry)
     finally:
-        results.finish(started)
         results_volume.commit()
         vllm_cache.commit()
-    return {"lane": name, "minutes": round((time.monotonic() - started) / 60, 1), "notes": results.notes}
 
 
 def _options(name: str, memory_gb: int = 64) -> dict[str, object]:
@@ -190,19 +180,9 @@ def download(dry: bool = False) -> list[str]:
 
 @app.function(image=gpu_image, volumes=VOLUMES, timeout=600)
 def write_manifest(run_id: str, dry: bool, lanes: list[str]) -> dict[str, object]:
-    from config import lab as make_lab
-    from lab.results import ROOT, installed_versions
+    from lab import runner
 
-    lab = make_lab(dry)
-    manifest = {
-        "run": run_id, "dry": dry, "lanes": lanes, "vllm_image_version": VLLM_VERSION,
-        "packages": installed_versions(["vllm", "aiperf", "torch", "transformers", "datasets", *LAB_PIP]),
-        "models": lab.models.__dict__, "gpus": {lane: (DRY_GPU.get(lane, "L4") if dry else LANE_GPU[lane]) for lane in lanes},
-        "expected_minutes": {lane: LANE_MINUTES[lane] for lane in lanes},
-        "settings": {key: value for key, value in lab.__dict__.items() if key != "models"},
-    }
-    (ROOT / run_id).mkdir(parents=True, exist_ok=True)
-    (ROOT / run_id / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    manifest = runner.write_manifest(run_id, dry, lanes, {lane: (DRY_GPU.get(lane, "L4") if dry else LANE_GPU[lane]) for lane in lanes})
     results_volume.commit()
     return manifest
 

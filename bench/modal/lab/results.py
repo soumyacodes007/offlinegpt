@@ -9,12 +9,15 @@ Layout on the `lab-results` volume:
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
 from typing import Any
 
 ROOT = Path("/results")
+# LAB_PARTS (comma-separated) re-runs only some parts of a lane, next to the results it already saved.
+PARTS = sorted(part for part in os.environ.get("LAB_PARTS", "").split(",") if part)
 
 
 class LaneResults:
@@ -39,12 +42,16 @@ class LaneResults:
         """Record why an experiment didn't run instead of silently leaving a hole."""
         self.save(experiment, "skipped", [], skipped=reason)
 
+    def wants(self, part: str) -> bool:
+        return not PARTS or part in PARTS
+
     def note(self, text: str) -> None:
         self.notes.append(text)
         print(f"[{self.lane}] {text}", flush=True)
 
     def finish(self, started: float) -> None:
-        (self.dir / "lane.json").write_text(json.dumps({"lane": self.lane, "gpu": self.gpu, "dry": self.dry,
+        name = f"lane-{'-'.join(PARTS)}.json" if PARTS else "lane.json"
+        (self.dir / name).write_text(json.dumps({"lane": self.lane, "parts": PARTS, "gpu": self.gpu, "dry": self.dry,
                                                         "minutes": round((time.monotonic() - started) / 60, 2), "notes": self.notes}, indent=2))
 
 

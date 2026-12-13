@@ -1,0 +1,23 @@
+{
+  "experiment": "e40_embedding_batch",
+  "title": "Embedding throughput by batch size",
+  "lane": "g",
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "saved_at": "2026-12-13T05:33:37Z",
+  "model": "Qwen/Qwen3-Embedding-0.6B",
+  "rows": [
+    {
+      "batch_size": 8,
+      "chunks_per_second": 191.17286200828713
+    },
+    {
+      "batch_size": 32,
+      "chunks_per_second": 139.85060443884558
+    },
+    {
+      "batch_size": 128,
+      "chunks_per_second": 87.4192601742334
+    }
+  ]
+}

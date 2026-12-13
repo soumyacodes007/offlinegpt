@@ -1,0 +1,36 @@
+{
+  "experiment": "e31_filtered_retrieval",
+  "title": "Shipped vector search inside the permission filter as access narrows",
+  "lane": "g",
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "saved_at": "2026-12-13T05:44:05Z",
+  "documents": 5183,
+  "code": "semanticCandidates in platform/apps/control/src/knowledge/search.ts (HNSW, iterative scan)",
+  "rows": [
+    {
+      "allowed_share_percent": 100,
+      "p50_ms": 2.221985500000301,
+      "p95_ms": 2.730053049996786,
+      "recall_vs_exact": 0.9860000000000001
+    },
+    {
+      "allowed_share_percent": 50,
+      "p50_ms": 2.244344999999157,
+      "p95_ms": 2.6717754999977843,
+      "recall_vs_exact": 0.9720000000000002
+    },
+    {
+      "allowed_share_percent": 10,
+      "p50_ms": 3.1666860000004817,
+      "p95_ms": 4.285613100001319,
+      "recall_vs_exact": 0.9880000000000001
+    },
+    {
+      "allowed_share_percent": 1,
+      "p50_ms": 9.325369500000306,
+      "p95_ms": 11.671703600000546,
+      "recall_vs_exact": 0.998
+    }
+  ]
+}

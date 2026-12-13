@@ -1,0 +1,10 @@
+{
+  "lane": "c",
+  "parts": [
+    "quality"
+  ],
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "minutes": 10.46,
+  "notes": []
+}

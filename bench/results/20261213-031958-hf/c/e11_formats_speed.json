@@ -1,0 +1,49 @@
+{
+  "experiment": "e11_formats_speed",
+  "title": "Throughput and memory by weight format",
+  "lane": "c",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:24:05Z",
+  "rows": [
+    {
+      "format": "bf16",
+      "model": "Qwen/Qwen3-8B",
+      "kv_cache_tokens": 779776.0,
+      "max_concurrency_at_max_len": 47.59,
+      "weights_gib": 15.27,
+      "ttft_p50_ms": 593.081813,
+      "ttft_p99_ms": 748.45596161,
+      "itl_p50_ms": 7.121846182352941,
+      "itl_p99_ms": 8.89398805772549,
+      "output_tokens_per_s": 3431.0418624780827,
+      "requests_per_s": 13.40250727530501
+    },
+    {
+      "format": "fp8",
+      "model": "Qwen/Qwen3-8B-FP8",
+      "kv_cache_tokens": 825856.0,
+      "max_concurrency_at_max_len": 50.41,
+      "weights_gib": 8.8,
+      "ttft_p50_ms": 430.07431349999996,
+      "ttft_p99_ms": 656.0366769199999,
+      "itl_p50_ms": 5.985242164705881,
+      "itl_p99_ms": 6.978149742470587,
+      "output_tokens_per_s": 4084.2811691080447,
+      "requests_per_s": 15.9542233168283
+    },
+    {
+      "format": "awq",
+      "model": "Qwen/Qwen3-8B-AWQ",
+      "kv_cache_tokens": 848384.0,
+      "max_concurrency_at_max_len": 51.78,
+      "weights_gib": 5.78,
+      "ttft_p50_ms": 644.4556789999999,
+      "ttft_p99_ms": 988.20227027,
+      "itl_p50_ms": 6.60410848627451,
+      "itl_p99_ms": 8.38339424380392,
+      "output_tokens_per_s": 3376.4169570701756,
+      "requests_per_s": 13.189128738555373
+    }
+  ]
+}

@@ -25,6 +25,9 @@ from lab.results import LaneResults
 from lab.vllm_proc import VllmServer
 
 NIXL = ["--kv-transfer-config", json.dumps({"kv_connector": "NixlConnector", "kv_role": "kv_both"})]
+# UCX picks its own transports. Restricting them to shared memory and CUDA IPC (tried for Modal's sandbox, which
+# has no TCP) leaves NIXL no transport that can notice a failed peer, and it refuses to start ("no peer failure handler").
+NIXL_ENV: dict[str, str] = {}
 
 
 def run(lab: Lab, results: LaneResults) -> None:
@@ -43,7 +46,7 @@ def run(lab: Lab, results: LaneResults) -> None:
                 server.stop()
         # Split: GPU0 prefills, GPU1 decodes.
         try:
-            prefill, decode = _start_pair(model, [*args, *NIXL], {}, results, "pd", side_ports=(5600, 5601))
+            prefill, decode = _start_pair(model, [*args, *NIXL], NIXL_ENV, results, "pd", side_ports=(5600, 5601))
         except (RuntimeError, TimeoutError) as error:
             results.note(f"P/D servers did not start: {str(error).splitlines()[0]}")
             results.save("e12_pd_split", "Chat smoothness under long prompts: split vs replicas", rows, model=model)
@@ -53,7 +56,8 @@ def run(lab: Lab, results: LaneResults) -> None:
         finally:
             prefill.stop()
             decode.stop()
-    results.save("e12_pd_split", "Chat smoothness under long prompts: split vs replicas", rows, model=model)
+    results.save("e12_pd_split", "Chat smoothness under long prompts: split vs replicas", rows, model=model,
+                 transport="NIXL over UCX, transports chosen by UCX; prefill on GPU 0, decode on GPU 1 of one machine")
 
 
 def _start_pair(model: str, args: list[str], env: dict[str, str], results: LaneResults, name: str,
@@ -101,7 +105,7 @@ def _mixed_load(setup: str, sender: Any, model: str, max_len: int, lab: Lab) -> 
         longs = [{"model": model, "max_tokens": 8, "messages": [{"role": "user", "content": agent_client.filler(max_len - 1024, 50_000 + index)}]}
                  for index in range(4 if not lab.dry else 1)]
 
-        async def dispatch(client: httpx.AsyncClient, body: dict[str, Any], record: agent_client.Record) -> str:
+        async def dispatch(client: httpx.AsyncClient, body: dict[str, Any], _headers: dict[str, str], record: agent_client.Record) -> str:
             return await sender()(client, body, {}, record)
 
         chat_task = asyncio.create_task(agent_client.run_flat(dispatch, chats, concurrency=16 if not lab.dry else 4))

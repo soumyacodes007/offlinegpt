@@ -1,0 +1,27 @@
+{
+  "experiment": "e14_wake_times",
+  "title": "Cold start vs waking from sleep",
+  "lane": "b",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-12T22:41:40Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "rows": [
+    {
+      "start": "cold (process start to healthy)",
+      "seconds": 64.1456699449991
+    },
+    {
+      "start": "wake from sleep level 1 to first token",
+      "seconds": 0.9601886960008414,
+      "first_request_ttft_s": 0.31103322199487593,
+      "status": "ok"
+    },
+    {
+      "start": "wake from sleep level 2 to first token",
+      "seconds": 3.844350219005719,
+      "first_request_ttft_s": 0.03896148200146854,
+      "status": "ok"
+    }
+  ]
+}

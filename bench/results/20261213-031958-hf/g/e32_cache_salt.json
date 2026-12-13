@@ -1,0 +1,41 @@
+{
+  "experiment": "e32_cache_salt",
+  "title": "Time to first token: cache owner vs a user in another permission salt",
+  "lane": "g",
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "saved_at": "2026-12-12T23:22:16Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "rows": [
+    {
+      "attempt": 0,
+      "cold_s": 0.36240099600036046,
+      "same_salt_warm_s": 0.058569054000145115,
+      "other_salt_s": 0.3090294619996712
+    },
+    {
+      "attempt": 1,
+      "cold_s": 0.3093017729997882,
+      "same_salt_warm_s": 0.056805438000083086,
+      "other_salt_s": 0.30854644999999437
+    },
+    {
+      "attempt": 2,
+      "cold_s": 0.3091729279994979,
+      "same_salt_warm_s": 0.057102091000160726,
+      "other_salt_s": 0.3109039319997464
+    },
+    {
+      "attempt": 3,
+      "cold_s": 0.3086166849998335,
+      "same_salt_warm_s": 0.05714253299993288,
+      "other_salt_s": 0.3086489449997316
+    },
+    {
+      "attempt": 4,
+      "cold_s": 0.3090404730000955,
+      "same_salt_warm_s": 0.056898001999798,
+      "other_salt_s": 0.309549595000135
+    }
+  ]
+}

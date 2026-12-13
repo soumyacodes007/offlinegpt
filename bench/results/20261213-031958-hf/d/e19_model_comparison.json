@@ -1,0 +1,779 @@
+{
+  "experiment": "e19_model_comparison",
+  "title": "Aider polyglot (Python): solved within two tries, by model",
+  "lane": "d",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-13T05:29:57Z",
+  "dataset": "Aider-AI/polyglot-benchmark python",
+  "max_tokens": 16384,
+  "settings": {
+    "small": {
+      "temperature": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "coder": {
+      "temperature": 1.0,
+      "reasoning_effort": "low"
+    },
+    "vision": {
+      "temperature": 0
+    }
+  },
+  "per_exercise": {
+    "small": [
+      {
+        "exercise": "affine-cipher",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 2.6100484449707437,
+        "completion_tokens": 1232
+      },
+      {
+        "exercise": "beer-song",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 0.8033072869875468,
+        "completion_tokens": 230
+      },
+      {
+        "exercise": "book-store",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 1.0172620640078094,
+        "completion_tokens": 352
+      },
+      {
+        "exercise": "bottle-song",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 0.7164811099937651,
+        "completion_tokens": 174
+      },
+      {
+        "exercise": "bowling",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 1.4039387509983499,
+        "completion_tokens": 563
+      },
+      {
+        "exercise": "connect",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 1.57892013998935,
+        "completion_tokens": 639
+      },
+      {
+        "exercise": "dominoes",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 135.41071217900026,
+        "completion_tokens": 32065
+      },
+      {
+        "exercise": "dot-dsl",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 134.14776520297164,
+        "completion_tokens": 31467
+      },
+      {
+        "exercise": "food-chain",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 5.80958308200934,
+        "completion_tokens": 2910
+      },
+      {
+        "exercise": "forth",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 145.12818177396548,
+        "completion_tokens": 31650
+      },
+      {
+        "exercise": "go-counting",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 2.28535374198691,
+        "completion_tokens": 1185
+      },
+      {
+        "exercise": "grade-school",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 0.9200652599975001,
+        "completion_tokens": 464
+      },
+      {
+        "exercise": "grep",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 0.7657971110020299,
+        "completion_tokens": 369
+      },
+      {
+        "exercise": "hangman",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 1.069267826009309,
+        "completion_tokens": 506
+      },
+      {
+        "exercise": "list-ops",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 0.9521688419918064,
+        "completion_tokens": 458
+      },
+      {
+        "exercise": "paasio",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 2.390268614020897,
+        "completion_tokens": 1144
+      },
+      {
+        "exercise": "phone-number",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 156.54604756901972,
+        "completion_tokens": 31486
+      },
+      {
+        "exercise": "pig-latin",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 0.6034329750109464,
+        "completion_tokens": 240
+      },
+      {
+        "exercise": "poker",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 0.9045142280228902,
+        "completion_tokens": 394
+      },
+      {
+        "exercise": "pov",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 200.87495664702146,
+        "completion_tokens": 31557
+      },
+      {
+        "exercise": "proverb",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 0.4194295359775424,
+        "completion_tokens": 180
+      },
+      {
+        "exercise": "react",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 210.57827531400835,
+        "completion_tokens": 32145
+      },
+      {
+        "exercise": "rest-api",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 1.8512326479831245,
+        "completion_tokens": 817
+      },
+      {
+        "exercise": "robot-name",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 0.6488049670006149,
+        "completion_tokens": 286
+      },
+      {
+        "exercise": "scale-generator",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 2.7918822859646752,
+        "completion_tokens": 1153
+      },
+      {
+        "exercise": "sgf-parsing",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 208.2747118929983,
+        "completion_tokens": 30939
+      },
+      {
+        "exercise": "simple-linked-list",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 1.6107950340083335,
+        "completion_tokens": 576
+      },
+      {
+        "exercise": "transpose",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 0.5995121150044724,
+        "completion_tokens": 200
+      },
+      {
+        "exercise": "tree-building",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 2.633834834967274,
+        "completion_tokens": 866
+      },
+      {
+        "exercise": "two-bucket",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 209.2262309800135,
+        "completion_tokens": 31552
+      },
+      {
+        "exercise": "variable-length-quantity",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 15.377465047000442,
+        "completion_tokens": 636
+      },
+      {
+        "exercise": "wordy",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 14.448498274985468,
+        "completion_tokens": 692
+      },
+      {
+        "exercise": "zebra-puzzle",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 0.3749790740257595,
+        "completion_tokens": 57
+      },
+      {
+        "exercise": "zipper",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 2.044046283030184,
+        "completion_tokens": 396
+      }
+    ],
+    "coder": [
+      {
+        "exercise": "affine-cipher",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 27.10208686502301,
+        "completion_tokens": 2621
+      },
+      {
+        "exercise": "beer-song",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 41.46475887199631,
+        "completion_tokens": 4155
+      },
+      {
+        "exercise": "book-store",
+        "pass_1": false,
+        "pass_2": true,
+        "seconds": 142.62418352498207,
+        "completion_tokens": 14823
+      },
+      {
+        "exercise": "bottle-song",
+        "pass_1": false,
+        "pass_2": true,
+        "seconds": 24.379613800003426,
+        "completion_tokens": 2334
+      },
+      {
+        "exercise": "bowling",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 101.40557066400652,
+        "completion_tokens": 10495
+      },
+      {
+        "exercise": "connect",
+        "pass_1": false,
+        "pass_2": true,
+        "seconds": 55.478814186004456,
+        "completion_tokens": 5636
+      },
+      {
+        "exercise": "dominoes",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 63.85023639400606,
+        "completion_tokens": 6530
+      },
+      {
+        "exercise": "dot-dsl",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 42.92767947597895,
+        "completion_tokens": 4304
+      },
+      {
+        "exercise": "food-chain",
+        "pass_1": false,
+        "pass_2": true,
+        "seconds": 32.48134723296971,
+        "completion_tokens": 3431
+      },
+      {
+        "exercise": "forth",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 61.62467900602496,
+        "completion_tokens": 6514
+      },
+      {
+        "exercise": "go-counting",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 58.200325204001274,
+        "completion_tokens": 6142
+      },
+      {
+        "exercise": "grade-school",
+        "pass_1": false,
+        "pass_2": true,
+        "seconds": 19.899929860024713,
+        "completion_tokens": 2108
+      },
+      {
+        "exercise": "grep",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 19.216236995969666,
+        "completion_tokens": 2037
+      },
+      {
+        "exercise": "hangman",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 30.25486307902611,
+        "completion_tokens": 3186
+      },
+      {
+        "exercise": "list-ops",
+        "pass_1": false,
+        "pass_2": true,
+        "seconds": 21.62261306901928,
+        "completion_tokens": 2269
+      },
+      {
+        "exercise": "paasio",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 49.20593395002652,
+        "completion_tokens": 5201
+      },
+      {
+        "exercise": "phone-number",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 31.27398201500182,
+        "completion_tokens": 3301
+      },
+      {
+        "exercise": "pig-latin",
+        "pass_1": false,
+        "pass_2": true,
+        "seconds": 56.13825837397599,
+        "completion_tokens": 5888
+      },
+      {
+        "exercise": "poker",
+        "pass_1": false,
+        "pass_2": true,
+        "seconds": 54.3135574629996,
+        "completion_tokens": 5706
+      },
+      {
+        "exercise": "pov",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 41.44259129196871,
+        "completion_tokens": 4350
+      },
+      {
+        "exercise": "proverb",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 17.78772350397776,
+        "completion_tokens": 1896
+      },
+      {
+        "exercise": "react",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 37.9093242539966,
+        "completion_tokens": 3971
+      },
+      {
+        "exercise": "rest-api",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 61.59136636197218,
+        "completion_tokens": 6504
+      },
+      {
+        "exercise": "robot-name",
+        "pass_1": false,
+        "pass_2": true,
+        "seconds": 33.225046304025454,
+        "completion_tokens": 3463
+      },
+      {
+        "exercise": "scale-generator",
+        "pass_1": true,
+        "pass_2": true,
+        "seconds": 62.228037082008086,
+        "completion_tokens": 6609
+      },
+      {
+        "exercise": "sgf-parsing",
+        "pass_1": true,
+        "pass_2": true,
+        "seconds": 79.49379650500487,
+        "completion_tokens": 9221
+      },
+      {
+        "exercise": "simple-linked-list",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 36.21004020399414,
+        "completion_tokens": 3872
+      },
+      {
+        "exercise": "transpose",
+        "pass_1": true,
+        "pass_2": true,
+        "seconds": 49.14334144501481,
+        "completion_tokens": 5422
+      },
+      {
+        "exercise": "tree-building",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 27.26873819497996,
+        "completion_tokens": 2920
+      },
+      {
+        "exercise": "two-bucket",
+        "pass_1": false,
+        "pass_2": true,
+        "seconds": 56.01871301498613,
+        "completion_tokens": 6283
+      },
+      {
+        "exercise": "variable-length-quantity",
+        "pass_1": false,
+        "pass_2": true,
+        "seconds": 20.86390211599064,
+        "completion_tokens": 2233
+      },
+      {
+        "exercise": "wordy",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 38.852949973981595,
+        "completion_tokens": 4687
+      },
+      {
+        "exercise": "zebra-puzzle",
+        "pass_1": true,
+        "pass_2": true,
+        "seconds": 29.603161495004315,
+        "completion_tokens": 3435
+      },
+      {
+        "exercise": "zipper",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 36.77211142802844,
+        "completion_tokens": 4461
+      }
+    ],
+    "vision": [
+      {
+        "exercise": "affine-cipher",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 192.96879440403427,
+        "completion_tokens": 31156
+      },
+      {
+        "exercise": "beer-song",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 173.66334793099668,
+        "completion_tokens": 28806
+      },
+      {
+        "exercise": "book-store",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 83.58423735099495,
+        "completion_tokens": 16881
+      },
+      {
+        "exercise": "bottle-song",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 80.53943303402048,
+        "completion_tokens": 16627
+      },
+      {
+        "exercise": "bowling",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 80.28806660400005,
+        "completion_tokens": 16664
+      },
+      {
+        "exercise": "connect",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 84.16910044598626,
+        "completion_tokens": 16907
+      },
+      {
+        "exercise": "dominoes",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 82.18031004097429,
+        "completion_tokens": 16767
+      },
+      {
+        "exercise": "dot-dsl",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 199.01605652002036,
+        "completion_tokens": 31418
+      },
+      {
+        "exercise": "food-chain",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 7.083521098975325,
+        "completion_tokens": 772
+      },
+      {
+        "exercise": "forth",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 10.340521901991451,
+        "completion_tokens": 1326
+      },
+      {
+        "exercise": "go-counting",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 36.47627273702528,
+        "completion_tokens": 5402
+      },
+      {
+        "exercise": "grade-school",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 2.9915900040068664,
+        "completion_tokens": 428
+      },
+      {
+        "exercise": "grep",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 126.19771907202085,
+        "completion_tokens": 16924
+      },
+      {
+        "exercise": "hangman",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 3.1787769209768157,
+        "completion_tokens": 504
+      },
+      {
+        "exercise": "list-ops",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 3.016394456033595,
+        "completion_tokens": 482
+      },
+      {
+        "exercise": "paasio",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 7.294924790010555,
+        "completion_tokens": 1140
+      },
+      {
+        "exercise": "phone-number",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 124.88286277698353,
+        "completion_tokens": 16826
+      },
+      {
+        "exercise": "pig-latin",
+        "pass_1": true,
+        "pass_2": true,
+        "seconds": 2.732554228976369,
+        "completion_tokens": 436
+      },
+      {
+        "exercise": "poker",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 10.756039101979695,
+        "completion_tokens": 1624
+      },
+      {
+        "exercise": "pov",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 10.128178116981871,
+        "completion_tokens": 1518
+      },
+      {
+        "exercise": "proverb",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 1.5237554259947501,
+        "completion_tokens": 224
+      },
+      {
+        "exercise": "react",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 121.0890046590066,
+        "completion_tokens": 16742
+      },
+      {
+        "exercise": "rest-api",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 8.280060493998462,
+        "completion_tokens": 1195
+      },
+      {
+        "exercise": "robot-name",
+        "pass_1": true,
+        "pass_2": true,
+        "seconds": 0.8222598249849398,
+        "completion_tokens": 113
+      },
+      {
+        "exercise": "scale-generator",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 165.00799164897762,
+        "completion_tokens": 26865
+      },
+      {
+        "exercise": "sgf-parsing",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 13.631987087021116,
+        "completion_tokens": 1894
+      },
+      {
+        "exercise": "simple-linked-list",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 5.054093938990263,
+        "completion_tokens": 638
+      },
+      {
+        "exercise": "transpose",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 2.4185591860150453,
+        "completion_tokens": 294
+      },
+      {
+        "exercise": "tree-building",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 7.05418480897788,
+        "completion_tokens": 834
+      },
+      {
+        "exercise": "two-bucket",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 108.40864045199123,
+        "completion_tokens": 17108
+      },
+      {
+        "exercise": "variable-length-quantity",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 6.715586401987821,
+        "completion_tokens": 836
+      },
+      {
+        "exercise": "wordy",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 10.6349742890161,
+        "completion_tokens": 1262
+      },
+      {
+        "exercise": "zebra-puzzle",
+        "pass_1": true,
+        "pass_2": true,
+        "seconds": 0.25878930601174943,
+        "completion_tokens": 26
+      },
+      {
+        "exercise": "zipper",
+        "pass_1": false,
+        "pass_2": false,
+        "seconds": 6.892621213017264,
+        "completion_tokens": 897
+      }
+    ]
+  },
+  "rows": [
+    {
+      "role": "small",
+      "model": "Qwen/Qwen3-0.6B",
+      "exercises": 34,
+      "pass_1": 0.0,
+      "pass_2": 0.0,
+      "gpu_seconds": 1466.8177711359458,
+      "completion_tokens": 269580,
+      "replies_cut_at_cap": 0.23529411764705882
+    },
+    {
+      "role": "coder",
+      "model": "thinkingmachines/Inkling-2-Mini",
+      "exercises": 34,
+      "pass_1": 0.11764705882352941,
+      "pass_2": 0.4411764705882353,
+      "gpu_seconds": 1561.8755132059741,
+      "completion_tokens": 166008,
+      "replies_cut_at_cap": 0.0
+    },
+    {
+      "role": "vision",
+      "model": "Qwen/Qwen3-VL-8B-Instruct-FP8",
+      "exercises": 34,
+      "pass_1": 0.08823529411764706,
+      "pass_2": 0.08823529411764706,
+      "gpu_seconds": 1779.2812102729804,
+      "completion_tokens": 291536,
+      "replies_cut_at_cap": 0.24615384615384617
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "lane": "d",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "minutes": 92.61,
+  "notes": [
+    "small loaded in 69s",
+    "coder loaded in 127s",
+    "vision loaded in 279s"
+  ]
+}

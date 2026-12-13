@@ -1,0 +1,10 @@
+{
+  "lane": "b",
+  "parts": [
+    "pauses"
+  ],
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "minutes": 17.61,
+  "notes": []
+}

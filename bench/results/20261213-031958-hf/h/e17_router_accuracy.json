@@ -1,0 +1,4479 @@
+{
+  "experiment": "e17_router_accuracy",
+  "title": "Stand-in router on held-out prompts: expected vs chosen role",
+  "lane": "h",
+  "gpu": "cpu",
+  "dry": false,
+  "saved_at": "2026-12-12T21:31:02Z",
+  "role_accuracy_by_source": {
+    "arena-expert": 0.596,
+    "lab examples (seen)": 1.0,
+    "mmlu-pro": 0.6122448979591837
+  },
+  "p50_us": 54.35949999998968,
+  "router": "rule-based stand-in (lab/router.py)",
+  "data": "vllm-sr/router-signal-suite",
+  "mapping": "label 'computer science' -> coder, every other domain -> small",
+  "rows": [
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "arena-expert",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "coder",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "coder"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    },
+    {
+      "source": "mmlu-pro",
+      "expected_role": "small",
+      "routed_role": "small"
+    }
+  ]
+}

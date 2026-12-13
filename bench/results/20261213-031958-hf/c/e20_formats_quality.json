@@ -1,0 +1,52 @@
+{
+  "experiment": "e20_formats_quality",
+  "title": "Accuracy by task and weight format",
+  "lane": "c",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-13T06:02:49Z",
+  "limit_per_task": 250,
+  "metrics": {
+    "gsm8k": "exact_match,flexible-extract",
+    "ifeval": "prompt_level_strict_acc,none"
+  },
+  "thinking": "off",
+  "rows": [
+    {
+      "format": "bf16",
+      "model": "Qwen/Qwen3-8B",
+      "task": "gsm8k",
+      "score": 0.828
+    },
+    {
+      "format": "bf16",
+      "model": "Qwen/Qwen3-8B",
+      "task": "ifeval",
+      "score": 0.816
+    },
+    {
+      "format": "fp8",
+      "model": "Qwen/Qwen3-8B-FP8",
+      "task": "gsm8k",
+      "score": 0.832
+    },
+    {
+      "format": "fp8",
+      "model": "Qwen/Qwen3-8B-FP8",
+      "task": "ifeval",
+      "score": 0.82
+    },
+    {
+      "format": "awq",
+      "model": "Qwen/Qwen3-8B-AWQ",
+      "task": "gsm8k",
+      "score": 0.828
+    },
+    {
+      "format": "awq",
+      "model": "Qwen/Qwen3-8B-AWQ",
+      "task": "ifeval",
+      "score": 0.788
+    }
+  ]
+}
