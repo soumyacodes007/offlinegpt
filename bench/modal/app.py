@@ -83,7 +83,7 @@ docs_image = _with_source(
         "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-17 postgresql-17-pgvector "
         "poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin",
         "curl -fsSL https://bun.sh/install | bash", "ln -sf /root/.bun/bin/bun /usr/local/bin/bun",
-    ).uv_pip_install("sentence-transformers", "rapidfuzz", "pillow")
+    ).uv_pip_install("sentence-transformers", "rapidfuzz", "pillow", "ezdxf", "matplotlib")
     # Lane G runs the platform's own knowledge search (control service + db/policy/access packages).
     .add_local_dir(PLATFORM, "/lab/platform", copy=True,
                    ignore=["**/node_modules", "**/test", "apps/console", "apps/model-gateway", "apps/gpu-manager"])
