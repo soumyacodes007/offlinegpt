@@ -24,12 +24,15 @@ sections that follow, with its chart and the JSON it came from.
 - Tool pauses: when other users push a paused agent's KV out of the GPU, its next turn recomputes
   the whole 20K-token prompt (**1.65 s**). vLLM's native CPU offload brings it back in
   **0.19 s**, 8.7x faster, after 5, 30 or 120 s pauses alike (Qwen3-8B stand-in with a 16 GiB GPU
-  KV budget). On Inkling at full H200 size the test never filled the 1.17M-token cache, so
-  nothing was evicted (about 80 ms either way): at that size, eviction needs far more traffic.
+  KV budget). Inkling with the same 16 GiB budget (33K tokens): recompute after eviction costs
+  **0.79 s**; native offload brings it back in **0.15 s** after a 30 s pause and **0.10 s** after
+  120 s. After a 5 s pause it is 2.2 s, because the other users' prompts are still running.
 - Cold start takes **64 s**; waking from sleep level 1 takes 0.96 s and level 2 takes 3.8 s.
-- LMCache does not load: with Inkling it cannot hold the KV layout ("Failed to promote local KV
-  cache specs"), and with any model this vLLM nightly's LMCache paths import code LMCache has
-  since removed or moved. Its tool-pause and survive-sleep rows are missing.
+- LMCache, run as its own server (vLLM's in-process LMCache adapters no longer match LMCache
+  0.5.8), matches native offload on the stand-in: **0.19 s** after a pause vs 1.66 s to
+  recompute. It adds nothing over native offload, and it did not bring a prompt back after a
+  sleep/wake cycle. With Inkling the LMCache server never answers the KV registration, so
+  Inkling has no LMCache rows. Native offload is the one to ship.
 
 ### Prefill / decode split (lane F, 2x H200 in one job)
 
@@ -77,7 +80,9 @@ sections that follow, with its chart and the JSON it came from.
   out of KV memory (about 80K tokens each on an L4, roughly five long sessions): their cache
   fills to 80-96%, requests queue, and **median first token goes from 0.3 s to about 20 s for
   four minutes** until sessions end. Failover works; capacity needs one replica's worth of
-  headroom (N+1) to make it invisible.
+  headroom (N+1) to make it invisible. After the run the gateway learned to read each server's
+  vLLM queue and answer "busy, retry in 5 s" at once when it is full, instead of a silent 20 s
+  wait (same branch); it adds no capacity.
 
 ### Documents: OCR, search and RAG (lane G, L40S)
 
@@ -92,7 +97,10 @@ sections that follow, with its chart and the JSON it came from.
   with the reranker); scan quality, not search, is the ceiling.
 - **Keyword search is broken for real questions.** The shipped `websearch_to_tsquery` requires
   every word of the question to appear, so it finds 2% on SciFact and 0% on Hindi, and
-  "hybrid" adds nothing over vector. This is a product bug, reported, not fixed here.
+  "hybrid" adds nothing over vector. **Fixed after the run** (branch
+  `fix/knowledge-search-and-failover`): any shared word makes a candidate, rare words count for
+  more, and keyword ranks count half in the fusion. Re-run through the same lab script on the
+  same SciFact embeddings: keyword **2% -> 75%**, hybrid **83% -> 86%** in the top 10.
 - The permission filter holds up: with access narrowed to 1% of documents, search still finds
   **99.8%** of what an exact search finds, at 9 ms median.
 - Permission-scoped caching (`cache_salt`) isolates users: a cached prompt answers in 57 ms
@@ -123,7 +131,8 @@ sections that follow, with its chart and the JSON it came from.
 
 ### What did not run, and stand-ins
 
-- **LMCache rows (#7, S3)**: LMCache does not load with this vLLM nightly (see lane B).
+- **LMCache with Inkling (#7, S3)**: the LMCache server never answers Inkling's KV registration;
+  the LMCache rows are on the Qwen3-8B stand-in only (see lane B).
 - **Prompt Guard 2 (#25)**: gated by Meta's license and left out by choice; only the protectai
   classifier ran.
 - Stand-ins, stated on each chart: H200 for H100; Qwen3-8B for the weight-format tests and the
@@ -149,7 +158,7 @@ Modal left NIXL without a usable transport).
 | lane | what | GPU | minutes | notes |
 |---|---|---|---|---|
 | a | Serving Inkling 2 Mini | 1x NVIDIA H200 | 23.74 | main model ready in 64s |
-| b (lmcache, pauses re-run) | Caching | 1x NVIDIA H200 | 15.37 | #7 dropped could not start: vllm-pause-dropped exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-dropped.log:; #7 lmcache_cpu could not start: vllm-pause-lmcache_cpu exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-lmcache_cpu.log:; #7 native_offload could not start: vllm-pause-native_offload exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-native_offload.log:; #7 lmcache_cpu could not start: vllm-pause-lmcache_cpu exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-lmcache_cpu.log:; S3 lmcache could not start: vllm-s3-lmcache exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-s3-lmcache.log: |
+| b (lmcache, pauses re-run) | Caching | 1x NVIDIA H200 | 41.19 | #7 lmcache_cpu could not start: vllm-pause-lmcache_cpu exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-lmcache_cpu.log:; S3 lmcache could not start: vllm-s3-lmcache exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-s3-lmcache.log: |
 | b | Caching | 1x NVIDIA H200 | 27.93 | #7 lmcache_cpu could not start: vllm-pause-lmcache_cpu exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-pause-lmcache_cpu.log:; S3 lmcache could not start: vllm-s3-lmcache exited with code 1; see /results/20261213-031958-hf/b/raw/vllm-s3-lmcache.log: |
 | c (quality re-run) | Speed: speculative decoding and weight formats | 1x NVIDIA H200 | 10.46 |  |
 | c | Speed: speculative decoding and weight formats | 1x NVIDIA H200 | 32.95 |  |
@@ -279,18 +288,18 @@ GPU: 1x NVIDIA H200  ·  data: `b/e07_tool_pause.json`
 
 - model: thinkingmachines/Inkling-2-Mini
 - context_tokens: 20000
-- note: First full run. Eight 20K-token prompts never filled the H200's 1.17M-token KV cache, so the paused agent was not evicted and 'dropped' looks as fast as offload after 30 s. The re-run with a 16 GiB KV budget could not start Inkling at its 262K context; e07_tool_pause_qwen3_8b answers the question on a stand-in.
+- note: Inkling with a 16 GiB KV budget and a 32K context. The LMCache row is missing: the LMCache server never answered Inkling's KV registration (300 s timeout), at any size tried.
 
 ![e07_tool_pause](charts/e07_tool_pause.png)
 
-| setup | pause_s | first_turn_ttft_s | after_pause_ttft_s |
-|---|---|---|---|
-| dropped | 5 | 0.884 | 2.13 |
-| dropped | 30 | 0.788 | 0.0953 |
-| dropped | 120 | 0.797 | 0.0826 |
-| native_offload | 5 | 0.853 | 0.078 |
-| native_offload | 30 | 0.792 | 0.081 |
-| native_offload | 120 | 0.795 | 0.0802 |
+| setup | pause_s | noise_prompts | gpu_kv_tokens | first_turn_ttft_s | after_pause_ttft_s |
+|---|---|---|---|---|---|
+| dropped | 5 | 3 | 3.34e+04 | 3.35 | 0.787 |
+| dropped | 30 | 3 | 3.34e+04 | 0.791 | 0.788 |
+| dropped | 120 | 3 | 3.34e+04 | 0.79 | 0.787 |
+| native_offload | 5 | 3 | 3.34e+04 | 0.827 | 2.16 |
+| native_offload | 30 | 3 | 3.34e+04 | 0.786 | 0.155 |
+| native_offload | 120 | 3 | 3.34e+04 | 0.79 | 0.106 |
 
 ### Time to first token after a tool pause, by where the KV waited (`e07_tool_pause_qwen3_8b`)
 
@@ -298,18 +307,21 @@ GPU: 1x NVIDIA H200  ·  data: `b/e07_tool_pause_qwen3_8b.json`
 
 - model: Qwen/Qwen3-8B
 - context_tokens: 20000
-- note: Qwen3-8B stands in for Inkling. LMCache rows are missing. With Inkling, LMCache cannot hold its KV layout ('Failed to promote local KV cache specs'). With any model, this vLLM nightly's two LMCache paths import code LMCache has since removed (integration.vllm.vllm_v1_adapter) or moved (CudaIPCWrapper), so LMCache 0.5.8 does not load.
+- note: Qwen3-8B stands in for Inkling. LMCache runs as its own server (lmcache server, LMCacheMPConnector); its connector refuses vLLM's KV-size flags, so its setup is sized by GPU memory share and got 163K KV tokens instead of 116K, with the noise sized to match.
 
 ![e07_tool_pause_qwen3_8b](charts/e07_tool_pause_qwen3_8b.png)
 
 | setup | pause_s | noise_prompts | gpu_kv_tokens | first_turn_ttft_s | after_pause_ttft_s |
 |---|---|---|---|---|---|
-| dropped | 5 | 7 | 1.16e+05 | 1.76 | 1.68 |
+| dropped | 5 | 7 | 1.16e+05 | 1.68 | 1.68 |
 | dropped | 30 | 7 | 1.16e+05 | 1.67 | 1.66 |
-| dropped | 120 | 7 | 1.16e+05 | 1.66 | 1.65 |
-| native_offload | 5 | 7 | 1.16e+05 | 1.69 | 0.188 |
-| native_offload | 30 | 7 | 1.16e+05 | 1.66 | 0.19 |
-| native_offload | 120 | 7 | 1.16e+05 | 1.65 | 0.206 |
+| dropped | 120 | 7 | 1.16e+05 | 1.67 | 1.65 |
+| lmcache_cpu | 5 | 10 | 1.63e+05 | 1.69 | 0.19 |
+| lmcache_cpu | 30 | 10 | 1.63e+05 | 1.69 | 0.197 |
+| lmcache_cpu | 120 | 10 | 1.63e+05 | 1.66 | 0.196 |
+| native_offload | 5 | 7 | 1.16e+05 | 1.68 | 0.189 |
+| native_offload | 30 | 7 | 1.16e+05 | 1.66 | 0.18 |
+| native_offload | 120 | 7 | 1.16e+05 | 1.66 | 0.181 |
 
 ### Cold start vs waking from sleep (`e14_wake_times`)
 
@@ -331,12 +343,13 @@ GPU: 1x NVIDIA H200  ·  data: `b/s03_kv_survives_sleep.json`
 
 - model: thinkingmachines/Inkling-2-Mini
 - context_tokens: 16000
+- note: The LMCache row is missing: the LMCache server never answered Inkling's KV registration (300 s timeout).
 
 ![s03_kv_survives_sleep](charts/s03_kv_survives_sleep.png)
 
 | setup | ttft_before_sleep_s | ttft_after_wake_s |
 |---|---|---|
-| no_lmcache | 0.697 | 0.639 |
+| no_lmcache | 0.656 | 0.637 |
 
 ### Same prompt before and after a sleep/wake cycle (`s03_kv_survives_sleep_qwen3_8b`)
 
@@ -344,13 +357,14 @@ GPU: 1x NVIDIA H200  ·  data: `b/s03_kv_survives_sleep_qwen3_8b.json`
 
 - model: Qwen/Qwen3-8B
 - context_tokens: 16000
-- note: Qwen3-8B stands in for Inkling. LMCache rows are missing. With Inkling, LMCache cannot hold its KV layout ('Failed to promote local KV cache specs'). With any model, this vLLM nightly's two LMCache paths import code LMCache has since removed (integration.vllm.vllm_v1_adapter) or moved (CudaIPCWrapper), so LMCache 0.5.8 does not load.
+- note: Qwen3-8B stands in for Inkling. After a level-1 sleep and wake, LMCache did not serve the prompt back: time to first token is the same with and without it.
 
 ![s03_kv_survives_sleep_qwen3_8b](charts/s03_kv_survives_sleep_qwen3_8b.png)
 
 | setup | ttft_before_sleep_s | ttft_after_wake_s |
 |---|---|---|
-| no_lmcache | 1.23 | 1.22 |
+| no_lmcache | 1.22 | 1.2 |
+| lmcache | 1.24 | 1.21 |
 
 
 ## Lane C: Speed: speculative decoding and weight formats
