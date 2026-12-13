@@ -31,8 +31,9 @@ sections that follow, with its chart and the JSON it came from.
 - LMCache, run as its own server (vLLM's in-process LMCache adapters no longer match LMCache
   0.5.8), matches native offload on the stand-in: **0.19 s** after a pause vs 1.66 s to
   recompute. It adds nothing over native offload, and it did not bring a prompt back after a
-  sleep/wake cycle. With Inkling the LMCache server never answers the KV registration, so
-  Inkling has no LMCache rows. Native offload is the one to ship.
+  sleep/wake cycle. LMCache cannot cache Inkling at all: Inkling has a 4-token sliding-window
+  KV group and LMCache needs windows in multiples of its 16-token block ("sliding window size 4
+  must be a multiple of tokens_per_block 16"). Native offload is the one to ship.
 
 ### Prefill / decode split (lane F, 2x H200 in one job)
 
@@ -131,8 +132,8 @@ sections that follow, with its chart and the JSON it came from.
 
 ### What did not run, and stand-ins
 
-- **LMCache with Inkling (#7, S3)**: the LMCache server never answers Inkling's KV registration;
-  the LMCache rows are on the Qwen3-8B stand-in only (see lane B).
+- **LMCache with Inkling (#7, S3)**: not possible with LMCache 0.5.8, which rejects Inkling's
+  4-token sliding-window KV group; the LMCache rows are on the Qwen3-8B stand-in (see lane B).
 - **Prompt Guard 2 (#25)**: gated by Meta's license and left out by choice; only the protectai
   classifier ran.
 - Stand-ins, stated on each chart: H200 for H100; Qwen3-8B for the weight-format tests and the
@@ -288,7 +289,7 @@ GPU: 1x NVIDIA H200  ·  data: `b/e07_tool_pause.json`
 
 - model: thinkingmachines/Inkling-2-Mini
 - context_tokens: 20000
-- note: Inkling with a 16 GiB KV budget and a 32K context. The LMCache row is missing: the LMCache server never answered Inkling's KV registration (300 s timeout), at any size tried.
+- note: Inkling with a 16 GiB KV budget and a 32K context. No LMCache row: LMCache 0.5.8 rejects Inkling's KV layout: 'group 0: sub-chunk sliding window size 4 must be a multiple of tokens_per_block 16'. Inkling's 4-token sliding-window group cannot be split into LMCache's 16-token blocks, so LMCache cannot cache Inkling at any size; vLLM then times out waiting for the registration (300 s).
 
 ![e07_tool_pause](charts/e07_tool_pause.png)
 
@@ -343,7 +344,7 @@ GPU: 1x NVIDIA H200  ·  data: `b/s03_kv_survives_sleep.json`
 
 - model: thinkingmachines/Inkling-2-Mini
 - context_tokens: 16000
-- note: The LMCache row is missing: the LMCache server never answered Inkling's KV registration (300 s timeout).
+- note: No LMCache row: LMCache 0.5.8 rejects Inkling's KV layout: 'group 0: sub-chunk sliding window size 4 must be a multiple of tokens_per_block 16'. Inkling's 4-token sliding-window group cannot be split into LMCache's 16-token blocks, so LMCache cannot cache Inkling at any size; vLLM then times out waiting for the registration (300 s).
 
 ![s03_kv_survives_sleep](charts/s03_kv_survives_sleep.png)
 
