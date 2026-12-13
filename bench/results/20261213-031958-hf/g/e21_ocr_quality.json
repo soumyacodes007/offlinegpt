@@ -1,0 +1,94 @@
+{
+  "experiment": "e21_ocr_quality",
+  "title": "OCR accuracy (1 - character error rate) on Hindi and English scans, by engine",
+  "lane": "g",
+  "gpu": "1x NVIDIA L40S",
+  "dry": false,
+  "saved_at": "2026-12-12T23:22:12Z",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "tesseract_languages": "eng+hin",
+  "data": "sarvamai/indic-ocr-bench (Hindi, English); hyperbots-inc/synthetic-hindi-business-documents (by copy condition)",
+  "note": "Business-document truth is in the generator's reading order; word_recall ignores order.",
+  "rows": [
+    {
+      "engine": "tesseract",
+      "slice": "business document (carbon_duplicate)",
+      "pages": 15,
+      "accuracy": 0.6014603720557197,
+      "cer_p90": 0.6362089292344167,
+      "word_recall": 0.6280315567978423
+    },
+    {
+      "engine": "tesseract",
+      "slice": "business document (clean)",
+      "pages": 60,
+      "accuracy": 0.7903184304650028,
+      "cer_p90": 0.45385251375867586,
+      "word_recall": 0.9198865230386274
+    },
+    {
+      "engine": "tesseract",
+      "slice": "business document (photocopy_generations)",
+      "pages": 15,
+      "accuracy": 0.7436651483218599,
+      "cer_p90": 0.5588708043492943,
+      "word_recall": 0.8417879757336167
+    },
+    {
+      "engine": "tesseract",
+      "slice": "text block (en)",
+      "pages": 51,
+      "accuracy": 0.9451710976615678,
+      "cer_p90": 0.08333333333333333,
+      "word_recall": 0.8797550053112849
+    },
+    {
+      "engine": "tesseract",
+      "slice": "text block (hi)",
+      "pages": 51,
+      "accuracy": 0.8455566762023936,
+      "cer_p90": 0.3023255813953488,
+      "word_recall": 0.7566297596175073
+    },
+    {
+      "engine": "inkling",
+      "slice": "business document (carbon_duplicate)",
+      "pages": 15,
+      "accuracy": 0.849340157868334,
+      "cer_p90": 0.2507244275785614,
+      "word_recall": 0.8339055537335016
+    },
+    {
+      "engine": "inkling",
+      "slice": "business document (clean)",
+      "pages": 60,
+      "accuracy": 0.8675374810897142,
+      "cer_p90": 0.17249934193208744,
+      "word_recall": 0.8746044038184966
+    },
+    {
+      "engine": "inkling",
+      "slice": "business document (photocopy_generations)",
+      "pages": 15,
+      "accuracy": 0.8131814231854583,
+      "cer_p90": 0.35090545977288734,
+      "word_recall": 0.8301682789818733
+    },
+    {
+      "engine": "inkling",
+      "slice": "text block (en)",
+      "pages": 51,
+      "accuracy": 0.9666759313348253,
+      "cer_p90": 0.08163265306122448,
+      "word_recall": 0.9264412131763673
+    },
+    {
+      "engine": "inkling",
+      "slice": "text block (hi)",
+      "pages": 51,
+      "accuracy": 0.8398947050434374,
+      "cer_p90": 0.3777038269550749,
+      "word_recall": 0.6781646336109517
+    }
+  ]
+}
