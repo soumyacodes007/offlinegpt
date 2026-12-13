@@ -47,6 +47,9 @@ PAUSE_KV = ["--kv-cache-memory-bytes", str(16 * 1024**3)]
 # from measured memory), so its setups get a GPU memory share instead: the weights the plain setup loaded,
 # the same 16 GiB of KV, and room for activations. Uncapped, registering Inkling's cache timed out.
 LMCACHE_KV_GIB = 16
+# LMCache needs a sliding window shorter than its chunk to be a whole number of vLLM blocks, and Inkling
+# has a 4-token window group that vLLM gives 16-token blocks; try blocks of 4 so the window divides.
+INKLING_LMCACHE_ARGS = ["--block-size", "4"]
 LMCACHE_HEADROOM_GIB = 10
 
 
@@ -73,8 +76,8 @@ def run(lab: Lab, results: LaneResults, traces: dict[str, Path]) -> None:
         if results.wants("pauses"):
             # 32K context: the tool-pause test's fixed 16 GiB KV budget cannot hold one 262K-token request.
             short = ["--max-model-len", str(min(lab.max_model_len, 32768)), "--gpu-memory-utilization", "0.9"]
-            _tool_pauses(lab, results, model, short)
-            _kv_survives_sleep(lab, results, model, short)
+            _tool_pauses(lab, results, model, short, lmcache_args=INKLING_LMCACHE_ARGS)
+            _kv_survives_sleep(lab, results, model, short, lmcache_args=INKLING_LMCACHE_ARGS)
         if results.wants("lmcache"):
             # The same two tests on a standard dense model, saved under their own names next to Inkling's.
             stand_in = lab.models.quant_bf16
@@ -104,7 +107,7 @@ def _prefix_cache(lab: Lab, results: LaneResults, traces: dict[str, Path], model
                  per_step="raw/e5/*/ per-request records give time to first token per step")
 
 
-def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str], suffix: str = "") -> None:
+def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str], suffix: str = "", lmcache_args: list[str] | None = None) -> None:
     """One agent pauses for a tool while other traffic fills the GPU's KV memory; how slow is its next turn?"""
     rows = []
     setups = (("dropped", [*base, *PAUSE_KV], False), ("lmcache_cpu", [*base, *LMCACHE], True),
@@ -116,7 +119,7 @@ def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str], su
             if weights_gib is None:
                 results.note(f"#7 {setup}{suffix} skipped: the dropped setup reported no weight size to budget from")
                 continue
-            args = [*args, *_lmcache_budget(weights_gib)]
+            args = [*args, *_lmcache_budget(weights_gib), *(lmcache_args or [])]
         stack = contextlib.ExitStack()
         try:
             if lmcache:
@@ -186,7 +189,7 @@ def _reload_weights(server: VllmServer) -> None:
         print(f"reload_weights answered {response.status_code}; level-2 wake may fail (check the vLLM version)", flush=True)
 
 
-def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[str], suffix: str = "") -> None:
+def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[str], suffix: str = "", lmcache_args: list[str] | None = None) -> None:
     rows = []
     context = min(16000, lab.max_model_len // 2)
     weights_gib: float | None = None
@@ -195,7 +198,7 @@ def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[st
             if weights_gib is None:
                 results.note(f"S3 {setup}{suffix} skipped: the plain setup reported no weight size to budget from")
                 continue
-            args = [*args, *_lmcache_budget(weights_gib)]
+            args = [*args, *_lmcache_budget(weights_gib), *(lmcache_args or [])]
         stack = contextlib.ExitStack()
         try:
             if lmcache:
