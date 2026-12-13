@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 
 from config import INKLING_SPEC, Lab
@@ -22,6 +23,12 @@ from lab.vllm_proc import VllmServer, chat
 def _spec(model: str) -> list[str]:
     config = INKLING_SPEC if "Inkling" in model else {"method": "ngram", "num_speculative_tokens": 4, "prompt_lookup_max": 4}
     return ["--speculative-config", json.dumps(config)]
+
+# #20 grades the format models (Qwen3) with thinking off: left on, it used lm-eval's whole answer budget
+# (256 tokens for GSM8K) thinking, and the scores measured the cut-off, not the weights.
+THINKING_OFF = ["--default-chat-template-kwargs", json.dumps({"enable_thinking": False})]
+# The headline metric of each lm-eval task (its results also hold counts such as sample_len).
+QUALITY_METRIC = {"gsm8k": "exact_match,flexible-extract", "ifeval": "prompt_level_strict_acc,none"}
 
 TASK_PROMPTS = {
     "code": ["Rewrite this function with type hints and docstrings:\n\ndef total(items):\n    s = 0\n    for i in items:\n        s += i['price'] * i['qty']\n    return s\n",
@@ -36,8 +43,10 @@ TASK_PROMPTS = {
 def run(lab: Lab, results: LaneResults) -> None:
     base = ["--max-model-len", str(min(lab.max_model_len, 16384)), "--gpu-memory-utilization", "0.9"]
     with GpuSampler(results.raw / "gpu.csv"):
-        _speculative(lab, results, base)
-        _formats(lab, results, base)
+        if results.wants("spec"):
+            _speculative(lab, results, base)
+        if results.wants("speed") or results.wants("quality"):
+            _formats(lab, results, base)
 
 
 def _speculative(lab: Lab, results: LaneResults, base: list[str]) -> None:
@@ -70,25 +79,31 @@ def _formats(lab: Lab, results: LaneResults, base: list[str]) -> None:
     quality = []
     for name, model in formats.items():
         try:
-            server = VllmServer(model, args=base, log_dir=results.raw, name=f"vllm-format-{name}").start()
+            server = VllmServer(model, args=[*base, *THINKING_OFF], log_dir=results.raw, name=f"vllm-format-{name}").start()
         except (RuntimeError, TimeoutError) as error:
             results.note(f"#11 {name} could not start: {str(error).splitlines()[0]}")
             continue
         try:
-            result = aiperf_run.run(f"format-{name}", url=server.url, model=model, out_dir=results.raw / "e11",
-                                    args=aiperf_run.synthetic(1000, 256, concurrency=32 if not lab.dry else 4, requests=lab.requests_per_point * 2))
-            speed.append({"format": name, "model": model, **server.kv_capacity(), **aiperf_run.headline(result)})
-            for task in lab.quality_tasks:
-                quality.append({"format": name, "model": model, "task": task, "score": _lm_eval(server.url, model, task, lab, results)})
+            if results.wants("speed"):
+                result = aiperf_run.run(f"format-{name}", url=server.url, model=model, out_dir=results.raw / "e11",
+                                        args=aiperf_run.synthetic(1000, 256, concurrency=32 if not lab.dry else 4, requests=lab.requests_per_point * 2))
+                speed.append({"format": name, "model": model, **server.kv_capacity(), **aiperf_run.headline(result)})
+            if results.wants("quality"):
+                for task in lab.quality_tasks:
+                    quality.append({"format": name, "model": model, "task": task, "score": _lm_eval(server.url, model, task, lab, results)})
         finally:
             server.stop()
-    results.save("e11_formats_speed", "Throughput and memory by weight format", speed)
-    results.save("e20_formats_quality", "Accuracy by task and weight format", quality, limit_per_task=lab.quality_limit)
+    if results.wants("speed"):
+        results.save("e11_formats_speed", "Throughput and memory by weight format", speed)
+    if results.wants("quality"):
+        results.save("e20_formats_quality", "Accuracy by task and weight format", quality, limit_per_task=lab.quality_limit,
+                     metrics=QUALITY_METRIC, thinking="off")
 
 
 def _lm_eval(url: str, model: str, task: str, lab: Lab, results: LaneResults) -> float | None:
     out = results.raw / "e20" / f"{model.replace('/', '_')}-{task}"
-    out.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(out, ignore_errors=True)  # a re-run must not read an earlier run's results file
+    out.mkdir(parents=True)
     command = ["lm_eval", "--model", "local-chat-completions", "--tasks", task, "--limit", str(lab.quality_limit),
                "--apply_chat_template", "--output_path", str(out),
                "--model_args", f"model={model},base_url={url}/v1/chat/completions,num_concurrent=32,max_retries=3,tokenized_requests=False"]
@@ -99,8 +114,7 @@ def _lm_eval(url: str, model: str, task: str, lab: Lab, results: LaneResults) ->
         results.note(f"lm_eval {task} on {model} failed; see {log}")
         return None
     for path in out.rglob("results*.json"):
-        scores = json.loads(path.read_text()).get("results", {}).get(task, {})
-        for key, value in scores.items():
-            if isinstance(value, (int, float)) and not key.endswith("_stderr") and "stderr" not in key:
-                return float(value)
+        score = json.loads(path.read_text()).get("results", {}).get(task, {}).get(QUALITY_METRIC[task])
+        if isinstance(score, (int, float)):
+            return float(score)
     return None
