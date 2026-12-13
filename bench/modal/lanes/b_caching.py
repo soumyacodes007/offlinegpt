@@ -43,11 +43,23 @@ MAX_NOISE_PROMPTS = 120
 # #7 gives the GPU a fixed 16 GiB of KV, so the other users' prompts overflow it while everything still fits in
 # the 96 GiB CPU tier: the test then asks only "evicted vs kept on the CPU", whatever the GPU's size.
 PAUSE_KV = ["--kv-cache-memory-bytes", str(16 * 1024**3)]
-# LMCache's connector refuses --kv-cache-memory-bytes (it sizes the cache from measured memory), so its
-# setups cap the cache by block count instead: in #7 the same tokens the "dropped" setup measured, in S3 a
-# small fixed cache so registering it with the LMCache server doesn't time out on a large model.
-VLLM_BLOCK_TOKENS = 16
-S3_LMCACHE_BLOCKS = 4096
+# LMCache's connector refuses --kv-cache-memory-bytes and --num-gpu-blocks-override (it sizes the cache
+# from measured memory), so its setups get a GPU memory share instead: the weights the plain setup loaded,
+# the same 16 GiB of KV, and room for activations. Uncapped, registering Inkling's cache timed out.
+LMCACHE_KV_GIB = 16
+LMCACHE_HEADROOM_GIB = 10
+
+
+def _gpu_gib() -> float:
+    out = subprocess.run(["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits", "-i", "0"],
+                         capture_output=True, text=True, check=True).stdout
+    return float(out.split()[0]) / 1024
+
+
+def _lmcache_budget(weights_gib: float | None) -> list[str]:
+    """--gpu-memory-utilization for an LMCache setup, from the weights a plain setup of the same model loaded."""
+    share = ((weights_gib or 0) + LMCACHE_KV_GIB + LMCACHE_HEADROOM_GIB) / _gpu_gib()
+    return ["--gpu-memory-utilization", f"{min(0.9, share):.3f}"]
 
 
 def run(lab: Lab, results: LaneResults, traces: dict[str, Path]) -> None:
@@ -98,13 +110,13 @@ def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str], su
     setups = (("dropped", [*base, *PAUSE_KV], False), ("lmcache_cpu", [*base, *LMCACHE], True),
               ("native_offload", [*base, *PAUSE_KV, *NATIVE_OFFLOAD], False))
     context = min(20000, lab.max_model_len // 2)
-    dropped_tokens = 0.0
+    weights_gib: float | None = None
     for setup, args, lmcache in setups:
         if lmcache:
-            if not dropped_tokens:
-                results.note(f"#7 {setup}{suffix} skipped: the dropped setup measured no KV size to match")
+            if weights_gib is None:
+                results.note(f"#7 {setup}{suffix} skipped: the dropped setup reported no weight size to budget from")
                 continue
-            args = [*args, "--num-gpu-blocks-override", str(int(dropped_tokens // VLLM_BLOCK_TOKENS))]
+            args = [*args, *_lmcache_budget(weights_gib)]
         stack = contextlib.ExitStack()
         try:
             if lmcache:
@@ -117,7 +129,7 @@ def _tool_pauses(lab: Lab, results: LaneResults, model: str, base: list[str], su
         try:
             kv_tokens = server.kv_capacity()["kv_cache_tokens"] or 0
             if setup == "dropped":
-                dropped_tokens = kv_tokens
+                weights_gib = server.kv_capacity()["weights_gib"]
             noise = min(MAX_NOISE_PROMPTS, int(kv_tokens // context) + 2) if not lab.dry else 2
             for pause in lab.pauses_seconds:
                 rows.append({"setup": setup, "pause_s": pause, "noise_prompts": noise, "gpu_kv_tokens": kv_tokens,
@@ -177,7 +189,13 @@ def _reload_weights(server: VllmServer) -> None:
 def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[str], suffix: str = "") -> None:
     rows = []
     context = min(16000, lab.max_model_len // 2)
-    for setup, args, lmcache in (("no_lmcache", base, False), ("lmcache", [*base, *LMCACHE, "--num-gpu-blocks-override", str(S3_LMCACHE_BLOCKS)], True)):
+    weights_gib: float | None = None
+    for setup, args, lmcache in (("no_lmcache", base, False), ("lmcache", [*base, *LMCACHE], True)):
+        if lmcache:
+            if weights_gib is None:
+                results.note(f"S3 {setup}{suffix} skipped: the plain setup reported no weight size to budget from")
+                continue
+            args = [*args, *_lmcache_budget(weights_gib)]
         stack = contextlib.ExitStack()
         try:
             if lmcache:
@@ -188,6 +206,8 @@ def _kv_survives_sleep(lab: Lab, results: LaneResults, model: str, base: list[st
             results.note(f"S3 {setup}{suffix} could not start: {str(error).splitlines()[0]}")
             continue
         try:
+            if not lmcache:
+                weights_gib = server.kv_capacity()["weights_gib"]
             body = {"model": model, "max_tokens": 16, "messages": [{"role": "user", "content": agent_client.filler(context, 7)}]}
             send = agent_client.to_url(server.url)
             before = asyncio.run(agent_client.run_flat(send, [body], concurrency=1))[0]
