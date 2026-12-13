@@ -1,0 +1,61 @@
+{
+  "experiment": "e07_tool_pause_qwen3_8b",
+  "title": "Time to first token after a tool pause, by where the KV waited",
+  "lane": "b",
+  "gpu": "1x NVIDIA H200",
+  "dry": false,
+  "saved_at": "2026-12-13T13:39:38Z",
+  "model": "Qwen/Qwen3-8B",
+  "context_tokens": 20000,
+  "rows": [
+    {
+      "setup": "dropped",
+      "pause_s": 5,
+      "noise_prompts": 7,
+      "gpu_kv_tokens": 116480.0,
+      "first_turn_ttft_s": 1.7577474300051108,
+      "after_pause_ttft_s": 1.6832930509990547
+    },
+    {
+      "setup": "dropped",
+      "pause_s": 30,
+      "noise_prompts": 7,
+      "gpu_kv_tokens": 116480.0,
+      "first_turn_ttft_s": 1.674101623997558,
+      "after_pause_ttft_s": 1.655448298988631
+    },
+    {
+      "setup": "dropped",
+      "pause_s": 120,
+      "noise_prompts": 7,
+      "gpu_kv_tokens": 116480.0,
+      "first_turn_ttft_s": 1.6641838649957208,
+      "after_pause_ttft_s": 1.6518553869973402
+    },
+    {
+      "setup": "native_offload",
+      "pause_s": 5,
+      "noise_prompts": 7,
+      "gpu_kv_tokens": 116480.0,
+      "first_turn_ttft_s": 1.6853151000104845,
+      "after_pause_ttft_s": 0.18848857899138238
+    },
+    {
+      "setup": "native_offload",
+      "pause_s": 30,
+      "noise_prompts": 7,
+      "gpu_kv_tokens": 116480.0,
+      "first_turn_ttft_s": 1.6558443529938813,
+      "after_pause_ttft_s": 0.18952815199736506
+    },
+    {
+      "setup": "native_offload",
+      "pause_s": 120,
+      "noise_prompts": 7,
+      "gpu_kv_tokens": 116480.0,
+      "first_turn_ttft_s": 1.6506240849994356,
+      "after_pause_ttft_s": 0.20611946099961642
+    }
+  ],
+  "note": "Qwen3-8B stands in for Inkling. LMCache rows are missing. With Inkling, LMCache cannot hold its KV layout ('Failed to promote local KV cache specs'). With any model, this vLLM nightly's two LMCache paths import code LMCache has since removed (integration.vllm.vllm_v1_adapter) or moved (CudaIPCWrapper), so LMCache 0.5.8 does not load."
+}
